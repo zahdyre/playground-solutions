@@ -37,20 +37,24 @@
      "bullets": ["…"], "figure_refs": ["fig1"],
      "figure_notes": [{"id": "fig1", "caption": "…", "source_loc": "…", "kind": "data"}],
      "evidence_refs": [{"evidence": {"quote": "…", "source_loc": "…"}}],
-     "speaker_notes": {"takeaway": "…", "tell": "…", "emphasis": "…",
-                        "transition": "…", "expect_question": "…", "backup": "…"},
-     "minutes": 1.5}
+     "speaker_notes": {"takeaway": "一句话要点", "tell": "本页 30 秒口语（what-to-say，逐句可念出口）",
+                        "emphasis": "…", "transition": "…", "expect_question": "…", "backup": "…"},
+     "speak_seconds": 90}
   ],
   "backup_slides": [],
   "tradeoffs": [{"item": "被砍内容", "why": "原因", "fallback": "去向"}],
-  "qa": [{"q": "…", "a": "…", "slide": 3, "evidence": {"quote": "…", "source_loc": "…"}}],
+  "qa": [{"q": "…", "a": "…", "slide": 3, "direct": "一句话结论",
+           "evidence_page": 4, "limit": "一句局限边界",
+           "evidence": {"quote": "…", "source_loc": "…"}}],
   "change_summary": "本轮改了什么/为什么（多轮编辑时必填）",
   "timing": {"total": 18.0}
 }
 ```
 
 role 取值：hook/problem/method/evidence/takeaway/qa/backup；section 取值：
-title/problem/method/results/conclusion/qa/backup（顺序不回跳）。
+title/problem/method/results/conclusion/qa/backup（顺序不回跳）。tell 是口语
+讲法（what-to-say），不与 bullets 逐字复述；speak_seconds 正页合计 ≤
+time_minutes×60 秒；qa 每条带 30 秒应答骨架 {direct,evidence_page,limit}。
 
 ## result.json（交付汇总，模型直出）
 
@@ -70,7 +74,16 @@ title/problem/method/results/conclusion/qa/backup（顺序不回跳）。
   "evidence_map": "evidence_map.json 路径",
   "sources": [{"file": "…", "role": "paper|template|start_deck", "note": "…"}],
   "uncertainty": [{"item": "…", "handling": "…"}],
-  "change_records": [{"version": "v1", "what": "…", "why": "…", "diff": "…"}],
+  "change_records": [
+    {"version": "v2", "what": "…", "why": "…",
+     "diff": "build_report_edit.json per_slide_diff 摘要",
+     "rollback": "把 versions/deck_v2.pptx 之前的快照复制回 deck.pptx 即回退",
+     "per_page": [
+       {"slide": 1, "before_title": "…", "after_title": "…",
+        "changed": "改了什么（重写标题/要点/图绑定/备注）", "kept": "保留了什么（版式/非文本形状/页脚）"},
+       {"slide": 2, "before_title": "…", "after_title": "…", "changed": "…", "kept": "…"}
+     ]}
+  ],
   "verification": [{"check": "…", "result": "pass|warn|fail", "detail": "…"}],
   "limits": ["…"], "outputs": {"deck": "…", "preview_pdf": "…", "preview_png": ["…"],
     "plan": "…", "ir": "…", "evidence_map": "…", "versions": "…"},
@@ -80,3 +93,8 @@ title/problem/method/results/conclusion/qa/backup（顺序不回跳）。
 
 coverage 六要素同时在 coverage 对象与结果根各写一份（评委按 result["answer"]
 取也能拿到）。verification 逐项来自 verify_report.json，status 必须与自检一致。
+
+**edit 模式的 change_records.per_page 是主流程必产物**：每页一行（页号、
+改了什么、保留了什么），由 Agent 从 build_report 的 per_slide_diff 与
+untouched_slides 逐页整理后写入 result.json——评委据此复核编辑过程；
+verify.py 检查该表存在（缺失 = 硬伤 fail）。
