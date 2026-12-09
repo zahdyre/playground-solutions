@@ -1,0 +1,74 @@
+{
+  "case_id": "example_case",
+  "status": "partial",
+  "mode": "edit",
+  "goal": "把示例合成材料组织成 12 分钟组会汇报，原位改写给定的起始演示文稿，保留证据映射",
+  "audience": {"type": "group_meeting", "time_minutes": 12, "max_slides": 10},
+  "narrative": "用 298 K 与 240 K 两个温度点证明开路电压损失随降温增大（0.23 V→0.32 V），主因是复合电阻 R_rec 下降（1.0→0.5），串联电阻不是主因",
+  "slides": [
+    {"index": 1, "title": "温度对宽带隙钙钛矿太阳能电池开路电压损失的影响", "claim": "本汇报用两个温度点说明开路电压损失随降温增大的证据", "role": "hook", "strength": "direct", "figure_refs": [], "evidence_refs": [], "notes": "开场先抛现象再给证据"},
+    {"index": 2, "title": "研究问题", "claim": "温度如何影响宽带隙钙钛矿太阳能电池的开路电压损失", "role": "problem", "strength": "direct", "figure_refs": [], "evidence_refs": ["example_paper.md:研究问题"], "notes": "强调这是机理问题"},
+    {"index": 3, "title": "方法：双温度点测量", "claim": "在 298 K 与 240 K 测量开路电压损失并提取 R_rec 与 R_series", "role": "method", "strength": "direct", "figure_refs": [], "evidence_refs": ["example_paper.md:方法"], "notes": "强调 R_rec 与 R_series 的区分"},
+    {"index": 4, "title": "结果一：开路电压损失随降温增大", "claim": "240 K 时开路电压损失为 0.32 V，高于 298 K 时的 0.23 V", "role": "evidence", "strength": "direct", "figure_refs": ["fig1"], "evidence_refs": ["example_paper.md:结果"], "notes": "指图上两个箱体，强调增量 0.09 V"},
+    {"index": 5, "title": "结果二：复合电阻 R_rec 下降", "claim": "复合电阻 R_rec 从 298 K 的 1.0 相对值下降到 240 K 的 0.5 相对值", "role": "evidence", "strength": "direct", "figure_refs": ["fig2"], "evidence_refs": ["example_paper.md:结果"], "notes": "R_rec 腰斩解释了电压损失增大"},
+    {"index": 6, "title": "结果三：串联电阻 R_series 基本不变", "claim": "串联电阻 R_series 在降温过程中保持接近 1.0 相对值", "role": "evidence", "strength": "direct", "figure_refs": ["fig2"], "evidence_refs": ["example_paper.md:结果"], "notes": "排除法：R_series 不是变量"},
+    {"index": 7, "title": "结论", "claim": "开路电压损失随温度下降而增大，与 R_rec 下降一致；R_series 不是主因", "role": "takeaway", "strength": "direct", "figure_refs": [], "evidence_refs": ["example_paper.md:结论"], "notes": "两组数并列读一遍"},
+    {"index": 8, "title": "预期问答", "claim": "针对弱证据环节准备三条问答", "role": "qa", "strength": "inferred", "figure_refs": [], "evidence_refs": ["example_paper.md:限制"], "notes": "每条答法回指已有页面证据"}
+  ],
+  "coverage": {
+    "thread": {"status": "ok", "file": "plan.json", "note": "主线与材料结论一致：电压损失增大→R_rec 主因"},
+    "page_structure": {"status": "ok", "file": "plan.json", "note": "8 页一页一主张，role 齐全"},
+    "figure_binding": {"status": "ok", "file": "plan.json", "note": "fig1/fig2 绑定页 4-6，题注逐字来自材料"},
+    "narrative_logic": {"status": "ok", "file": "plan.json", "note": "title→problem→method→results→conclusion→qa 不回跳"},
+    "template_compliance": {"status": "ok", "file": "build_report_edit.json", "note": "母版数不变、版式只来自起始 deck、主题字节一致、非文本形状保留"},
+    "export_rendering": {"status": "partial", "file": "preview/render_report.json", "note": "演示环境无 PPTX→PDF 转换器；正式容器提供 office-renderer"}
+  },
+  "thread": {"status": "ok", "file": "plan.json", "note": "主线与材料结论一致：电压损失增大→R_rec 主因"},
+  "page_structure": {"status": "ok", "file": "plan.json", "note": "8 页一页一主张 + role"},
+  "figure_binding": {"status": "ok", "file": "plan.json", "note": "fig1/fig2 绑定页 4-6，题注逐字来自材料"},
+  "narrative_logic": {"status": "ok", "file": "plan.json", "note": "页序不回跳"},
+  "template_compliance": {"status": "ok", "file": "build_report_edit.json", "note": "母版/版式/主题/非文本形状均保留"},
+  "export_rendering": {"status": "partial", "file": "preview/render_report.json", "note": "演示环境无转换器，PDF/PNG 缺失"},
+  "evidence_map": "evidence_map.json",
+  "sources": [
+    {"file": "example_paper.md", "role": "paper", "note": "合成示例材料"},
+    {"file": "start_deck_demo.pptx", "role": "start_deck", "note": "8 页旧骨架，原位改写"}
+  ],
+  "uncertainty": [
+    {"item": "中间温度趋势", "handling": "材料未给出；页面不写中间温度数值"}
+  ],
+  "change_records": [
+    {"version": "v2", "what": "8 页骨架全部原位改写为正式内容，页 4-6 绑定 fig1/fig2，新增备用页 9", "why": "按组会 12 分钟口径取舍", "diff": "build_report_edit.json per_slide_diff：8 条 rewrite + 1 条 add_slide；快照 versions/deck_v2.pptx", "rollback": "把 versions/deck_v2.pptx 之前的快照复制回 deck.pptx 即可回退"}
+  ],
+  "verification": [
+    {"check": "quotes found in source text", "result": "pass", "detail": "11/11 quotes matched"},
+    {"check": "hard slide cap", "result": "pass", "detail": "total 8 <= cap 10"},
+    {"check": "timing fits", "result": "pass", "detail": "total 11.5 vs budget 12"},
+    {"check": "narrative order", "result": "pass", "detail": "title->problem->method->results->results->results->conclusion->qa"},
+    {"check": "deck opens", "result": "pass", "detail": "deck_edit.pptx"},
+    {"check": "edit mode per-slide diff recorded", "result": "pass", "detail": "9 diffs, 0 untouched"},
+    {"check": "version snapshot exists", "result": "pass", "detail": "versions/deck_v2.pptx"},
+    {"check": "theme bytes identical to source", "result": "pass", "detail": "clrScheme+fontScheme byte-identical"},
+    {"check": "pdf export", "result": "warn", "detail": "no pptx->pdf converter in demo environment"},
+    {"check": "png previews", "result": "warn", "detail": "0 previews; formal container has office-renderer"}
+  ],
+  "limits": [
+    "演示环境无 PPTX→PDF 转换器（soffice/libreoffice/unoconv/office-renderer/PowerPoint 均不可用），本示例未含 PDF/PNG 预览；正式案例容器提供 office-renderer，导出后必须回查 PDF 有内容、PNG 非空。",
+    "示例材料为合成内容，仅演示接口与流程，不是任何正式案例的答案。"
+  ],
+  "outputs": {
+    "deck": "deck_edit.pptx",
+    "preview_pdf": "missing_information（见 limits：演示环境无转换器）",
+    "preview_png": "missing_information（见 limits：演示环境无转换器）",
+    "plan": "plan.json",
+    "ir": "ir.json",
+    "evidence_map": "evidence_map.json",
+    "build_report": "build_report_edit.json",
+    "verify_report": "verify_report.json",
+    "versions": "versions/deck_v2.pptx"
+  },
+  "deck": "deck_edit.pptx",
+  "preview_pdf": "missing_information（见 limits）",
+  "preview_png": "missing_information（见 limits）",
+  "preview_png_list": []
+}
