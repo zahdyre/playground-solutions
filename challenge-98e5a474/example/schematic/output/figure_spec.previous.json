@@ -1,0 +1,1069 @@
+{
+  "schema": "scifig-resolved/1",
+  "figure_id": "example_schematic",
+  "spec": {
+    "schema": "scifig-spec/1",
+    "case_id": "example_schematic",
+    "figure_id": "example_schematic",
+    "title": "示例：信号转导关系示意图（合成示例，非真实案例）",
+    "watermark": "示例 EXAMPLE",
+    "size_mm": [
+      89,
+      110
+    ],
+    "style": {
+      "preset": "nature"
+    },
+    "legend": {
+      "shared": false
+    },
+    "entities": [
+      {
+        "name": "配体 L",
+        "kind": "compound",
+        "style": "normal",
+        "source": {
+          "file": "source_notes.md",
+          "quote": "配体 L 位于细胞外"
+        }
+      },
+      {
+        "name": "受体 R",
+        "kind": "protein",
+        "style": "normal",
+        "source": {
+          "file": "source_notes.md",
+          "quote": "细胞膜上的受体 R 结合"
+        }
+      },
+      {
+        "name": "蛋白 A",
+        "kind": "protein",
+        "style": "normal",
+        "source": {
+          "file": "source_notes.md",
+          "quote": "激活胞内蛋白 A"
+        }
+      },
+      {
+        "name": "激酶 B",
+        "kind": "protein",
+        "style": "normal",
+        "source": {
+          "file": "source_notes.md",
+          "quote": "依次激活激酶 B 与激酶 C"
+        }
+      },
+      {
+        "name": "激酶 C",
+        "kind": "protein",
+        "style": "normal",
+        "source": {
+          "file": "source_notes.md",
+          "quote": "依次激活激酶 B 与激酶 C"
+        }
+      },
+      {
+        "name": "转录因子 T",
+        "kind": "protein",
+        "style": "normal",
+        "source": {
+          "file": "source_notes.md",
+          "quote": "激活转录因子 T"
+        }
+      },
+      {
+        "name": "靶基因 G",
+        "kind": "gene",
+        "style": "italic",
+        "source": {
+          "file": "source_notes.md",
+          "quote": "上调靶基因 G 的表达"
+        }
+      }
+    ],
+    "panels": [
+      {
+        "id": "a",
+        "label": "",
+        "type": "schematic",
+        "compartments": [
+          {
+            "id": "mem",
+            "label": "细胞膜",
+            "x": 3,
+            "y": 15,
+            "w": 94,
+            "h": 20,
+            "color": "#eef4fb"
+          },
+          {
+            "id": "cyto",
+            "label": "细胞质",
+            "x": 3,
+            "y": 40,
+            "w": 94,
+            "h": 56,
+            "color": "#f6f6f6"
+          }
+        ],
+        "nodes": [
+          {
+            "id": "L",
+            "label": "配体 L",
+            "kind": "compound",
+            "x": 42,
+            "y": 2,
+            "w": 16,
+            "h": 8,
+            "source": {
+              "quote": "配体 L 位于细胞外"
+            }
+          },
+          {
+            "id": "R",
+            "label": "受体 R",
+            "kind": "protein",
+            "in": "mem",
+            "x": 42,
+            "y": 21,
+            "w": 16,
+            "h": 9,
+            "source": {
+              "quote": "细胞膜上的受体 R 结合"
+            }
+          },
+          {
+            "id": "A",
+            "label": "蛋白 A",
+            "kind": "protein",
+            "in": "cyto",
+            "x": 10,
+            "y": 46,
+            "w": 18,
+            "h": 9,
+            "source": {
+              "quote": "激活胞内蛋白 A"
+            }
+          },
+          {
+            "id": "B",
+            "label": "激酶 B",
+            "kind": "protein",
+            "in": "cyto",
+            "x": 10,
+            "y": 61,
+            "w": 18,
+            "h": 9,
+            "source": {
+              "quote": "依次激活激酶 B 与激酶 C"
+            }
+          },
+          {
+            "id": "C",
+            "label": "激酶 C",
+            "kind": "protein",
+            "in": "cyto",
+            "x": 10,
+            "y": 76,
+            "w": 18,
+            "h": 9,
+            "source": {
+              "quote": "依次激活激酶 B 与激酶 C"
+            }
+          },
+          {
+            "id": "T",
+            "label": "转录因子 T",
+            "kind": "protein",
+            "in": "cyto",
+            "x": 40,
+            "y": 76,
+            "w": 22,
+            "h": 9,
+            "source": {
+              "quote": "激活转录因子 T"
+            }
+          },
+          {
+            "id": "G",
+            "label": "靶基因 G",
+            "kind": "gene",
+            "style": "italic",
+            "in": "cyto",
+            "x": 40,
+            "y": 86,
+            "w": 22,
+            "h": 9,
+            "source": {
+              "quote": "上调靶基因 G 的表达"
+            }
+          }
+        ],
+        "edges": [
+          {
+            "from": "L",
+            "to": "R",
+            "kind": "activates",
+            "label": "结合",
+            "label_dx": 7,
+            "source": {
+              "quote": "配体 L 位于细胞外，与细胞膜上的受体 R 结合"
+            }
+          },
+          {
+            "from": "R",
+            "to": "A",
+            "kind": "activates",
+            "label": "激活",
+            "label_dx": 7,
+            "source": {
+              "quote": "受体 R 结合，激活胞内蛋白 A"
+            }
+          },
+          {
+            "from": "A",
+            "to": "B",
+            "kind": "activates",
+            "label": "激活",
+            "source": {
+              "quote": "依次激活激酶 B 与激酶 C"
+            }
+          },
+          {
+            "from": "B",
+            "to": "C",
+            "kind": "activates",
+            "label": "激活",
+            "source": {
+              "quote": "依次激活激酶 B 与激酶 C"
+            }
+          },
+          {
+            "from": "C",
+            "to": "T",
+            "kind": "activates",
+            "label": "磷酸化",
+            "source": {
+              "quote": "激酶 C 磷酸化并激活转录因子 T"
+            }
+          },
+          {
+            "from": "T",
+            "to": "G",
+            "kind": "activates",
+            "label": "上调",
+            "source": {
+              "quote": "上调靶基因 G 的表达"
+            }
+          },
+          {
+            "from": "G",
+            "to": "A",
+            "kind": "inhibits",
+            "label": "反馈抑制",
+            "rad": 0.15,
+            "label_dx": -3,
+            "label_dy": 0,
+            "source": {
+              "quote": "G 的蛋白产物反馈抑制 A 的活性"
+            }
+          }
+        ]
+      }
+    ],
+    "keep_previous_spec": true
+  },
+  "style": {
+    "figure": {
+      "size_mm": [
+        89,
+        60
+      ],
+      "pad_pt": 3,
+      "wspace": 0.04,
+      "hspace": 0.06
+    },
+    "font": {
+      "mode": "sans",
+      "sans": [
+        "Arial",
+        "Helvetica",
+        "DejaVu Sans",
+        "Liberation Sans"
+      ],
+      "serif": [
+        "Times New Roman",
+        "Times",
+        "DejaVu Serif",
+        "Liberation Serif"
+      ],
+      "cjk": [
+        "Noto Sans CJK SC",
+        "Source Han Sans SC",
+        "Source Han Sans CN",
+        "WenQuanYi Zen Hei",
+        "WenQuanYi Micro Hei",
+        "Microsoft YaHei",
+        "SimHei",
+        "PingFang SC",
+        "Hiragino Sans GB",
+        "Droid Sans Fallback",
+        "AR PL UKai CN",
+        "AR PL UMing CN"
+      ]
+    },
+    "rc": {
+      "font.size": 6,
+      "axes.labelsize": 6,
+      "axes.titlesize": 7,
+      "xtick.labelsize": 5,
+      "ytick.labelsize": 5,
+      "legend.fontsize": 5,
+      "axes.linewidth": 0.5,
+      "xtick.major.width": 0.5,
+      "ytick.major.width": 0.5,
+      "xtick.minor.width": 0.4,
+      "ytick.minor.width": 0.4,
+      "xtick.major.size": 2.5,
+      "ytick.major.size": 2.5,
+      "xtick.minor.size": 1.5,
+      "ytick.minor.size": 1.5,
+      "xtick.direction": "out",
+      "ytick.direction": "out",
+      "axes.spines.top": false,
+      "axes.spines.right": false,
+      "axes.unicode_minus": false,
+      "legend.frameon": false,
+      "lines.linewidth": 0.8,
+      "lines.markersize": 3,
+      "pdf.fonttype": 42,
+      "ps.fonttype": 42,
+      "svg.fonttype": "none",
+      "savefig.dpi": 300,
+      "savefig.facecolor": "white",
+      "figure.facecolor": "white",
+      "axes.facecolor": "white",
+      "text.color": "black",
+      "axes.labelcolor": "black",
+      "xtick.color": "black",
+      "ytick.color": "black"
+    },
+    "axes": {
+      "label_size": 6,
+      "title_size": 7,
+      "tick_size": 5,
+      "tick_lw": 0.5,
+      "lw": 0.5,
+      "label_pad": 2.5,
+      "bar_edgecolor": "#ffffff",
+      "bar_edge_lw": 0.3,
+      "grid_color": "#bbbbbb",
+      "grid_lw": 0.3,
+      "grid_alpha": 0.6
+    },
+    "text": {
+      "value_size": 4.5,
+      "value_color": "#222222",
+      "n_size": 4.5,
+      "stats_size": 6,
+      "node_size": 5,
+      "comp_size": 5,
+      "edge_size": 4.5,
+      "panel_size": 7,
+      "legend_size": 5,
+      "figure_title_size": 7,
+      "watermark_size": 4.5
+    },
+    "lines": {
+      "lw": 0.8,
+      "ls": "-",
+      "marker": "o",
+      "markersize": 3,
+      "error_color": "#222222",
+      "error_lw": 0.6,
+      "cap_frac": 0.25,
+      "cap_range_frac": 0.012,
+      "band_alpha": 0.18,
+      "legend_lw": 1.0,
+      "legend_marker": 4,
+      "trend_color": "#777777",
+      "trend_lw": 0.7,
+      "trend_ls": "--",
+      "stats_color": "#222222",
+      "stats_lw": 0.6
+    },
+    "box": {
+      "median_color": "#111111",
+      "median_lw": 0.9,
+      "edge_color": "#333333",
+      "edge_lw": 0.6,
+      "flier_marker": "o"
+    },
+    "heatmap": {
+      "cmap": "viridis",
+      "edge_color": "#ffffff",
+      "edge_lw": 0.3,
+      "na_color": "#d9d9d9"
+    },
+    "schematic": {
+      "node_lw": 0.7,
+      "comp_lw": 0.6,
+      "edge_lw": 0.8,
+      "arrow_scale": 6
+    },
+    "legend": {
+      "loc": "best",
+      "frame": false
+    },
+    "export": {
+      "formats": [
+        "svg",
+        "pdf",
+        "png"
+      ],
+      "png_dpi": 600,
+      "tiff_dpi": 600,
+      "color_mode": "RGB"
+    },
+    "palette": {
+      "name": "okabe-ito (colour-blind safe)",
+      "colors": [
+        "#0072B2",
+        "#D55E00",
+        "#009E73",
+        "#CC79A7",
+        "#E69F00",
+        "#56B4E9",
+        "#F0E442",
+        "#000000"
+      ],
+      "sequential": "viridis"
+    },
+    "_source": "Nature portfolio guide to preparing final artwork (single column 89 mm, double 183 mm; sans-serif 5-7 pt; lines 0.25-1 pt; RGB; 300 dpi minimum, 600 dpi for line art)"
+  },
+  "fonts": {
+    "families": [
+      "Microsoft YaHei"
+    ],
+    "missing_chars": [],
+    "has_cjk_text": true,
+    "serif": false,
+    "candidates": [
+      {
+        "family": "Microsoft YaHei",
+        "file": "C:\\Windows\\Fonts\\msyhl.ttc",
+        "coverage": 1.0
+      },
+      {
+        "family": "SimHei",
+        "file": "C:\\Windows\\Fonts\\simhei.ttf",
+        "coverage": 1.0
+      },
+      {
+        "family": "Arial",
+        "file": "C:\\Windows\\Fonts\\ariali.ttf",
+        "coverage": 0.1897
+      },
+      {
+        "family": "DejaVu Sans",
+        "file": "D:\\anaconda3\\Lib\\site-packages\\matplotlib\\mpl-data\\fonts\\ttf\\DejaVuSans-Bold.ttf",
+        "coverage": 0.1897
+      }
+    ]
+  },
+  "figure": {
+    "size_mm": [
+      89,
+      110
+    ],
+    "dpi": 100.0,
+    "panels": {
+      "a": {
+        "gid": "ax-a",
+        "type": "schematic",
+        "panel_spec": {
+          "id": "a",
+          "label": "",
+          "type": "schematic",
+          "compartments": [
+            {
+              "id": "mem",
+              "label": "细胞膜",
+              "x": 3,
+              "y": 15,
+              "w": 94,
+              "h": 20,
+              "color": "#eef4fb"
+            },
+            {
+              "id": "cyto",
+              "label": "细胞质",
+              "x": 3,
+              "y": 40,
+              "w": 94,
+              "h": 56,
+              "color": "#f6f6f6"
+            }
+          ],
+          "nodes": [
+            {
+              "id": "L",
+              "label": "配体 L",
+              "kind": "compound",
+              "x": 42,
+              "y": 2,
+              "w": 16,
+              "h": 8,
+              "source": {
+                "quote": "配体 L 位于细胞外"
+              }
+            },
+            {
+              "id": "R",
+              "label": "受体 R",
+              "kind": "protein",
+              "in": "mem",
+              "x": 42,
+              "y": 21,
+              "w": 16,
+              "h": 9,
+              "source": {
+                "quote": "细胞膜上的受体 R 结合"
+              }
+            },
+            {
+              "id": "A",
+              "label": "蛋白 A",
+              "kind": "protein",
+              "in": "cyto",
+              "x": 10,
+              "y": 46,
+              "w": 18,
+              "h": 9,
+              "source": {
+                "quote": "激活胞内蛋白 A"
+              }
+            },
+            {
+              "id": "B",
+              "label": "激酶 B",
+              "kind": "protein",
+              "in": "cyto",
+              "x": 10,
+              "y": 61,
+              "w": 18,
+              "h": 9,
+              "source": {
+                "quote": "依次激活激酶 B 与激酶 C"
+              }
+            },
+            {
+              "id": "C",
+              "label": "激酶 C",
+              "kind": "protein",
+              "in": "cyto",
+              "x": 10,
+              "y": 76,
+              "w": 18,
+              "h": 9,
+              "source": {
+                "quote": "依次激活激酶 B 与激酶 C"
+              }
+            },
+            {
+              "id": "T",
+              "label": "转录因子 T",
+              "kind": "protein",
+              "in": "cyto",
+              "x": 40,
+              "y": 76,
+              "w": 22,
+              "h": 9,
+              "source": {
+                "quote": "激活转录因子 T"
+              }
+            },
+            {
+              "id": "G",
+              "label": "靶基因 G",
+              "kind": "gene",
+              "style": "italic",
+              "in": "cyto",
+              "x": 40,
+              "y": 86,
+              "w": 22,
+              "h": 9,
+              "source": {
+                "quote": "上调靶基因 G 的表达"
+              }
+            }
+          ],
+          "edges": [
+            {
+              "from": "L",
+              "to": "R",
+              "kind": "activates",
+              "label": "结合",
+              "label_dx": 7,
+              "source": {
+                "quote": "配体 L 位于细胞外，与细胞膜上的受体 R 结合"
+              }
+            },
+            {
+              "from": "R",
+              "to": "A",
+              "kind": "activates",
+              "label": "激活",
+              "label_dx": 7,
+              "source": {
+                "quote": "受体 R 结合，激活胞内蛋白 A"
+              }
+            },
+            {
+              "from": "A",
+              "to": "B",
+              "kind": "activates",
+              "label": "激活",
+              "source": {
+                "quote": "依次激活激酶 B 与激酶 C"
+              }
+            },
+            {
+              "from": "B",
+              "to": "C",
+              "kind": "activates",
+              "label": "激活",
+              "source": {
+                "quote": "依次激活激酶 B 与激酶 C"
+              }
+            },
+            {
+              "from": "C",
+              "to": "T",
+              "kind": "activates",
+              "label": "磷酸化",
+              "source": {
+                "quote": "激酶 C 磷酸化并激活转录因子 T"
+              }
+            },
+            {
+              "from": "T",
+              "to": "G",
+              "kind": "activates",
+              "label": "上调",
+              "source": {
+                "quote": "上调靶基因 G 的表达"
+              }
+            },
+            {
+              "from": "G",
+              "to": "A",
+              "kind": "inhibits",
+              "label": "反馈抑制",
+              "rad": 0.15,
+              "label_dx": -3,
+              "label_dy": 0,
+              "source": {
+                "quote": "G 的蛋白产物反馈抑制 A 的活性"
+              }
+            }
+          ]
+        },
+        "xlim": [
+          0.0,
+          100.0
+        ],
+        "ylim": [
+          100.0,
+          0.0
+        ],
+        "xscale": "linear",
+        "yscale": "linear",
+        "axes_rect_pt": [
+          31.535,
+          37.417,
+          195.52,
+          240.094
+        ],
+        "categories": null,
+        "category_labels": null,
+        "numeric_x": false,
+        "series": null,
+        "rect": [
+          31.535433,
+          37.417323,
+          195.51968499999998,
+          240.094488
+        ]
+      }
+    }
+  },
+  "marks": [
+    {
+      "gid": "cp-a-0",
+      "panel": "a",
+      "kind": "compartment",
+      "node_id": "mem",
+      "label": "细胞膜",
+      "rect": [
+        3,
+        15,
+        94,
+        20
+      ],
+      "source": null
+    },
+    {
+      "gid": "cp-a-1",
+      "panel": "a",
+      "kind": "compartment",
+      "node_id": "cyto",
+      "label": "细胞质",
+      "rect": [
+        3,
+        40,
+        94,
+        56
+      ],
+      "source": null
+    },
+    {
+      "gid": "nd-a-0",
+      "panel": "a",
+      "kind": "node",
+      "node_id": "L",
+      "label": "配体 L",
+      "rect": [
+        42,
+        2,
+        16,
+        8
+      ],
+      "entity_kind": "compound",
+      "in_compartment": null,
+      "source": {
+        "quote": "配体 L 位于细胞外"
+      },
+      "style": null
+    },
+    {
+      "gid": "nd-a-1",
+      "panel": "a",
+      "kind": "node",
+      "node_id": "R",
+      "label": "受体 R",
+      "rect": [
+        42,
+        21,
+        16,
+        9
+      ],
+      "entity_kind": "protein",
+      "in_compartment": "mem",
+      "source": {
+        "quote": "细胞膜上的受体 R 结合"
+      },
+      "style": null
+    },
+    {
+      "gid": "nd-a-2",
+      "panel": "a",
+      "kind": "node",
+      "node_id": "A",
+      "label": "蛋白 A",
+      "rect": [
+        10,
+        46,
+        18,
+        9
+      ],
+      "entity_kind": "protein",
+      "in_compartment": "cyto",
+      "source": {
+        "quote": "激活胞内蛋白 A"
+      },
+      "style": null
+    },
+    {
+      "gid": "nd-a-3",
+      "panel": "a",
+      "kind": "node",
+      "node_id": "B",
+      "label": "激酶 B",
+      "rect": [
+        10,
+        61,
+        18,
+        9
+      ],
+      "entity_kind": "protein",
+      "in_compartment": "cyto",
+      "source": {
+        "quote": "依次激活激酶 B 与激酶 C"
+      },
+      "style": null
+    },
+    {
+      "gid": "nd-a-4",
+      "panel": "a",
+      "kind": "node",
+      "node_id": "C",
+      "label": "激酶 C",
+      "rect": [
+        10,
+        76,
+        18,
+        9
+      ],
+      "entity_kind": "protein",
+      "in_compartment": "cyto",
+      "source": {
+        "quote": "依次激活激酶 B 与激酶 C"
+      },
+      "style": null
+    },
+    {
+      "gid": "nd-a-5",
+      "panel": "a",
+      "kind": "node",
+      "node_id": "T",
+      "label": "转录因子 T",
+      "rect": [
+        40,
+        76,
+        22,
+        9
+      ],
+      "entity_kind": "protein",
+      "in_compartment": "cyto",
+      "source": {
+        "quote": "激活转录因子 T"
+      },
+      "style": null
+    },
+    {
+      "gid": "nd-a-6",
+      "panel": "a",
+      "kind": "node",
+      "node_id": "G",
+      "label": "靶基因 G",
+      "rect": [
+        40,
+        86,
+        22,
+        9
+      ],
+      "entity_kind": "gene",
+      "in_compartment": "cyto",
+      "source": {
+        "quote": "上调靶基因 G 的表达"
+      },
+      "style": "italic"
+    },
+    {
+      "gid": "ed-a-0",
+      "panel": "a",
+      "kind": "edge",
+      "edge_from": "L",
+      "edge_to": "R",
+      "label": "结合",
+      "arrow": "activates",
+      "source": {
+        "quote": "配体 L 位于细胞外，与细胞膜上的受体 R 结合"
+      }
+    },
+    {
+      "gid": "ed-a-1",
+      "panel": "a",
+      "kind": "edge",
+      "edge_from": "R",
+      "edge_to": "A",
+      "label": "激活",
+      "arrow": "activates",
+      "source": {
+        "quote": "受体 R 结合，激活胞内蛋白 A"
+      }
+    },
+    {
+      "gid": "ed-a-2",
+      "panel": "a",
+      "kind": "edge",
+      "edge_from": "A",
+      "edge_to": "B",
+      "label": "激活",
+      "arrow": "activates",
+      "source": {
+        "quote": "依次激活激酶 B 与激酶 C"
+      }
+    },
+    {
+      "gid": "ed-a-3",
+      "panel": "a",
+      "kind": "edge",
+      "edge_from": "B",
+      "edge_to": "C",
+      "label": "激活",
+      "arrow": "activates",
+      "source": {
+        "quote": "依次激活激酶 B 与激酶 C"
+      }
+    },
+    {
+      "gid": "ed-a-4",
+      "panel": "a",
+      "kind": "edge",
+      "edge_from": "C",
+      "edge_to": "T",
+      "label": "磷酸化",
+      "arrow": "activates",
+      "source": {
+        "quote": "激酶 C 磷酸化并激活转录因子 T"
+      }
+    },
+    {
+      "gid": "ed-a-5",
+      "panel": "a",
+      "kind": "edge",
+      "edge_from": "T",
+      "edge_to": "G",
+      "label": "上调",
+      "arrow": "activates",
+      "source": {
+        "quote": "上调靶基因 G 的表达"
+      }
+    },
+    {
+      "gid": "ed-a-6",
+      "panel": "a",
+      "kind": "edge",
+      "edge_from": "G",
+      "edge_to": "A",
+      "label": "反馈抑制",
+      "arrow": "inhibits",
+      "source": {
+        "quote": "G 的蛋白产物反馈抑制 A 的活性"
+      }
+    }
+  ],
+  "derived": [
+    {
+      "kind": "reproducibility",
+      "note": "SVG exports differ between two saves in one run",
+      "identical": false,
+      "svg_sha256_without_embedded_map": "9e3bd93c8b9dbf7ad49744a4fbd6ad84d1cba25c741a8795cc995bf764c65645"
+    }
+  ],
+  "texts": [
+    {
+      "gid": "cl-a-0",
+      "text": "细胞膜",
+      "kind": "compartment_label",
+      "panel": "a"
+    },
+    {
+      "gid": "cl-a-1",
+      "text": "细胞质",
+      "kind": "compartment_label",
+      "panel": "a"
+    },
+    {
+      "gid": "nl-a-0",
+      "text": "配体 L",
+      "kind": "node_label",
+      "panel": "a"
+    },
+    {
+      "gid": "nl-a-1",
+      "text": "受体 R",
+      "kind": "node_label",
+      "panel": "a"
+    },
+    {
+      "gid": "nl-a-2",
+      "text": "蛋白 A",
+      "kind": "node_label",
+      "panel": "a"
+    },
+    {
+      "gid": "nl-a-3",
+      "text": "激酶 B",
+      "kind": "node_label",
+      "panel": "a"
+    },
+    {
+      "gid": "nl-a-4",
+      "text": "激酶 C",
+      "kind": "node_label",
+      "panel": "a"
+    },
+    {
+      "gid": "nl-a-5",
+      "text": "转录因子 T",
+      "kind": "node_label",
+      "panel": "a"
+    },
+    {
+      "gid": "nl-a-6",
+      "text": "靶基因 G",
+      "kind": "node_label",
+      "panel": "a"
+    },
+    {
+      "gid": "el-a-0",
+      "text": "结合",
+      "kind": "edge_label",
+      "panel": "a"
+    },
+    {
+      "gid": "el-a-1",
+      "text": "激活",
+      "kind": "edge_label",
+      "panel": "a"
+    },
+    {
+      "gid": "el-a-2",
+      "text": "激活",
+      "kind": "edge_label",
+      "panel": "a"
+    },
+    {
+      "gid": "el-a-3",
+      "text": "激活",
+      "kind": "edge_label",
+      "panel": "a"
+    },
+    {
+      "gid": "el-a-4",
+      "text": "磷酸化",
+      "kind": "edge_label",
+      "panel": "a"
+    },
+    {
+      "gid": "el-a-5",
+      "text": "上调",
+      "kind": "edge_label",
+      "panel": "a"
+    },
+    {
+      "gid": "el-a-6",
+      "text": "反馈抑制",
+      "kind": "edge_label",
+      "panel": "a"
+    },
+    {
+      "gid": "watermark",
+      "text": "示例 EXAMPLE",
+      "kind": "watermark",
+      "panel": null
+    },
+    {
+      "gid": "suptitle",
+      "text": "示例：信号转导关系示意图（合成示例，非真实案例）",
+      "kind": "figure_title",
+      "panel": null
+    }
+  ],
+  "sources": [],
+  "issues": []
+}
