@@ -1,0 +1,14 @@
+{
+  "svg": "edited.svg",
+  "size_mm": [
+    70.56,
+    42.33
+  ],
+  "text_objects": 2,
+  "texts": [
+    "蛋白 B2",
+    "蛋白A"
+  ],
+  "outlined_text_groups": 0,
+  "has_scifig_metadata": false
+}
