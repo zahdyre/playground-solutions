@@ -1,0 +1,6 @@
+[
+  {"id": "label-b", "attribute": "text", "before": "蛋白B", "after": "蛋白 B2",
+   "source": "示例：来源材料第 2 节用名「蛋白 B2」"},
+  {"id": "box-b", "attribute": "fill", "before": "#eef4fb", "after": "#e6f6e6",
+   "source": "示例：按色规将第二实体改为绿色系"}
+]
