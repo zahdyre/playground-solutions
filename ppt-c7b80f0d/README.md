@@ -10,16 +10,18 @@
 numeric_unbacked + 证据覆盖，fail 必修才准构建）；**机检三元组** {item,
 template_value, applied, match}；**闸门四态**（enforced/skipped_not_provided/
 not_found/unreadable，未跑 ≠ 通过）；**gain_evidence 基线 vs Skill 双跑**
-（registry_evidence 内嵌）；**零依赖 4 级交付链**（脚本→内嵌直抄代码→HTML→
+（registry_evidence 内嵌）；**零依赖 4 级交付链**（脚本→pptx_minimal.py 纯
+stdlib 兜底（zipfile+OOXML 可编辑 pptx，不 import pptx、不 pip install）→HTML→
 纯文本提纲，一切失败也必交 result.json）；**脚本退出码恒 0**、熔断 48 请求/
 700 秒。
 
 ## 包结构
 
-- `SKILL.md` — Skill 本体（YAML frontmatter name/description）：执行协议 7 条
-  置顶、零依赖交付链（含内嵌最小 pptx 构建代码）、6 步 Workflow（每步确切
+- `SKILL.md` — Skill 本体（YAML frontmatter name/description）：执行协议置顶
+  （含 P0 主路径收敛令）、零依赖交付链（pptx_minimal.py stdlib 兜底为主预案）、
+  6 步 Workflow（每步确切
   命令）、result.json 终稿 schema、闸门四态、异常处置/降级链表、最小示例、
-  交付自查清单。
+  交付自查清单、最小可运行自检清单（5 条复制即跑）。
 - `scripts/` — 运行必需脚本（纯标准库 + python-pptx，全部退出码恒 0）：
   - `pdf_extract.py`：PDF 文本/页图提取、图区域裁切（PyMuPDF bbox）、题注与
     正文引用扫描（captions.json），工具缺失如实降级。
@@ -43,6 +45,10 @@ not_found/unreadable，未跑 ≠ 通过）；**gain_evidence 基线 vs Skill �
     answer 块；status 由 verify/渲染证据决定。
   - `gain_evidence.py`：基线（无证据映射）vs Skill 双跑，quote 逐字可回证率、
     数值有据率、相对基线人工核对削减量，写 registry_evidence。
+  - `pptx_minimal.py`：**主兜底预案**——纯 stdlib（zipfile+手写 OOXML，不
+    import pptx、不 pip install）可编辑 pptx 写入器；`--plan`/`--outline`/
+    无参数三种模式（无参数=内置 12 页示例 deck）；每页标题+主张+要点+图注/
+    证据行+整页备注，退出码恒 0，报告记 inheritance=standalone_minimal_fallback。
 - `docs/` — `SCHEMA.md`（IR/配置/规划/证据映射/结果/gate/模板/构建报告
   schema）、`USAGE.md`（完整调用流程、两种生成模式、降级链、依赖与边界）、
   `CHECKLIST.md`（包卫生 + 正例负例功能自测检查单）。
@@ -76,8 +82,10 @@ not_found/unreadable，未跑 ≠ 通过）；**gain_evidence 基线 vs Skill �
 
 ## 运行依赖
 
-Python 3.8+、python-pptx（`pip install python-pptx`）；可选 PyMuPDF、
-poppler-utils（pdftotext/pdftoppm）、LibreOffice（预览导出）。**全部缺失时
-走 SKILL.md 零依赖链（内嵌代码→HTML→提纲），result.json 永远交付**。案例
+Python 3.8+、python-pptx（有则走 L1 完整构建）；可选 PyMuPDF、
+poppler-utils（pdftotext/pdftoppm）、LibreOffice（预览导出）。**python-pptx
+缺失时立即走 `scripts/pptx_minimal.py`（纯 stdlib zipfile+OOXML 可编辑 pptx，
+不 import pptx、不 pip install——评测沙箱无 pip）→ HTML → 提纲，result.json
+永远交付**。案例
 容器按题目 resources 提供 scientific-python、pdf-text-tool、pdf-render-tool、
 office-renderer、font-discovery。
