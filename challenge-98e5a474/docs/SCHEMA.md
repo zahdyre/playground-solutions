@@ -47,7 +47,9 @@
 - `file`：CSV/TSV/TXT/XLSX/JSON/Markdown 表；`sheet`、`header_row`（0 起）
 - `format`：`long`（一列取值+一列分组）或 `wide`（首列类别、余列为系列）
 - `filter`/`row_range`：选行；`inline`：数值只存在于正文/图注时逐值抄入，
-  每行用 `_row` 写明来源位置（如 `"p.5 Table 1 row 2"`），并在
+  每行用 `_row` 写明来源位置（如 `"p.5 Table 1 row 2"`），并**必须**附
+  `_quote`（该行数值所在原文的逐字引文，让每个抄入数字在 quote 中逐字命中，
+  否则机检会把这些数字登记进 `result.json.numeric_unbacked`），并在
   `uncertainty` 说明是人工转录
 
 ## 图表映射（mapping）
