@@ -23,7 +23,12 @@ Checks (each entry pass/warn/fail with per-page rows):
   D. file integrity: deck opens with python-pptx, slide count matches the plan
      (content + backups), >= 80% of content pages have speaker notes.
 
-Exit code: 0 = no failures, 1 = warn, 2 = fail.
+Gates: every input (template-report / adapt-report / plan / deck / template)
+records a four-state gate — enforced / skipped_not_provided / not_found /
+unreadable — so "did not run" is never misread as "passed".
+
+Exit code is ALWAYS 0: failures are written into the report (they bubble up
+into result.json status), never into the harness exit code.
 """
 import argparse
 import hashlib
@@ -115,13 +120,30 @@ def theme_semantics(blob):
 class Auditor:
     def __init__(self, args):
         self.args = args
-        self.template_report = load(args.template_report) if args.template_report and os.path.exists(args.template_report) else {}
-        self.adapt_report = load(args.adapt_report) if args.adapt_report and os.path.exists(args.adapt_report) else {}
-        self.plan = load(args.plan) if args.plan and os.path.exists(args.plan) else {}
+        self.gates = {}
+        self.template_report = self._gated_load(args.template_report, "template_report")
+        self.adapt_report = self._gated_load(args.adapt_report, "adapt_report")
+        self.plan = self._gated_load(args.plan, "plan")
         self.checks = []
         self.warnings = []
         self.failures = []
         self.page_rows = []
+
+    def _gated_load(self, p, label):
+        """Four-state gate: enforced / skipped_not_provided / not_found /
+        unreadable. 没跑≠通过."""
+        if not p:
+            self.gates[label] = "skipped_not_provided"
+            return {}
+        if not os.path.exists(p):
+            self.gates[label] = "not_found"
+            return {}
+        try:
+            self.gates[label] = "enforced"
+            return load(p)
+        except Exception:
+            self.gates[label] = "unreadable"
+            return {}
 
     def add(self, name, ok, level="fail", detail="", page=None):
         entry = {"check": name, "result": "pass" if ok else level, "detail": detail}
@@ -138,12 +160,24 @@ class Auditor:
         deck = self.args.deck
         tpl = self.args.template
         if not deck or not os.path.exists(deck):
+            self.gates["deck"] = "not_found"
             self.add("deck exists", False, detail=str(deck))
-            return
-        from pptx import Presentation
+            return self._finish([])
+        if not tpl or not os.path.exists(tpl):
+            self.gates["template"] = "not_found"
+            self.add("template exists", False, detail=str(tpl))
+            return self._finish([])
+        try:
+            from pptx import Presentation
+            prs = Presentation(deck)
+            tprs = Presentation(tpl)
+        except Exception as e:
+            self.gates["deck"] = "unreadable"
+            self.add("deck opens", False, detail=str(e))
+            return self._finish([])
+        self.gates["deck"] = "enforced"
+        self.gates["template"] = "enforced"
         from pptx.oxml.ns import qn
-        prs = Presentation(deck)
-        tprs = Presentation(tpl)
         tpl_layouts = set(l.name for l in tprs.slide_layouts)
 
         # ---- A. inheritance ----
@@ -308,18 +342,25 @@ class Auditor:
         self.add("adapt report covers every page", n_rec == len(slides),
                  detail="report %d vs deck %d" % (n_rec, len(slides)))
 
-        out = {"deck": deck, "template": tpl,
+        self._finish(slides)
+        return 0  # ALWAYS exit 0
+
+    def _finish(self, slides):
+        out = {"deck": self.args.deck, "template": self.args.template,
                "checks": self.checks, "warnings": self.warnings,
                "failures": self.failures, "page_rows": self.page_rows,
                "passed": len(self.checks), "warned": len(self.warnings),
                "failed": len(self.failures),
-               "all_pages_audited": len(self.page_rows) == len(slides)}
+               "all_pages_audited": bool(slides) and len(self.page_rows) == len(slides),
+               "gates": self.gates, "exit_code": 0,
+               "note": "script always exits 0; failures bubble into "
+               "result.json status, never into the harness exit code"}
         with open(self.args.out, "w", encoding="utf-8") as f:
             json.dump(out, f, ensure_ascii=False, indent=2)
         print(json.dumps({"audit": self.args.out, "passed": out["passed"],
                           "warned": out["warned"], "failed": out["failed"],
-                          "pages": len(self.page_rows)}, ensure_ascii=False))
-        return 2 if self.failures else (1 if self.warnings else 0)
+                          "pages": len(self.page_rows),
+                          "gates": self.gates}, ensure_ascii=False))
 
 
 def main():
