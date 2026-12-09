@@ -1,4 +1,4 @@
-# Schema：内容 IR / 配置 / 规划 / 结果（v2.0）
+# Schema：内容 IR / 配置 / 规划 / 结果（v2.1）
 
 全部为 UTF-8 JSON。字段中凡涉及材料内容的（quote、claim、数字）必须逐字来自
 输入材料；`evidence.quote` 是材料原文片段，`evidence.source_loc` 形如
@@ -69,11 +69,12 @@ inferred=基于材料合理推断；unreported=材料未报告（此时 claim �
 
 ## 3. 页级规划（plan.json，plan_deck.py 输出，或模型按本 schema 直接写出）
 
-模型直出时须遵守 SKILL.md 步骤 2 的规则（页数≈(time−1)/1.4、节比重按听众
-（速查见 SKILL.md「三种听众速查表」）、叙事顺序 title→intro→method→results→
-conclusion→qa→backup、tradeoffs、qa≥3）。`speaker_notes.tell` 写本页 30 秒
-口语（what-to-say），不复述 bullets；`speak_seconds` 为预计讲解秒数，正页
-合计 ≤ 时限×60 秒。qa 每条带 30 秒应答骨架（直接答→证据页号→局限边界）。
+模型直出时须遵守 SKILL.md 步骤 4 与「页级模板卡」的规则（页数≈(time−1)/1.4、
+节比重按听众、叙事顺序 title→intro→method→results→conclusion→qa→backup、
+tradeoffs、qa≥4）。`speaker_notes.tell` 写本页 30 秒口语（what-to-say），
+不复述 bullets；`speak_seconds` 为预计讲解秒数，正页合计 ≤ 时限×60 秒。
+qa 每条带 30 秒应答骨架（直接答→证据页号→局限边界）。开场 90 秒与收尾 30 秒
+写进 `opening`/`closing` 字段（并落第一页/结论页 notes.tell）。
 
 ```json
 {
@@ -97,6 +98,12 @@ conclusion→qa→backup、tradeoffs、qa≥3）。`speaker_notes.tell` 写本�
   "qa": [{"question": "...", "answer": "...", "page_ref": 3,
           "skeleton": {"direct": "<一句话直接答>", "evidence_page": 3,
                        "limit": "<一句局限边界>"}}],
+  "opening": {"research_question": "<一句话研究问题>",
+              "one_line_answer": "<一句话结论>",
+              "evidence_tour": "<接下来 X 分钟用第起–止页支撑，最后 2 分钟讲…>",
+              "template": "<开场 90 秒三句，可照念>"},
+  "closing": {"conclusion": "<一句话结论>", "boundary": "<一句主要局限>",
+              "next_step": "<下一步工作一句>", "template": "<收尾 30 秒三句，可照念>"},
   "timing": {"title_minutes": 0.5, "per_content_slide": 1.5, "total": 12.5,
              "total_seconds": 750, "speak_seconds_per_content": 90, "backup_minutes": 0}
 }
@@ -104,10 +111,10 @@ conclusion→qa→backup、tradeoffs、qa≥3）。`speaker_notes.tell` 写本�
 
 ## 4. 案例结果（result.json，骨架先行 + 全量内嵌）
 
-第 1 步先写骨架（output_contract 全字段 + `status:"in_progress"` + 空
-verification/machine_check/numeric_unbacked/registry_evidence），之后每步增量
-写回。**主产物全量内嵌本文件**：评审只读 result.json 就能完整复核，附件只作
-副本。最终形态：
+SKILL.md 步骤 2 先写骨架（output_contract 全字段 + `status:"in_progress"` +
+空 verification/machine_check/numeric_unbacked/registry_evidence），之后每步
+增量写回。**主产物全量内嵌本文件**：评审只读 result.json 就能完整复核，附件
+只作副本。最终形态：
 
 ```json
 {
@@ -145,7 +152,11 @@ verification/machine_check/numeric_unbacked/registry_evidence），之后每步�
        "pointer": {"page_ref": 5, "evidence_page": 5},
        "backup": {"limit": "<一句边界>", "backup_slide": null},
        "skeleton": {"direct": "...", "evidence_page": 5, "limit": "..."}}
-    ]
+    ],
+    "opening": {"research_question": "...", "one_line_answer": "...",
+                "evidence_tour": "...", "template": "<开场 90 秒三句>"},
+    "closing": {"conclusion": "...", "boundary": "...", "next_step": "...",
+                "template": "<收尾 30 秒三句>"}
   },
   "evidence_map": {"schema": "evidence_map/1.0", "pages": [
     {"slide": 3, "title": "...", "claim": "...", "strength": "direct",
@@ -198,6 +209,9 @@ verification/machine_check/numeric_unbacked/registry_evidence），之后每步�
   `enforced`（跑了，match=true 通过 / false 失败）/
   `skipped_not_provided` / `not_found` / `unreadable`。**没跑的规则登记状态，
   绝不默认通过。**
+- registry_evidence 为**可选增益层**（预算 ≥40% 才跑；verify.py C01 对其缺失
+  不判 fail）：跑则写 baseline/skill/delta/method 四段；没跑写
+  `{"method":"not_run","reason":"<预算不足/未跑>"}` 即可。
 - 数字逐字回证：页内每个数字必须在 quote 里逐字命中；未命中的进
   `numeric_unbacked`（含 slide/token/in_quote/in_source）。
 - coverage 六要素同时镜像在结果根（thread/page_structure/figure_binding/
