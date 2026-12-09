@@ -1,4 +1,4 @@
-# sci-graphical-abstract 使用与方法说明 v1.0
+# sci-graphical-abstract 使用与方法说明 v1.1
 
 ## 这是什么
 
@@ -56,24 +56,35 @@ python3 /skills/weekly-skill/scripts/verify.py \
 | `verify_report.json/.md` | 自检结论：面板角色、溯源、端点、图例、数据、导出件 |
 | `ir.json` | 中间表示，与 SVG metadata 一致 |
 | `change_log.md` | 修改记录（修了什么、为什么、依据） |
-| `result.json` | case_id、status、outputs、editable_sources / exports / provenance_records（题面三交付组镜像到根）、coverage 六要素（+根镜像）、evidence、sources、uncertainty、change_records、verification、limits |
+| `result.json` | case_id、status、outputs、editable_sources / exports / provenance_records（题面三交付组镜像到根）、coverage 六要素（每项 {status,file,field,note} 指向具体文件与字段，+根镜像；redraw 案例加 redraw_inventory_coverage）、evidence（含 strength）、sources、uncertainty、change_records、verification、limits |
 
 ## 关键方法
 
-- **面板—要点映射**：先把材料压成 Q/M/R/C 四面板、每面板 1-3 条要点，只上图面
-  关键信息、其余进图注；图面元素逐条对应要点，防止「热闹信息图」。
-- **结构化中间表示（IR）**：实体/关系/编码/图例 + 证据定位，是布图、自检与
-  重绘的单一事实源。创新点：图面正确性（面板齐全、端点存在、因果方向、图例
-  双向一致、编码数值有出处）在渲染前即可机械检查，而不是渲染后靠人看。
+- **面板—要点映射 + 叙事配方**：先把材料压成 Q/M/R/C 四面板、每面板 1-3 条
+  要点，只上图面关键信息、其余进图注；每面板按「叙事配方」红线写（Q=一句
+  可检验问题、M=只画喂给 R 的主路径、R=数字+单位、C=只放材料支持的结论），
+  败笔→修正示范见 SKILL.md 专节。图面元素逐条对应要点，防止「热闹信息图」。
+- **证据强度四档**：每条要点/实体/关系/编码数值标 direct/indirect/inferred/
+  unreported；unreported 不得上图面（只进 caption/uncertainty）、inferred
+  画虚线框；verify.py 的 G03/V01 机械检查四档合法性，G04 检查要点溯源。
+- **结构化中间表示（IR）**：实体/关系/编码/图例 + 证据定位 + 强度标签，是
+  布图、自检与重绘的单一事实源。创新点：图面正确性（面板齐全、叙事配方、
+  强度合法、端点存在、因果方向、图例双向一致、编码数值有出处）在渲染前即可
+  机械检查，而不是渲染后靠人看。
 - **数据编码规则**：结果数值经视觉通道（颜色/长度/面积/亮度）编码时，每条
   编码带 {value, unit, source_loc}；色觉差异用蓝橙替代红绿、灰度靠明度拉开；
   图例样式与编码含义双向绑定。
-- **确定性渲染**：面板布局固定（面板各占一行、内容随 containment 排同行），
-  同一 IR 复跑必得同一 SVG。
+- **确定性渲染 + v2 连线路由**：面板布局固定（面板各占一行、内容随
+  containment 排同行），同一 IR 复跑必得同一 SVG；走线规则——同行边纵向
+  错位防重叠、同行走线被中间盒子阻挡时绕行行间隙、跨多行边走列间隙走廊
+  不穿盒、无面板实体落独立行不崩溃；边拥挤出告警。
 - **独立自检**：verify.py 与 render.py 相互独立；面板实体（category=panel）
-  是结构件、豁免标签溯源，但其要点证据仍被检查。
-- **来源保留式编辑**：生物来源原图先转位图逐区查看，按原图坐标逐元素重绘，
-  仅做任务要求的改动，每项改动进 edit_log，未要求内容一律保留。
+  是结构件、豁免标签溯源，但其要点证据与强度仍被检查。
+- **来源保留式编辑（先写清单再动笔）**：生物来源原图先转位图逐区查看，写
+  `redraw_inventory` 原图元素清单（区室/实体/箭头/文字逐项：原图位置→重绘
+  坐标→保真判定 exact/equivalent/changed），再按清单逐元素重绘，仅做任务
+  要求的改动，每项改动进 edit_log；verify.py 机械检查清单数量（RI1）/文字
+  逐字（RI2）/箭头方向（RI3）/保真标签（RI4）。脚本不可用时清单由模型直写。
 
 ## 适用场景与限制
 
@@ -98,6 +109,8 @@ python3 /skills/weekly-skill/scripts/verify.py \
   SVG 转换器全部缺失时使用 matplotlib 兜底（平台 scientific-python 预装）。
 - 中文字体：运行时自动发现（fc-list / 常见路径）；找不到时 SVG 仍可交付并在
   render_report 中记录告警。
-- 本作品版本：1.0.0（2026-12）。从同组 sci-diagram（challenge-9034312d）v2
+- 本作品版本：1.1.0（2026-12，v2 增量：叙事配方 + 证据强度四档 + 重绘元素
+  清单机械复核 + 连线路由修复）。从同组 sci-diagram（challenge-9034312d）v2
   架构派生：模型直出优先、脚本可选加速器、每步降级链；新增图形摘要专属的
-  面板—要点映射、视觉编码溯源、单页版式约束与生物原图来源保留式重绘规则。
+  面板—要点映射、叙事配方、证据强度四档、视觉编码溯源、单页版式约束与生物
+  原图来源保留式重绘规则。
