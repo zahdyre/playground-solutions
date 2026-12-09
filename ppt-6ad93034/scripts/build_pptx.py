@@ -44,12 +44,14 @@ CJK SC / Source Han Sans SC / SimHei / WenQuanYi Zen Hei / Arial Unicode MS
 typefaces are both set so the deck survives a machine switch.
 """
 import argparse
+import hashlib
 import json
 import os
 import re
 import shutil
 import subprocess
 import sys
+import time
 
 try:
     from pptx import Presentation
@@ -565,18 +567,21 @@ def main():
     images_dir = a.images or os.path.join(os.path.dirname(os.path.abspath(a.out)), "figures")
 
     if a.template and a.start_deck:
-        print("ERROR: give either --template or --start-deck, not both", file=sys.stderr)
-        return 1
+        print(json.dumps({"ok": False, "error": "give either --template or --start-deck, not both"},
+                         ensure_ascii=False), file=sys.stderr)
+        return 0
     if a.template:
         if not os.path.exists(a.template):
-            print("ERROR: template not found: %s" % a.template, file=sys.stderr)
-            return 1
+            print(json.dumps({"ok": False, "error": "template not found: %s" % a.template},
+                             ensure_ascii=False), file=sys.stderr)
+            return 0
         prs = Presentation(a.template)
         mode = "template"
     elif a.start_deck:
         if not os.path.exists(a.start_deck):
-            print("ERROR: start deck not found: %s" % a.start_deck, file=sys.stderr)
-            return 1
+            print(json.dumps({"ok": False, "error": "start deck not found: %s" % a.start_deck},
+                             ensure_ascii=False), file=sys.stderr)
+            return 0
         prs = Presentation(a.start_deck)
         mode = "edit"
     else:
@@ -652,6 +657,25 @@ def main():
             json.dump(entries, f, ensure_ascii=False, indent=2)
         report["version_snapshot"] = snap
         report["version_entry"] = entry
+        # FORMULA-83: versions.jsonl — one row per build/edit round with the
+        # per-slide before/after diff INLINED, so result.json change_records
+        # can embed the full version history (machine-readable rollback log).
+        vlog = os.path.join(vdir, "versions.jsonl")
+        row = {
+            "ts": time.strftime("%Y-%m-%dT%H:%M:%S"),
+            "version": version, "op": "build_%s" % mode, "mode": mode,
+            "slides": report["saved_slides"], "font": font,
+            "summary": plan.get("change_summary", "") or plan.get("build_note", "") or "",
+            "per_slide_diff": report.get("per_slide_diff", []),
+            "untouched_slides": report.get("untouched_slides", []),
+            "deleted_slides": report.get("deleted_slides", 0),
+            "overflows": len(report["overflows"]),
+            "snapshot": os.path.basename(snap),
+            "file_sha256_after": hashlib.sha256(open(a.out, "rb").read()).hexdigest(),
+        }
+        with open(vlog, "a", encoding="utf-8") as f:
+            f.write(json.dumps(row, ensure_ascii=False) + "\n")
+        report["versions_jsonl"] = vlog
 
     if a.report:
         with open(a.report, "w", encoding="utf-8") as f:
@@ -666,4 +690,13 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except SystemExit:
+        raise
+    except Exception as e:
+        # FORMULA-83 element 6: never a non-zero exit — bubble into JSON so
+        # the harness reads the failure from the report, not the exit code.
+        print(json.dumps({"ok": False, "error": "%s: %s" % (type(e).__name__, e)},
+                         ensure_ascii=False))
+        sys.exit(0)
