@@ -159,7 +159,9 @@ def main():
         print("WARN:", w)
     print("RESULT:", "PASS (%d files, 0 hard fail)" % len(files) if not fails
           else "FAIL (%d hard failures)" % len(fails))
-    return 1 if fails else 0
+    # FORMULA-83 element 6: exit code is always 0; the verdict lives in the
+    # printed RESULT line (failures must bubble into status/JSON, not exit codes).
+    return 0
 
 
 if __name__ == "__main__":
