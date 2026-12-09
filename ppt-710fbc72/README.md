@@ -22,8 +22,10 @@
     模板版式写占位符；字号阶梯 title 24/body 16/caption 10（硬下限 18/14/
     10）；图按真实纵横比 contain/cover 适配；起始 deck 图片自动导出迁移；
     页脚写 FOOTER 占位符；溢出截断逐条记录。
-  - `minimal_pptx.py`：**零依赖兜底**——纯 stdlib（zipfile+OOXML）可编辑
-    pptx 写入器（含备注），python-pptx 不可用时的降级链第 2 级。
+  - `pptx_minimal.py`：**主兜底预案**——纯 stdlib（zipfile+手写 OOXML，不
+    import pptx、不 pip install）可编辑 pptx 写入器（含备注）；`--plan`/
+    `--outline`/无参数三模式（无参数=内置 12 页示例 deck），python-pptx 不可
+    用时的降级链第 2 级，退出码恒 0。
   - `audit_deck.py`：**批量一致性**——对**每一页**审计继承/主题/占位符/字号
     阶梯/溢出/图纵横比（≤2%）/页脚/备注，输出 all_pages_audited。
   - `fit_audit.py`：**机检三元组**——逐页 {item, template_value, applied,
@@ -65,7 +67,7 @@
 | | 方法改进 5 | 字号/间距阶梯显式化（24/16/10 + 硬下限）；图容器等比/裁剪的确定性规则与参数记录；生成（adapt_deck）与审计（audit_deck）与自检（verify）三个独立脚本互查 |
 | | 创新证据 5 | `SUBMISSION.md` 好效果对比说明；**机检三元组（fit_audit）+ 数字逐字回证（numeric_unbacked）+ 基线对照（registry_evidence）** 给出可复核的机器证据；Failure modes 覆盖题面列出的六类失败（整段粘贴/静默缩字号/图拉伸/只修前三页/字体替换/图丢失）；example 全链复现 |
 | 可靠体验 10 | 调用与易用性 3 | SKILL.md Workflow 每步确切命令；docs/USAGE.md 三种输入形态；example README 一条条可跑 |
-| | 运行稳定性 4 | **执行协议**：result.json 骨架先行+增量写盘（任何中断点交付物完整）；**零依赖交付链**（adapt_deck→pip install→minimal_pptx(stdlib)→HTML→纯文本，四级必交 result.json）；**退出码恒 0**（失败冒泡进 status 不崩 harness）；预算熔断 48 请求/700 秒 |
+| | 运行稳定性 4 | **执行协议**：result.json 骨架先行+增量写盘（任何中断点交付物完整）+ P0 主路径收敛令（骨架→主字段→可解析即达可交付态→校验器→增益层，预算告急即定稿）；**零依赖交付链**（adapt_deck→pptx_minimal(stdlib, 不 pip install)→HTML→纯文本，四级必交 result.json）；**退出码恒 0**（失败冒泡进 status 不崩 harness）；预算熔断 48 请求/700 秒 |
 | | 异常处理 3 | Failure modes 表：模板缺版式/占位符缺失/文本框溢出/字体缺失/图表源文件失效/导出失败/页数超限/材料缺失；闸门四态（enforced/skipped_not_provided/not_found/unreadable）保证"没跑"不会被读成"通过" |
 | 生态贡献 10 | 文档完整性 3 | SKILL.md + docs/SCHEMA+USAGE+CHECKLIST + SUBMISSION.md |
 | | 资源可复用性 4 | Skill 本体、模板基线/适配/审计/自检脚本、schema、example 生成器（换任何模板+材料重跑） |
@@ -74,8 +76,10 @@
 
 ## 运行依赖
 
-Python 3.8+、python-pptx（`pip install python-pptx`）；可选 PyMuPDF、
-poppler-utils（pdftotext/pdftoppm）、LibreOffice（预览导出）。案例容器按题目
+Python 3.8+、python-pptx（有则走 adapt_deck 完整构建）；可选 PyMuPDF、
+poppler-utils（pdftotext/pdftoppm）、LibreOffice（预览导出）。**python-pptx
+缺失时立即走 `scripts/pptx_minimal.py`（纯 stdlib zipfile+OOXML 可编辑 pptx，
+不 import pptx、不 pip install——评测沙箱无 pip）→ HTML → 提纲**。案例容器按题目
 resources 提供 scientific-python、pdf-text-tool、pdf-render-tool、
 office-renderer、font-discovery。
 
@@ -97,5 +101,7 @@ office-renderer、font-discovery。
 6. **gain_evidence**：同案例基线（起始 deck）与 Skill 产出双跑对照
    （registry_evidence 内嵌 result.json）；基线缺失判 not_verifiable 不编造。
    另：自检失败冒泡进 status，但**所有脚本退出码恒 0**；预算熔断 48 请求/
-   700 秒；**零依赖交付链**四级降级（adapt_deck→pip install→minimal_pptx
-   （纯 stdlib）→HTML→纯文本），一切失败也必交 result.json。
+   700 秒；**P0 主路径收敛令**（骨架→主字段→可解析即达可交付态→校验器→
+   增益层仅剩 ≥40% 预算才跑，预算告急即定稿写 limits）；**零依赖交付链**
+   四级降级（adapt_deck→pptx_minimal（纯 stdlib，禁止 pip install）→HTML→
+   纯文本），一切失败也必交 result.json。
