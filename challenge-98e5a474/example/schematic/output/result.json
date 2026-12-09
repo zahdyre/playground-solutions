@@ -79,8 +79,14 @@
   },
   "change_record": [
     {
-      "kind": "initial_build",
-      "note": "first build from the spec; no earlier version to compare"
+      "kind": "source_preserving_edit",
+      "baseline": "figure_spec.previous.json",
+      "data_mapping_unchanged": true,
+      "marks_added": 0,
+      "marks_removed": 0,
+      "changed_figure_fields": [],
+      "style_changed": false,
+      "note": "labels, style and size were edited through the spec; the source file, row and column of every mark are compared with the previous build"
     }
   ],
   "checks": {
@@ -205,5 +211,417 @@
     }
   },
   "unfilled_contract_fields": [],
-  "caption_draft": "caption_draft.md"
+  "caption_draft": "caption_draft.md",
+  "machine_checks": {
+    "svg_geometry_checks": {
+      "gate": "enforced",
+      "warn": false,
+      "gate_note": "逐条跑完，结果见 items",
+      "items": [
+        {
+          "item": "node R inside compartment mem",
+          "template_value": "declared containment node.in='mem'",
+          "applied": "bbox re-read from SVG lies inside the compartment rect",
+          "match": true,
+          "check_id": "schematic_layout"
+        },
+        {
+          "item": "node A inside compartment cyto",
+          "template_value": "declared containment node.in='cyto'",
+          "applied": "bbox re-read from SVG lies inside the compartment rect",
+          "match": true,
+          "check_id": "schematic_layout"
+        },
+        {
+          "item": "node B inside compartment cyto",
+          "template_value": "declared containment node.in='cyto'",
+          "applied": "bbox re-read from SVG lies inside the compartment rect",
+          "match": true,
+          "check_id": "schematic_layout"
+        },
+        {
+          "item": "node C inside compartment cyto",
+          "template_value": "declared containment node.in='cyto'",
+          "applied": "bbox re-read from SVG lies inside the compartment rect",
+          "match": true,
+          "check_id": "schematic_layout"
+        },
+        {
+          "item": "node T inside compartment cyto",
+          "template_value": "declared containment node.in='cyto'",
+          "applied": "bbox re-read from SVG lies inside the compartment rect",
+          "match": true,
+          "check_id": "schematic_layout"
+        },
+        {
+          "item": "node G inside compartment cyto",
+          "template_value": "declared containment node.in='cyto'",
+          "applied": "bbox re-read from SVG lies inside the compartment rect",
+          "match": true,
+          "check_id": "schematic_layout"
+        },
+        {
+          "item": "edge L -> R (结合)",
+          "template_value": "spec kind=activates; quote: 配体 L 位于细胞外，与细胞膜上的受体 R 结合",
+          "applied": "arrow '-|>' (activation/induction), direction = declared from->to",
+          "match": true,
+          "check_id": "schematic_edges"
+        },
+        {
+          "item": "edge R -> A (激活)",
+          "template_value": "spec kind=activates; quote: 受体 R 结合，激活胞内蛋白 A",
+          "applied": "arrow '-|>' (activation/induction), direction = declared from->to",
+          "match": true,
+          "check_id": "schematic_edges"
+        },
+        {
+          "item": "edge A -> B (激活)",
+          "template_value": "spec kind=activates; quote: 依次激活激酶 B 与激酶 C",
+          "applied": "arrow '-|>' (activation/induction), direction = declared from->to",
+          "match": true,
+          "check_id": "schematic_edges"
+        },
+        {
+          "item": "edge B -> C (激活)",
+          "template_value": "spec kind=activates; quote: 依次激活激酶 B 与激酶 C",
+          "applied": "arrow '-|>' (activation/induction), direction = declared from->to",
+          "match": true,
+          "check_id": "schematic_edges"
+        },
+        {
+          "item": "edge C -> T (磷酸化)",
+          "template_value": "spec kind=activates; quote: 激酶 C 磷酸化并激活转录因子 T",
+          "applied": "arrow '-|>' (activation/induction), direction = declared from->to",
+          "match": true,
+          "check_id": "schematic_edges"
+        },
+        {
+          "item": "edge T -> G (上调)",
+          "template_value": "spec kind=activates; quote: 上调靶基因 G 的表达",
+          "applied": "arrow '-|>' (activation/induction), direction = declared from->to",
+          "match": true,
+          "check_id": "schematic_edges"
+        },
+        {
+          "item": "edge G -> A (反馈抑制)",
+          "template_value": "spec kind=inhibits; quote: G 的蛋白产物反馈抑制 A 的活性",
+          "applied": "T-bar '-[' (inhibition), direction = declared from->to",
+          "match": true,
+          "check_id": "schematic_edges"
+        }
+      ],
+      "summary": {
+        "total": 13,
+        "matched": 13,
+        "unmatched": 0
+      }
+    },
+    "svg_text_checks": {
+      "gate": "enforced",
+      "warn": false,
+      "gate_note": "逐条跑完，结果见 items",
+      "items": [
+        {
+          "item": "entity label '配体 L'",
+          "template_value": "entity declared with source quote: 配体 L 位于细胞外",
+          "applied": "drawn as live <text> '配体 L'",
+          "match": true
+        },
+        {
+          "item": "entity label '受体 R'",
+          "template_value": "entity declared with source quote: 细胞膜上的受体 R 结合",
+          "applied": "drawn as live <text> '受体 R'",
+          "match": true
+        },
+        {
+          "item": "entity label '蛋白 A'",
+          "template_value": "entity declared with source quote: 激活胞内蛋白 A",
+          "applied": "drawn as live <text> '蛋白 A'",
+          "match": true
+        },
+        {
+          "item": "entity label '激酶 B'",
+          "template_value": "entity declared with source quote: 依次激活激酶 B 与激酶 C",
+          "applied": "drawn as live <text> '激酶 B'",
+          "match": true
+        },
+        {
+          "item": "entity label '激酶 C'",
+          "template_value": "entity declared with source quote: 依次激活激酶 B 与激酶 C",
+          "applied": "drawn as live <text> '激酶 C'",
+          "match": true
+        },
+        {
+          "item": "entity label '转录因子 T'",
+          "template_value": "entity declared with source quote: 激活转录因子 T",
+          "applied": "drawn as live <text> '转录因子 T'",
+          "match": true
+        },
+        {
+          "item": "entity label '靶基因 G'",
+          "template_value": "entity declared with source quote: 上调靶基因 G 的表达",
+          "applied": "drawn as live <text> '靶基因 G'",
+          "match": true
+        }
+      ],
+      "summary": {
+        "total": 7,
+        "matched": 7,
+        "unmatched": 0
+      }
+    },
+    "legend_checks": {
+      "gate": "skipped_not_provided",
+      "warn": true,
+      "gate_note": "来源未提供该项内容，下游不得宣称已核对；原因：no panel has >=2 series (single-series figure needs no legend)",
+      "items": [],
+      "summary": {
+        "total": 0,
+        "matched": 0,
+        "unmatched": 0
+      }
+    }
+  },
+  "render_evidence": {
+    "lines": [
+      "SVG OK: example_schematic.svg 21516 bytes",
+      "PDF OK: example_schematic.pdf",
+      "PNG OK: example_schematic.png {'width': 2102, 'height': 2598, 'sampled': 10504, 'nonbg_ratio': 0.982}",
+      "CHECK OK {'width': 2102, 'height': 2598, 'sampled': 10504, 'nonbg_ratio': 0.982}"
+    ],
+    "artifacts": [
+      {
+        "path": "example_schematic.svg",
+        "format": "svg",
+        "bytes": 21516,
+        "sha256": "1cd7844bb7fd408935e533d2eb81e03ceeb9c8a9f2361aae3a48739476f7d940",
+        "status": "ok"
+      },
+      {
+        "path": "example_schematic.pdf",
+        "format": "pdf",
+        "bytes": 34025,
+        "sha256": "236c1c4d47d48b1690c3e94c7e430e12567462633226af618f8dcef7ec89c603",
+        "status": "ok"
+      },
+      {
+        "path": "example_schematic.png",
+        "format": "png",
+        "bytes": 164649,
+        "sha256": "88192b35089f1f7eb66268aed311439b45e98521efd64dd5f536b6b4a6ed351e",
+        "status": "ok",
+        "pixels": [
+          2102,
+          2598
+        ],
+        "nonbg_ratio": 0.982,
+        "png_line": "PNG OK: example_schematic.png {'width': 2102, 'height': 2598, 'sampled': 10504, 'nonbg_ratio': 0.982}",
+        "check_line": "CHECK OK {'width': 2102, 'height': 2598, 'sampled': 10504, 'nonbg_ratio': 0.982}"
+      }
+    ],
+    "png_line": "PNG OK: example_schematic.png {'width': 2102, 'height': 2598, 'sampled': 10504, 'nonbg_ratio': 0.982}",
+    "check_line": "CHECK OK {'width': 2102, 'height': 2598, 'sampled': 10504, 'nonbg_ratio': 0.982}",
+    "pdf_line": "PDF OK: example_schematic.pdf",
+    "svg_line": "SVG OK: example_schematic.svg 21516 bytes",
+    "note": "lines above are the verbatim output of this run's artifact re-read; sizes and sha256 are per artifact"
+  },
+  "numeric_unbacked": [],
+  "registry_evidence": {
+    "schema": "registry-evidence/1",
+    "computed_from": "this run (render_svg.py); the platform fixed-case whiteboard comparison stays authoritative",
+    "metrics": {
+      "n_marks": 16,
+      "n_marks_backed_by_data_file": 0,
+      "n_marks_inline_transcribed": 0,
+      "n_entities": 7,
+      "n_relations": 7,
+      "n_relation_direction_matched": 7,
+      "n_machine_check_groups": 3,
+      "n_machine_check_items": 20,
+      "checks_pass": 10,
+      "checks_warn": 0,
+      "checks_fail": 0,
+      "n_numeric_unbacked": 0,
+      "runtime_seconds": 1.6
+    },
+    "baseline_comparison": {
+      "baseline_without_skill": {
+        "items_requiring_manual_verification": 30,
+        "note": "naive path: every mark/entity/relation/legend entry must be checked by hand against the material"
+      },
+      "with_this_skill": {
+        "items_still_requiring_manual_verification": 0
+      },
+      "reduction": 1.0,
+      "error_count_with_skill": 0,
+      "error_count_baseline": null,
+      "note": "baseline error count is not measured here; platform whiteboard comparison is authoritative"
+    },
+    "efficiency": {
+      "steps_automated_in_one_command": 7,
+      "model_requests_needed_for_these_steps": 0,
+      "script_seconds": 1.6
+    },
+    "gain_evidence": {
+      "coverage": {
+        "marks_backed_by_data_file_ratio": 0.0,
+        "machine_check_items_total": 20,
+        "numeric_verbatim_ratio": null
+      },
+      "manual_check_reduction": {
+        "baseline_items": 30,
+        "remaining_items": 0,
+        "reduction_ratio": 1.0
+      },
+      "note": "quality/efficiency gains are evidenced by the embedded machine-check triples and this registry; the authoritative gain verdict is the platform's fixed-case comparison"
+    },
+    "double_run": {
+      "schema": "double-run/1",
+      "note": "same spec re-run in the same outdir: previous registry vs this run (key gain metrics must be identical; runtime is expected to vary)",
+      "previous_run": {
+        "n_marks": 16,
+        "n_machine_check_items": 20,
+        "checks_pass": 10,
+        "checks_warn": 0,
+        "checks_fail": 0,
+        "n_numeric_unbacked": 0,
+        "runtime_seconds": 1.6
+      },
+      "this_run": {
+        "n_marks": 16,
+        "n_machine_check_items": 20,
+        "checks_pass": 10,
+        "checks_warn": 0,
+        "checks_fail": 0,
+        "n_numeric_unbacked": 0,
+        "runtime_seconds": 1.6
+      },
+      "identical_metrics": true
+    }
+  },
+  "verification": [
+    {
+      "id": "contract",
+      "status": "pass",
+      "gate": "enforced",
+      "detail": "result.json carries every output_contract field at the root mirror"
+    },
+    {
+      "id": "entity_traceability",
+      "status": "pass",
+      "gate": "enforced",
+      "detail": "every drawn label/entity has source + quote; drawn texts re-checked item by item in svg_text_checks"
+    },
+    {
+      "id": "relation_semantics",
+      "status": "pass",
+      "gate": "enforced",
+      "detail": "edge direction, activation arrow vs inhibition T-bar and compartment containment re-read from the SVG"
+    },
+    {
+      "id": "data_consistency",
+      "status": "skipped",
+      "gate": "skipped_not_provided",
+      "detail": "figure has no data marks; data encoding registered skipped_not_provided, not verified"
+    },
+    {
+      "id": "legend_and_labels",
+      "status": "skipped",
+      "gate": "skipped_not_provided",
+      "detail": "no panel has >=2 series (single-series figure needs no legend); legend registered skipped_not_provided"
+    },
+    {
+      "id": "editable_and_export",
+      "status": "pass",
+      "gate": "enforced",
+      "detail": "SVG text stays live <text>; export artifacts re-read from disk with size + sha256 in render_evidence"
+    },
+    {
+      "id": "honest_status",
+      "status": "pass",
+      "gate": "enforced",
+      "detail": "status mirrors the checks: fail=0 warn=0 pass=10 skipped=2; numeric_unbacked=0 surfaced in uncertainty"
+    }
+  ],
+  "_f83_stages": [
+    "skeleton-created",
+    "render",
+    "machine",
+    "evidence",
+    "numerics",
+    "gain",
+    "finalize",
+    "skeleton-preserved",
+    "render",
+    "machine",
+    "evidence",
+    "numerics",
+    "gain",
+    "finalize",
+    "skeleton-preserved",
+    "render",
+    "machine",
+    "evidence",
+    "numerics",
+    "gain",
+    "finalize",
+    "skeleton-preserved",
+    "render",
+    "machine",
+    "evidence",
+    "numerics",
+    "gain",
+    "finalize",
+    "skeleton-preserved",
+    "render",
+    "machine",
+    "evidence",
+    "numerics",
+    "gain",
+    "finalize",
+    "skeleton-preserved",
+    "render",
+    "machine",
+    "evidence",
+    "numerics",
+    "gain",
+    "finalize",
+    "skeleton-preserved",
+    "render",
+    "machine",
+    "evidence",
+    "numerics",
+    "gain",
+    "finalize",
+    "skeleton-preserved",
+    "render",
+    "machine",
+    "evidence",
+    "numerics",
+    "gain",
+    "finalize",
+    "skeleton-preserved",
+    "render",
+    "machine",
+    "evidence",
+    "numerics",
+    "gain",
+    "finalize"
+  ],
+  "_f83": {
+    "applied": true,
+    "spec_version": "formula83/1"
+  },
+  "numeric_checks": {
+    "id": "numeric_checks",
+    "gate": "skipped_not_provided",
+    "warn": true,
+    "gate_note": "来源未提供该项内容，下游不得宣称已核对；原因：no numeric marks/stats in this figure",
+    "items": [],
+    "summary": {
+      "total": 0,
+      "matched": 0,
+      "unmatched": 0
+    }
+  }
 }
