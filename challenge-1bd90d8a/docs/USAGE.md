@@ -16,19 +16,34 @@
 
 ```sh
 S=/skills/weekly-skill; PY=python3; W=/app/work/sc; OUT=/app/output
-# 1 读题盘点（可选加速器；失败则模型手工盘点）
+# 1 读题盘点（可选加速器；失败则模型手工盘点；自动把源表全量嵌入 result.json.source_table）
 "$PY" -B "$S/scripts/sc_ingest.py" --case /input/case.json --task /input/task.md \
       --work "$W" --result-out "$OUT/result.json" --auto-spec "$W/auto_spec.json"
 # 2 模型从 auto_spec 精修为 "$W/spec.json"（只写列名，无数值）
-# 3 出图（可选加速器；失败按 SKILL.md 降级链手工出图）
-"$PY" -B "$S/scripts/sc_render.py" render --spec "$W/spec.json" --out "$OUT"
-# 5 自检（可选加速器；失败按 Validation 7 条人工核对）
+# 3 出图（可选加速器；--repro 同参数复跑第二遍记 SHA-256 一致性；--result-update 增量写盘）
+"$PY" -B "$S/scripts/sc_render.py" render --spec "$W/spec.json" --out "$OUT" \
+      --repro --result-update "$OUT/result.json"
+# 5 自检（可选加速器；--result-update 把机检四元组/闸门四态/numeric_unbacked 增量写盘）
 "$PY" -B "$S/scripts/sc_verify.py" --spec "$W/spec.json" --out "$OUT" \
-      --materials "$W/extracted" --plan "$W/plan.json" --report "$OUT/checks.json"
-# 失败→修 spec/quote 重跑；通过→目检 PNG，然后：
-# 6 装配（可选加速器；失败则对照 contract.json 手写）
-"$PY" -B "$S/scripts/sc_result.py" --case /input/case.json --work "$W" --output "$OUT"
+      --materials "$W/extracted" --plan "$W/plan.json" --report "$OUT/checks.json" \
+      --result-update "$OUT/result.json"
+# 失败→看 summary.failed 修 spec/quote 重跑（退出码恒 0，不看退出码）；通过→目检 PNG
+# 5b 增益证据双跑（基线 vs Skill → registry_evidence）
+"$PY" -B "$S/scripts/gain_evidence.py" --result "$OUT/result.json" \
+      --source "$W/extracted" --baseline --write
+"$PY" -B "$S/scripts/gain_evidence.py" --result "$OUT/result.json" \
+      --source "$W/extracted" --write
+# 6 装配（可选加速器；失败则对照 contract.json 手写；六要素整份内嵌）
+"$PY" -B "$S/scripts/sc_result.py" --case /input/case.json --work "$W" \
+      --output "$OUT" --spec "$W/spec.json"
 ```
+
+## 退出码约定（FORMULA-83）
+
+**所有脚本退出码恒 0**。成败看打印 JSON 与落盘文件：verify 看
+`checks.json.summary.failed`（或打印里的 `"failed"` 字段）；render 看是否产出
+figure.svg；编辑看 `edit-record.json.status` 与 `"rejected"`；装配看
+`result.json.status`。这样 harness 不会因脚本非零退出码中断整个案例。
 
 ## 降级链总则（脚本崩溃不阻塞交付）
 
@@ -44,20 +59,31 @@ S=/skills/weekly-skill; PY=python3; W=/app/work/sc; OUT=/app/output
 ## 各脚本单条用法
 
 - `sc_ingest.py --case C --task T --work W --result-out R [--auto-spec A]
-  [--input-dir DIR]`：清单+表 profile+PDF 提取+工具探测+骨架 result.json。
+  [--input-dir DIR]`：清单+表 profile+PDF 提取+工具探测+**source_table 全量
+  嵌入**+骨架 result.json。
 - `sc_render.py skeleton --out spec.json`：spec 骨架。
-- `sc_render.py render --spec S --out DIR`：出 figure.svg/png/pdf + map/render。
+- `sc_render.py render --spec S --out DIR [--repro] [--result-update R]`：
+  出 figure.svg/png/pdf + map/render +（--repro）reproducibility.json 复跑
+  哈希；（--result-update）把 stage/reproducibility 增量写回 result.json。
 - `sc_render.py export-svg SVG --out DIR [--dpi N]`：任意 SVG（编辑件）→
   PDF/PNG，探测转换器并写 figure.export.json。
-- `sc_verify.py --spec S --out DIR [--materials M] [--plan P] [--report R]`：
-  独立自检（重算+几何+六类标注+导出），exit 0=无 fail；`--exports-only
-  [--expect-labels L ...] [--svg-name NAME] [--allow-missing-previews]`：
-  编辑分支导出级检查（默认查 figure.svg/png/pdf；--svg-name figure_edited
-  查 figure_edited.*，不要求 map/render/源表）；--allow-missing-previews 仅
-  在确认环境无 SVG 转换器时使用（缺失预览降 warn，SVG 本身仍必查）。
+- `sc_verify.py --spec S --out DIR [--materials M] [--plan P] [--report R]
+  [--result-update R]`：独立自检（重算+几何+六类标注+导出+**机检四元组/
+  闸门四态/双向印证/数字逐字回证**）；（--result-update）把整份
+  machine_checks 报告内嵌进 result.json。exit 恒 0，成败看 summary.failed；
+  `--exports-only [--expect-labels L ...] [--svg-name NAME]
+  [--allow-missing-previews] [--materials M]`：编辑分支导出级检查（默认查
+  figure.svg/png/pdf；--svg-name figure_edited 查 figure_edited.*，不要求
+  map/render/源表）；--allow-missing-previews 仅在确认环境无 SVG 转换器时
+  使用（缺失预览降 warn，SVG 本身仍必查）；--materials 给定时对编辑件内
+  数字做材料逐字回证，不给则登记 skipped_not_provided。
 - `sc_edit.py apply --in A.svg --ops ops.json --out B.svg --ledger L.json`：
-  保源编辑；`sc_edit.py check --in X.svg`：id 唯一性/文本元素统计。
-- `sc_result.py --case C --work W --output DIR`：装配 result.json。
+  保源编辑（未命中→rejected+match=false，退出码仍 0）；`sc_edit.py check
+  --in X.svg`：id 唯一性/文本元素统计。
+- `sc_result.py --case C --work W --output DIR [--spec S]`：装配 result.json
+  （六要素整份内嵌，保留 registry_evidence）。
+- `gain_evidence.py --result R --source M [--baseline] [--write]`：基线
+  （--baseline）与 Skill 双跑对照，--write 写入 result.json.registry_evidence。
 
 ## 适用范围
 
