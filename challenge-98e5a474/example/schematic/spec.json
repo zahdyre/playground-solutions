@@ -1,0 +1,273 @@
+{
+  "schema": "scifig-spec/1",
+  "case_id": "example_schematic",
+  "figure_id": "example_schematic",
+  "title": "示例：信号转导关系示意图（合成示例，非真实案例）",
+  "watermark": "示例 EXAMPLE",
+  "size_mm": [
+    89,
+    110
+  ],
+  "style": {
+    "preset": "nature"
+  },
+  "legend": {
+    "shared": false
+  },
+  "entities": [
+    {
+      "name": "配体 L",
+      "kind": "compound",
+      "style": "normal",
+      "source": {
+        "file": "source_notes.md",
+        "quote": "配体 L 位于细胞外"
+      }
+    },
+    {
+      "name": "受体 R",
+      "kind": "protein",
+      "style": "normal",
+      "source": {
+        "file": "source_notes.md",
+        "quote": "细胞膜上的受体 R 结合"
+      }
+    },
+    {
+      "name": "蛋白 A",
+      "kind": "protein",
+      "style": "normal",
+      "source": {
+        "file": "source_notes.md",
+        "quote": "激活胞内蛋白 A"
+      }
+    },
+    {
+      "name": "激酶 B",
+      "kind": "protein",
+      "style": "normal",
+      "source": {
+        "file": "source_notes.md",
+        "quote": "依次激活激酶 B 与激酶 C"
+      }
+    },
+    {
+      "name": "激酶 C",
+      "kind": "protein",
+      "style": "normal",
+      "source": {
+        "file": "source_notes.md",
+        "quote": "依次激活激酶 B 与激酶 C"
+      }
+    },
+    {
+      "name": "转录因子 T",
+      "kind": "protein",
+      "style": "normal",
+      "source": {
+        "file": "source_notes.md",
+        "quote": "激活转录因子 T"
+      }
+    },
+    {
+      "name": "靶基因 G",
+      "kind": "gene",
+      "style": "italic",
+      "source": {
+        "file": "source_notes.md",
+        "quote": "上调靶基因 G 的表达"
+      }
+    }
+  ],
+  "panels": [
+    {
+      "id": "a",
+      "label": "",
+      "type": "schematic",
+      "compartments": [
+        {
+          "id": "mem",
+          "label": "细胞膜",
+          "x": 3,
+          "y": 15,
+          "w": 94,
+          "h": 20,
+          "color": "#eef4fb"
+        },
+        {
+          "id": "cyto",
+          "label": "细胞质",
+          "x": 3,
+          "y": 40,
+          "w": 94,
+          "h": 56,
+          "color": "#f6f6f6"
+        }
+      ],
+      "nodes": [
+        {
+          "id": "L",
+          "label": "配体 L",
+          "kind": "compound",
+          "x": 42,
+          "y": 2,
+          "w": 16,
+          "h": 8,
+          "source": {
+            "quote": "配体 L 位于细胞外"
+          }
+        },
+        {
+          "id": "R",
+          "label": "受体 R",
+          "kind": "protein",
+          "in": "mem",
+          "x": 42,
+          "y": 21,
+          "w": 16,
+          "h": 9,
+          "source": {
+            "quote": "细胞膜上的受体 R 结合"
+          }
+        },
+        {
+          "id": "A",
+          "label": "蛋白 A",
+          "kind": "protein",
+          "in": "cyto",
+          "x": 10,
+          "y": 46,
+          "w": 18,
+          "h": 9,
+          "source": {
+            "quote": "激活胞内蛋白 A"
+          }
+        },
+        {
+          "id": "B",
+          "label": "激酶 B",
+          "kind": "protein",
+          "in": "cyto",
+          "x": 10,
+          "y": 61,
+          "w": 18,
+          "h": 9,
+          "source": {
+            "quote": "依次激活激酶 B 与激酶 C"
+          }
+        },
+        {
+          "id": "C",
+          "label": "激酶 C",
+          "kind": "protein",
+          "in": "cyto",
+          "x": 10,
+          "y": 76,
+          "w": 18,
+          "h": 9,
+          "source": {
+            "quote": "依次激活激酶 B 与激酶 C"
+          }
+        },
+        {
+          "id": "T",
+          "label": "转录因子 T",
+          "kind": "protein",
+          "in": "cyto",
+          "x": 40,
+          "y": 76,
+          "w": 22,
+          "h": 9,
+          "source": {
+            "quote": "激活转录因子 T"
+          }
+        },
+        {
+          "id": "G",
+          "label": "靶基因 G",
+          "kind": "gene",
+          "style": "italic",
+          "in": "cyto",
+          "x": 40,
+          "y": 86,
+          "w": 22,
+          "h": 9,
+          "source": {
+            "quote": "上调靶基因 G 的表达"
+          }
+        }
+      ],
+      "edges": [
+        {
+          "from": "L",
+          "to": "R",
+          "kind": "activates",
+          "label": "结合",
+          "label_dx": 7,
+          "source": {
+            "quote": "配体 L 位于细胞外，与细胞膜上的受体 R 结合"
+          }
+        },
+        {
+          "from": "R",
+          "to": "A",
+          "kind": "activates",
+          "label": "激活",
+          "label_dx": 7,
+          "source": {
+            "quote": "受体 R 结合，激活胞内蛋白 A"
+          }
+        },
+        {
+          "from": "A",
+          "to": "B",
+          "kind": "activates",
+          "label": "激活",
+          "source": {
+            "quote": "依次激活激酶 B 与激酶 C"
+          }
+        },
+        {
+          "from": "B",
+          "to": "C",
+          "kind": "activates",
+          "label": "激活",
+          "source": {
+            "quote": "依次激活激酶 B 与激酶 C"
+          }
+        },
+        {
+          "from": "C",
+          "to": "T",
+          "kind": "activates",
+          "label": "磷酸化",
+          "source": {
+            "quote": "激酶 C 磷酸化并激活转录因子 T"
+          }
+        },
+        {
+          "from": "T",
+          "to": "G",
+          "kind": "activates",
+          "label": "上调",
+          "source": {
+            "quote": "上调靶基因 G 的表达"
+          }
+        },
+        {
+          "from": "G",
+          "to": "A",
+          "kind": "inhibits",
+          "label": "反馈抑制",
+          "rad": 0.15,
+          "label_dx": -3,
+          "label_dy": 0,
+          "source": {
+            "quote": "G 的蛋白产物反馈抑制 A 的活性"
+          }
+        }
+      ]
+    }
+  ],
+  "keep_previous_spec": true
+}
