@@ -133,3 +133,80 @@ kind 语义：flow/activation 实线箭头；inhibition 平头箭头（图上不
   确认轴标签在文本层（未转曲）。
 - 编辑件 SVG→PNG/PDF 走 export-svg（inkscape/rsvg-convert/LibreOffice/cairosvg
   按序探测，实际用的转换器与失败原因记入 figure.export.json）。
+
+## FORMULA-83 六要素字段（result.json 内嵌，评分器不开附件即可核对）
+
+### source_table（ingest 嵌入 + sc_result 终装）
+
+```json
+{"source_table": {
+  "files": {"data.csv": {
+    "file": "data.csv", "sha256": "...", "header": ["group", "weight_g"],
+    "n_rows": 4, "n_cols": 2,
+    "embedding_mode": "full | sampled_first_middle_last",
+    "rows": [{"row": 2, "cells": {"group": "control", "weight_g": "12.3"}}]}},
+  "panels": [{"panel": "a", "kind": "bar", "data_file": "data.csv",
+              "x": "group", "y": "weight_g", "y2": null,
+              "y2_gate": "enforced | skipped_not_provided",
+              "sampled_rows": [...]}]}}
+```
+
+≤60 行全量嵌入；更大表首/中/尾三行抽样 + 行列数。verify 会：① 把 result.json
+里的嵌入副本与实读文件逐字比对；② 图→表（glyph 值 vs 源单元格重算值）与
+表→图（被绘制的嵌入单元格 → 存在的图元且图元值重算正确）双向四元组。
+
+### machine_checks（verify 整份报告内嵌）
+
+每条检查四元组 + 四态闸门：
+
+```json
+{"item": "glyph->cell bar-a-s0-c1", "template_value": "6.4",
+ "applied": "6.4", "match": true, "gate": "enforced",
+ "check": "glyph->cell bar-a-s0-c1", "result": "pass", "detail": "..."}
+```
+
+- `gate` 四态：`enforced`（跑了，match 记真伪；match=false 即 fail 必须修）、
+  `skipped_not_provided`（规则输入未提供，如任务没给显著性）、`not_found`
+  （文件缺失）、`unreadable`（读不出）。没跑≠通过。
+- summary 带 `gate_counts`；`gates` 数组给 Validation V1–V7 逐条四态结论。
+
+### numeric_unbacked（数字逐字回证未命中清单）
+
+SVG 文本中每个数字必须逐字命中 source_table 或已记录推导（轴刻度
+figure.render.json.xticks/yticks、重算统计量、样本量 n、spec 文字标签、
+材料原文 quote）。未命中项：
+
+```json
+{"number": "9.99", "context": "...", "element_id": "...", "backing": null}
+```
+
+### reproducibility（--repro 同参数复跑）
+
+```json
+{"rerun_command": "...", "spec_sha256": "...", "data_sha256": "...",
+ "random_seed": 83, "versions": {"python": "...", "numpy": "...", "matplotlib": "..."},
+ "artifacts": {"figure.svg": {"sha256_first_run": "...", "raw_identical": false,
+                              "normalized_identical": true}, "...": {}},
+ "normalization": "svg dc:date + 随机 clip/marker id、pdf CreationDate/ModDate 剔除后逐字节比对",
+ "conclusion": "identical | differs"}
+```
+
+PNG 逐字节比对；SVG/PDF 剔除时间戳与 matplotlib 随机十六进制 id 后逐字节比对。
+
+### registry_evidence（gain_evidence 基线 vs Skill 双跑）
+
+```json
+{"baseline_run": {"mode": "baseline", "metrics": {"manual_review_items": 33, "..."}},
+ "skill_run": {"mode": "skill", "metrics": {"embedded_cells": 140,
+   "machine_check_items": 76, "machine_check_match_rate": 1.0,
+   "numeric_unbacked": 0, "manual_review_items": 0},
+   "baseline_comparison": {"baseline_manual_review_items": 33,
+     "skill_manual_review_items": 0, "reduction": 33, "reduction_rate": 1.0}}}
+```
+
+### 骨架先行 + 增量写盘
+
+ingest 先写 status=partial 骨架（含 source_table 与六要素占位）；render 加
+`--result-update`（stage/reproducibility）；verify 加 `--result-update`
+（machine_checks/numeric_unbacked/gates）；gain_evidence `--write`；sc_result
+终装并保留 registry_evidence。任何一步中断，result.json 已含此前全部证据。
