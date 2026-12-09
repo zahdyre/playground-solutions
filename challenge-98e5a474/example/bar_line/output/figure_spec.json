@@ -1,0 +1,1417 @@
+{
+  "schema": "scifig-resolved/1",
+  "figure_id": "example_fig1",
+  "spec": {
+    "schema": "scifig-spec/1",
+    "case_id": "example",
+    "figure_id": "example_fig1",
+    "title": "示例：化合物A对表达量的影响（示例数据，非真实实验）",
+    "watermark": "示例 EXAMPLE",
+    "size_mm": [
+      89,
+      60
+    ],
+    "style": {
+      "preset": "nature"
+    },
+    "legend": {
+      "shared": true
+    },
+    "panels": [
+      {
+        "id": "a",
+        "label": "a",
+        "type": "bar",
+        "data": {
+          "file": "data/example_source_data.csv"
+        },
+        "mapping": {
+          "x": "组别",
+          "y": "均值",
+          "series": "处理",
+          "error": "标准差",
+          "error_type": "sd",
+          "n": "n",
+          "value_labels": true
+        },
+        "order": {
+          "x": [
+            "野生型",
+            "敲除型"
+          ],
+          "series": [
+            "溶剂对照",
+            "化合物A"
+          ]
+        },
+        "axes": {
+          "xlabel": "基因型",
+          "ylabel": "相对表达量 (倍)",
+          "ylim": [
+            0,
+            3.2
+          ]
+        },
+        "stats": [
+          {
+            "x": [
+              "野生型",
+              "敲除型"
+            ],
+            "series": "化合物A",
+            "y": 3.0,
+            "text": "**",
+            "source": {
+              "note": "示例：显著性标记来自示例数据说明"
+            }
+          }
+        ]
+      },
+      {
+        "id": "b",
+        "label": "b",
+        "type": "line",
+        "data": {
+          "inline": [
+            {
+              "时间h": "0",
+              "溶剂对照": 1.0,
+              "溶剂对照_sd": 0.05,
+              "化合物A": 1.0,
+              "化合物A_sd": 0.06,
+              "_row": "示例表第1行",
+              "_quote": "示例材料：0 h 时溶剂对照 1.0 ± 0.05，化合物A 1.0 ± 0.06。"
+            },
+            {
+              "时间h": "6",
+              "溶剂对照": 1.1,
+              "溶剂对照_sd": 0.08,
+              "化合物A": 1.6,
+              "化合物A_sd": 0.12,
+              "_row": "示例表第2行",
+              "_quote": "示例材料：6 h 时溶剂对照 1.1 ± 0.08，化合物A 1.6 ± 0.12。"
+            },
+            {
+              "时间h": "12",
+              "溶剂对照": 1.2,
+              "溶剂对照_sd": 0.1,
+              "化合物A": 2.1,
+              "化合物A_sd": 0.2,
+              "_row": "示例表第3行",
+              "_quote": "示例材料：12 h 时溶剂对照 1.2 ± 0.10，化合物A 2.1 ± 0.20。"
+            },
+            {
+              "时间h": "24",
+              "溶剂对照": 1.25,
+              "溶剂对照_sd": 0.1,
+              "化合物A": 2.4,
+              "化合物A_sd": 0.25,
+              "_row": "示例表第4行",
+              "_quote": "示例材料：24 h 时溶剂对照 1.25 ± 0.10，化合物A 2.4 ± 0.25。"
+            }
+          ]
+        },
+        "mapping": {
+          "format": "wide",
+          "x": "时间h",
+          "series_columns": {
+            "溶剂对照": {
+              "y": "溶剂对照",
+              "error": "溶剂对照_sd"
+            },
+            "化合物A": {
+              "y": "化合物A",
+              "error": "化合物A_sd"
+            }
+          },
+          "error_type": "sd",
+          "error_style": "band"
+        },
+        "axes": {
+          "xlabel": "时间 (h)",
+          "ylabel": "相对表达量 (倍)",
+          "ylim": [
+            0,
+            3.2
+          ]
+        }
+      }
+    ]
+  },
+  "style": {
+    "figure": {
+      "size_mm": [
+        89,
+        60
+      ],
+      "pad_pt": 3,
+      "wspace": 0.04,
+      "hspace": 0.06
+    },
+    "font": {
+      "mode": "sans",
+      "sans": [
+        "Arial",
+        "Helvetica",
+        "DejaVu Sans",
+        "Liberation Sans"
+      ],
+      "serif": [
+        "Times New Roman",
+        "Times",
+        "DejaVu Serif",
+        "Liberation Serif"
+      ],
+      "cjk": [
+        "Noto Sans CJK SC",
+        "Source Han Sans SC",
+        "Source Han Sans CN",
+        "WenQuanYi Zen Hei",
+        "WenQuanYi Micro Hei",
+        "Microsoft YaHei",
+        "SimHei",
+        "PingFang SC",
+        "Hiragino Sans GB",
+        "Droid Sans Fallback",
+        "AR PL UKai CN",
+        "AR PL UMing CN"
+      ]
+    },
+    "rc": {
+      "font.size": 6,
+      "axes.labelsize": 6,
+      "axes.titlesize": 7,
+      "xtick.labelsize": 5,
+      "ytick.labelsize": 5,
+      "legend.fontsize": 5,
+      "axes.linewidth": 0.5,
+      "xtick.major.width": 0.5,
+      "ytick.major.width": 0.5,
+      "xtick.minor.width": 0.4,
+      "ytick.minor.width": 0.4,
+      "xtick.major.size": 2.5,
+      "ytick.major.size": 2.5,
+      "xtick.minor.size": 1.5,
+      "ytick.minor.size": 1.5,
+      "xtick.direction": "out",
+      "ytick.direction": "out",
+      "axes.spines.top": false,
+      "axes.spines.right": false,
+      "axes.unicode_minus": false,
+      "legend.frameon": false,
+      "lines.linewidth": 0.8,
+      "lines.markersize": 3,
+      "pdf.fonttype": 42,
+      "ps.fonttype": 42,
+      "svg.fonttype": "none",
+      "savefig.dpi": 300,
+      "savefig.facecolor": "white",
+      "figure.facecolor": "white",
+      "axes.facecolor": "white",
+      "text.color": "black",
+      "axes.labelcolor": "black",
+      "xtick.color": "black",
+      "ytick.color": "black"
+    },
+    "axes": {
+      "label_size": 6,
+      "title_size": 7,
+      "tick_size": 5,
+      "tick_lw": 0.5,
+      "lw": 0.5,
+      "label_pad": 2.5,
+      "bar_edgecolor": "#ffffff",
+      "bar_edge_lw": 0.3,
+      "grid_color": "#bbbbbb",
+      "grid_lw": 0.3,
+      "grid_alpha": 0.6
+    },
+    "text": {
+      "value_size": 4.5,
+      "value_color": "#222222",
+      "n_size": 4.5,
+      "stats_size": 6,
+      "node_size": 5,
+      "comp_size": 5,
+      "edge_size": 4.5,
+      "panel_size": 7,
+      "legend_size": 5,
+      "figure_title_size": 7,
+      "watermark_size": 4.5
+    },
+    "lines": {
+      "lw": 0.8,
+      "ls": "-",
+      "marker": "o",
+      "markersize": 3,
+      "error_color": "#222222",
+      "error_lw": 0.6,
+      "cap_frac": 0.25,
+      "cap_range_frac": 0.012,
+      "band_alpha": 0.18,
+      "legend_lw": 1.0,
+      "legend_marker": 4,
+      "trend_color": "#777777",
+      "trend_lw": 0.7,
+      "trend_ls": "--",
+      "stats_color": "#222222",
+      "stats_lw": 0.6
+    },
+    "box": {
+      "median_color": "#111111",
+      "median_lw": 0.9,
+      "edge_color": "#333333",
+      "edge_lw": 0.6,
+      "flier_marker": "o"
+    },
+    "heatmap": {
+      "cmap": "viridis",
+      "edge_color": "#ffffff",
+      "edge_lw": 0.3,
+      "na_color": "#d9d9d9"
+    },
+    "schematic": {
+      "node_lw": 0.7,
+      "comp_lw": 0.6,
+      "edge_lw": 0.8,
+      "arrow_scale": 6
+    },
+    "legend": {
+      "loc": "best",
+      "frame": false
+    },
+    "export": {
+      "formats": [
+        "svg",
+        "pdf",
+        "png"
+      ],
+      "png_dpi": 600,
+      "tiff_dpi": 600,
+      "color_mode": "RGB"
+    },
+    "palette": {
+      "name": "okabe-ito (colour-blind safe)",
+      "colors": [
+        "#0072B2",
+        "#D55E00",
+        "#009E73",
+        "#CC79A7",
+        "#E69F00",
+        "#56B4E9",
+        "#F0E442",
+        "#000000"
+      ],
+      "sequential": "viridis"
+    },
+    "_source": "Nature portfolio guide to preparing final artwork (single column 89 mm, double 183 mm; sans-serif 5-7 pt; lines 0.25-1 pt; RGB; 300 dpi minimum, 600 dpi for line art)"
+  },
+  "fonts": {
+    "families": [
+      "Microsoft YaHei"
+    ],
+    "missing_chars": [],
+    "has_cjk_text": true,
+    "serif": false,
+    "candidates": [
+      {
+        "family": "Microsoft YaHei",
+        "file": "C:\\Windows\\Fonts\\msyhl.ttc",
+        "coverage": 1.0
+      },
+      {
+        "family": "SimHei",
+        "file": "C:\\Windows\\Fonts\\simhei.ttf",
+        "coverage": 1.0
+      },
+      {
+        "family": "Arial",
+        "file": "C:\\Windows\\Fonts\\ariali.ttf",
+        "coverage": 0.3455
+      },
+      {
+        "family": "DejaVu Sans",
+        "file": "D:\\anaconda3\\Lib\\site-packages\\matplotlib\\mpl-data\\fonts\\ttf\\DejaVuSans-Bold.ttf",
+        "coverage": 0.3455
+      }
+    ]
+  },
+  "figure": {
+    "size_mm": [
+      89,
+      60
+    ],
+    "dpi": 100.0,
+    "panels": {
+      "a": {
+        "gid": "ax-a",
+        "type": "bar",
+        "panel_spec": {
+          "id": "a",
+          "label": "a",
+          "type": "bar",
+          "data": {
+            "file": "data/example_source_data.csv"
+          },
+          "mapping": {
+            "x": "组别",
+            "y": "均值",
+            "series": "处理",
+            "error": "标准差",
+            "error_type": "sd",
+            "n": "n",
+            "value_labels": true
+          },
+          "order": {
+            "x": [
+              "野生型",
+              "敲除型"
+            ],
+            "series": [
+              "溶剂对照",
+              "化合物A"
+            ]
+          },
+          "axes": {
+            "xlabel": "基因型",
+            "ylabel": "相对表达量 (倍)",
+            "ylim": [
+              0,
+              3.2
+            ]
+          },
+          "stats": [
+            {
+              "x": [
+                "野生型",
+                "敲除型"
+              ],
+              "series": "化合物A",
+              "y": 3.0,
+              "text": "**",
+              "source": {
+                "note": "示例：显著性标记来自示例数据说明"
+              }
+            }
+          ]
+        },
+        "xlim": [
+          -0.5,
+          1.5
+        ],
+        "ylim": [
+          0.0,
+          3.2
+        ],
+        "xscale": "linear",
+        "yscale": "linear",
+        "axes_rect_pt": [
+          26.59,
+          30.12,
+          95.428,
+          88.83
+        ],
+        "categories": [
+          "野生型",
+          "敲除型"
+        ],
+        "category_labels": [
+          "野生型",
+          "敲除型"
+        ],
+        "numeric_x": false,
+        "series": [
+          "溶剂对照",
+          "化合物A"
+        ],
+        "rect": [
+          26.355781,
+          27.931406,
+          95.682365,
+          91.428821
+        ]
+      },
+      "b": {
+        "gid": "ax-b",
+        "type": "line",
+        "panel_spec": {
+          "id": "b",
+          "label": "b",
+          "type": "line",
+          "data": {
+            "inline": [
+              {
+                "时间h": "0",
+                "溶剂对照": 1.0,
+                "溶剂对照_sd": 0.05,
+                "化合物A": 1.0,
+                "化合物A_sd": 0.06,
+                "_row": "示例表第1行",
+                "_quote": "示例材料：0 h 时溶剂对照 1.0 ± 0.05，化合物A 1.0 ± 0.06。"
+              },
+              {
+                "时间h": "6",
+                "溶剂对照": 1.1,
+                "溶剂对照_sd": 0.08,
+                "化合物A": 1.6,
+                "化合物A_sd": 0.12,
+                "_row": "示例表第2行",
+                "_quote": "示例材料：6 h 时溶剂对照 1.1 ± 0.08，化合物A 1.6 ± 0.12。"
+              },
+              {
+                "时间h": "12",
+                "溶剂对照": 1.2,
+                "溶剂对照_sd": 0.1,
+                "化合物A": 2.1,
+                "化合物A_sd": 0.2,
+                "_row": "示例表第3行",
+                "_quote": "示例材料：12 h 时溶剂对照 1.2 ± 0.10，化合物A 2.1 ± 0.20。"
+              },
+              {
+                "时间h": "24",
+                "溶剂对照": 1.25,
+                "溶剂对照_sd": 0.1,
+                "化合物A": 2.4,
+                "化合物A_sd": 0.25,
+                "_row": "示例表第4行",
+                "_quote": "示例材料：24 h 时溶剂对照 1.25 ± 0.10，化合物A 2.4 ± 0.25。"
+              }
+            ]
+          },
+          "mapping": {
+            "format": "wide",
+            "x": "时间h",
+            "series_columns": {
+              "溶剂对照": {
+                "y": "溶剂对照",
+                "error": "溶剂对照_sd"
+              },
+              "化合物A": {
+                "y": "化合物A",
+                "error": "化合物A_sd"
+              }
+            },
+            "error_type": "sd",
+            "error_style": "band"
+          },
+          "axes": {
+            "xlabel": "时间 (h)",
+            "ylabel": "相对表达量 (倍)",
+            "ylim": [
+              0,
+              3.2
+            ]
+          }
+        },
+        "xlim": [
+          -1.2000000000000002,
+          25.2
+        ],
+        "ylim": [
+          0.0,
+          3.2
+        ],
+        "xscale": "linear",
+        "yscale": "linear",
+        "axes_rect_pt": [
+          151.608,
+          30.12,
+          95.428,
+          88.83
+        ],
+        "categories": null,
+        "category_labels": null,
+        "numeric_x": true,
+        "series": [
+          "溶剂对照",
+          "化合物A"
+        ],
+        "rect": [
+          151.393927,
+          27.931406,
+          95.682365,
+          91.428821
+        ]
+      }
+    }
+  },
+  "marks": [
+    {
+      "gid": "eb-a-0-0",
+      "panel": "a",
+      "kind": "errorbar",
+      "series": "溶剂对照",
+      "series_label": "溶剂对照",
+      "x_label": "野生型",
+      "value": 1.02,
+      "err_lo": 0.15,
+      "err_hi": 0.15,
+      "base": 0.0,
+      "error_type": "sd",
+      "source": {
+        "file": "C:\\Users\\22519\\.bohrium\\desktop\\prod\\sessions\\a1b51fdb-aa67-4c0e-b5f9-4c00aeb0a039\\challenge-98e5a474-submission\\example\\bar_line\\data\\example_source_data.csv",
+        "row": 0,
+        "inline": false,
+        "columns": {
+          "x": "组别",
+          "y": "均值",
+          "series": "处理",
+          "error": "标准差"
+        },
+        "n_column": "n",
+        "quote": null
+      }
+    },
+    {
+      "gid": "mk-a-0-0",
+      "panel": "a",
+      "kind": "bar",
+      "series": "溶剂对照",
+      "series_label": "溶剂对照",
+      "x_label": "野生型",
+      "x_label_display": "野生型",
+      "value": 1.02,
+      "base": 0.0,
+      "raw_value": "1.02",
+      "flag": "ok",
+      "position": -0.2,
+      "stacked": false,
+      "horizontal": false,
+      "n": "6",
+      "source": {
+        "file": "C:\\Users\\22519\\.bohrium\\desktop\\prod\\sessions\\a1b51fdb-aa67-4c0e-b5f9-4c00aeb0a039\\challenge-98e5a474-submission\\example\\bar_line\\data\\example_source_data.csv",
+        "row": 0,
+        "inline": false,
+        "columns": {
+          "x": "组别",
+          "y": "均值",
+          "series": "处理",
+          "error": "标准差"
+        },
+        "n_column": "n",
+        "quote": null
+      }
+    },
+    {
+      "gid": "eb-a-0-1",
+      "panel": "a",
+      "kind": "errorbar",
+      "series": "溶剂对照",
+      "series_label": "溶剂对照",
+      "x_label": "敲除型",
+      "value": 0.98,
+      "err_lo": 0.12,
+      "err_hi": 0.12,
+      "base": 0.0,
+      "error_type": "sd",
+      "source": {
+        "file": "C:\\Users\\22519\\.bohrium\\desktop\\prod\\sessions\\a1b51fdb-aa67-4c0e-b5f9-4c00aeb0a039\\challenge-98e5a474-submission\\example\\bar_line\\data\\example_source_data.csv",
+        "row": 2,
+        "inline": false,
+        "columns": {
+          "x": "组别",
+          "y": "均值",
+          "series": "处理",
+          "error": "标准差"
+        },
+        "n_column": "n",
+        "quote": null
+      }
+    },
+    {
+      "gid": "mk-a-0-1",
+      "panel": "a",
+      "kind": "bar",
+      "series": "溶剂对照",
+      "series_label": "溶剂对照",
+      "x_label": "敲除型",
+      "x_label_display": "敲除型",
+      "value": 0.98,
+      "base": 0.0,
+      "raw_value": "0.98",
+      "flag": "ok",
+      "position": 0.8,
+      "stacked": false,
+      "horizontal": false,
+      "n": "6",
+      "source": {
+        "file": "C:\\Users\\22519\\.bohrium\\desktop\\prod\\sessions\\a1b51fdb-aa67-4c0e-b5f9-4c00aeb0a039\\challenge-98e5a474-submission\\example\\bar_line\\data\\example_source_data.csv",
+        "row": 2,
+        "inline": false,
+        "columns": {
+          "x": "组别",
+          "y": "均值",
+          "series": "处理",
+          "error": "标准差"
+        },
+        "n_column": "n",
+        "quote": null
+      }
+    },
+    {
+      "gid": "eb-a-1-0",
+      "panel": "a",
+      "kind": "errorbar",
+      "series": "化合物A",
+      "series_label": "化合物A",
+      "x_label": "野生型",
+      "value": 2.35,
+      "err_lo": 0.31,
+      "err_hi": 0.31,
+      "base": 0.0,
+      "error_type": "sd",
+      "source": {
+        "file": "C:\\Users\\22519\\.bohrium\\desktop\\prod\\sessions\\a1b51fdb-aa67-4c0e-b5f9-4c00aeb0a039\\challenge-98e5a474-submission\\example\\bar_line\\data\\example_source_data.csv",
+        "row": 1,
+        "inline": false,
+        "columns": {
+          "x": "组别",
+          "y": "均值",
+          "series": "处理",
+          "error": "标准差"
+        },
+        "n_column": "n",
+        "quote": null
+      }
+    },
+    {
+      "gid": "mk-a-1-0",
+      "panel": "a",
+      "kind": "bar",
+      "series": "化合物A",
+      "series_label": "化合物A",
+      "x_label": "野生型",
+      "x_label_display": "野生型",
+      "value": 2.35,
+      "base": 0.0,
+      "raw_value": "2.35",
+      "flag": "ok",
+      "position": 0.2,
+      "stacked": false,
+      "horizontal": false,
+      "n": "6",
+      "source": {
+        "file": "C:\\Users\\22519\\.bohrium\\desktop\\prod\\sessions\\a1b51fdb-aa67-4c0e-b5f9-4c00aeb0a039\\challenge-98e5a474-submission\\example\\bar_line\\data\\example_source_data.csv",
+        "row": 1,
+        "inline": false,
+        "columns": {
+          "x": "组别",
+          "y": "均值",
+          "series": "处理",
+          "error": "标准差"
+        },
+        "n_column": "n",
+        "quote": null
+      }
+    },
+    {
+      "gid": "eb-a-1-1",
+      "panel": "a",
+      "kind": "errorbar",
+      "series": "化合物A",
+      "series_label": "化合物A",
+      "x_label": "敲除型",
+      "value": 1.1,
+      "err_lo": 0.19,
+      "err_hi": 0.19,
+      "base": 0.0,
+      "error_type": "sd",
+      "source": {
+        "file": "C:\\Users\\22519\\.bohrium\\desktop\\prod\\sessions\\a1b51fdb-aa67-4c0e-b5f9-4c00aeb0a039\\challenge-98e5a474-submission\\example\\bar_line\\data\\example_source_data.csv",
+        "row": 3,
+        "inline": false,
+        "columns": {
+          "x": "组别",
+          "y": "均值",
+          "series": "处理",
+          "error": "标准差"
+        },
+        "n_column": "n",
+        "quote": null
+      }
+    },
+    {
+      "gid": "mk-a-1-1",
+      "panel": "a",
+      "kind": "bar",
+      "series": "化合物A",
+      "series_label": "化合物A",
+      "x_label": "敲除型",
+      "x_label_display": "敲除型",
+      "value": 1.1,
+      "base": 0.0,
+      "raw_value": "1.10",
+      "flag": "ok",
+      "position": 1.2,
+      "stacked": false,
+      "horizontal": false,
+      "n": "6",
+      "source": {
+        "file": "C:\\Users\\22519\\.bohrium\\desktop\\prod\\sessions\\a1b51fdb-aa67-4c0e-b5f9-4c00aeb0a039\\challenge-98e5a474-submission\\example\\bar_line\\data\\example_source_data.csv",
+        "row": 3,
+        "inline": false,
+        "columns": {
+          "x": "组别",
+          "y": "均值",
+          "series": "处理",
+          "error": "标准差"
+        },
+        "n_column": "n",
+        "quote": null
+      }
+    },
+    {
+      "gid": "st-a-0",
+      "panel": "a",
+      "kind": "stats",
+      "text": "**",
+      "x_from": "野生型",
+      "x_to": "敲除型",
+      "y": 3.0,
+      "source": {
+        "note": "示例：显著性标记来自示例数据说明"
+      },
+      "note": "significance label copied from the source; its statistics are not recomputed"
+    },
+    {
+      "gid": "bd-b-0",
+      "panel": "b",
+      "kind": "band",
+      "series": "溶剂对照",
+      "series_label": "溶剂对照",
+      "points": [
+        {
+          "x": "0",
+          "low": 0.95,
+          "high": 1.05,
+          "source": {
+            "file": null,
+            "row": "示例表第1行",
+            "inline": true,
+            "columns": {
+              "x": "时间h",
+              "y": "溶剂对照",
+              "error": "溶剂对照_sd"
+            },
+            "n_column": null,
+            "quote": "示例材料：0 h 时溶剂对照 1.0 ± 0.05，化合物A 1.0 ± 0.06。"
+          }
+        },
+        {
+          "x": "6",
+          "low": 1.02,
+          "high": 1.1800000000000002,
+          "source": {
+            "file": null,
+            "row": "示例表第2行",
+            "inline": true,
+            "columns": {
+              "x": "时间h",
+              "y": "溶剂对照",
+              "error": "溶剂对照_sd"
+            },
+            "n_column": null,
+            "quote": "示例材料：6 h 时溶剂对照 1.1 ± 0.08，化合物A 1.6 ± 0.12。"
+          }
+        },
+        {
+          "x": "12",
+          "low": 1.0999999999999999,
+          "high": 1.3,
+          "source": {
+            "file": null,
+            "row": "示例表第3行",
+            "inline": true,
+            "columns": {
+              "x": "时间h",
+              "y": "溶剂对照",
+              "error": "溶剂对照_sd"
+            },
+            "n_column": null,
+            "quote": "示例材料：12 h 时溶剂对照 1.2 ± 0.10，化合物A 2.1 ± 0.20。"
+          }
+        },
+        {
+          "x": "24",
+          "low": 1.15,
+          "high": 1.35,
+          "source": {
+            "file": null,
+            "row": "示例表第4行",
+            "inline": true,
+            "columns": {
+              "x": "时间h",
+              "y": "溶剂对照",
+              "error": "溶剂对照_sd"
+            },
+            "n_column": null,
+            "quote": "示例材料：24 h 时溶剂对照 1.25 ± 0.10，化合物A 2.4 ± 0.25。"
+          }
+        }
+      ],
+      "error_type": "sd"
+    },
+    {
+      "gid": "ln-b-0",
+      "panel": "b",
+      "kind": "line",
+      "series": "溶剂对照",
+      "series_label": "溶剂对照",
+      "points": [
+        {
+          "x": "0",
+          "value": 1.0,
+          "source": {
+            "file": null,
+            "row": "示例表第1行",
+            "inline": true,
+            "columns": {
+              "x": "时间h",
+              "y": "溶剂对照",
+              "error": "溶剂对照_sd"
+            },
+            "n_column": null,
+            "quote": "示例材料：0 h 时溶剂对照 1.0 ± 0.05，化合物A 1.0 ± 0.06。"
+          }
+        },
+        {
+          "x": "6",
+          "value": 1.1,
+          "source": {
+            "file": null,
+            "row": "示例表第2行",
+            "inline": true,
+            "columns": {
+              "x": "时间h",
+              "y": "溶剂对照",
+              "error": "溶剂对照_sd"
+            },
+            "n_column": null,
+            "quote": "示例材料：6 h 时溶剂对照 1.1 ± 0.08，化合物A 1.6 ± 0.12。"
+          }
+        },
+        {
+          "x": "12",
+          "value": 1.2,
+          "source": {
+            "file": null,
+            "row": "示例表第3行",
+            "inline": true,
+            "columns": {
+              "x": "时间h",
+              "y": "溶剂对照",
+              "error": "溶剂对照_sd"
+            },
+            "n_column": null,
+            "quote": "示例材料：12 h 时溶剂对照 1.2 ± 0.10，化合物A 2.1 ± 0.20。"
+          }
+        },
+        {
+          "x": "24",
+          "value": 1.25,
+          "source": {
+            "file": null,
+            "row": "示例表第4行",
+            "inline": true,
+            "columns": {
+              "x": "时间h",
+              "y": "溶剂对照",
+              "error": "溶剂对照_sd"
+            },
+            "n_column": null,
+            "quote": "示例材料：24 h 时溶剂对照 1.25 ± 0.10，化合物A 2.4 ± 0.25。"
+          }
+        }
+      ]
+    },
+    {
+      "gid": "mk-b-0-0",
+      "panel": "b",
+      "kind": "point",
+      "series": "溶剂对照",
+      "series_label": "溶剂对照",
+      "x_label": "0",
+      "value": 1.0,
+      "raw_value": 1.0,
+      "flag": "ok",
+      "n": null,
+      "source": {
+        "file": null,
+        "row": "示例表第1行",
+        "inline": true,
+        "columns": {
+          "x": "时间h",
+          "y": "溶剂对照",
+          "error": "溶剂对照_sd"
+        },
+        "n_column": null,
+        "quote": "示例材料：0 h 时溶剂对照 1.0 ± 0.05，化合物A 1.0 ± 0.06。"
+      },
+      "x_numeric": 0.0
+    },
+    {
+      "gid": "mk-b-0-1",
+      "panel": "b",
+      "kind": "point",
+      "series": "溶剂对照",
+      "series_label": "溶剂对照",
+      "x_label": "6",
+      "value": 1.1,
+      "raw_value": 1.1,
+      "flag": "ok",
+      "n": null,
+      "source": {
+        "file": null,
+        "row": "示例表第2行",
+        "inline": true,
+        "columns": {
+          "x": "时间h",
+          "y": "溶剂对照",
+          "error": "溶剂对照_sd"
+        },
+        "n_column": null,
+        "quote": "示例材料：6 h 时溶剂对照 1.1 ± 0.08，化合物A 1.6 ± 0.12。"
+      },
+      "x_numeric": 6.0
+    },
+    {
+      "gid": "mk-b-0-2",
+      "panel": "b",
+      "kind": "point",
+      "series": "溶剂对照",
+      "series_label": "溶剂对照",
+      "x_label": "12",
+      "value": 1.2,
+      "raw_value": 1.2,
+      "flag": "ok",
+      "n": null,
+      "source": {
+        "file": null,
+        "row": "示例表第3行",
+        "inline": true,
+        "columns": {
+          "x": "时间h",
+          "y": "溶剂对照",
+          "error": "溶剂对照_sd"
+        },
+        "n_column": null,
+        "quote": "示例材料：12 h 时溶剂对照 1.2 ± 0.10，化合物A 2.1 ± 0.20。"
+      },
+      "x_numeric": 12.0
+    },
+    {
+      "gid": "mk-b-0-3",
+      "panel": "b",
+      "kind": "point",
+      "series": "溶剂对照",
+      "series_label": "溶剂对照",
+      "x_label": "24",
+      "value": 1.25,
+      "raw_value": 1.25,
+      "flag": "ok",
+      "n": null,
+      "source": {
+        "file": null,
+        "row": "示例表第4行",
+        "inline": true,
+        "columns": {
+          "x": "时间h",
+          "y": "溶剂对照",
+          "error": "溶剂对照_sd"
+        },
+        "n_column": null,
+        "quote": "示例材料：24 h 时溶剂对照 1.25 ± 0.10，化合物A 2.4 ± 0.25。"
+      },
+      "x_numeric": 24.0
+    },
+    {
+      "gid": "bd-b-1",
+      "panel": "b",
+      "kind": "band",
+      "series": "化合物A",
+      "series_label": "化合物A",
+      "points": [
+        {
+          "x": "0",
+          "low": 0.94,
+          "high": 1.06,
+          "source": {
+            "file": null,
+            "row": "示例表第1行",
+            "inline": true,
+            "columns": {
+              "x": "时间h",
+              "y": "化合物A",
+              "error": "化合物A_sd"
+            },
+            "n_column": null,
+            "quote": "示例材料：0 h 时溶剂对照 1.0 ± 0.05，化合物A 1.0 ± 0.06。"
+          }
+        },
+        {
+          "x": "6",
+          "low": 1.48,
+          "high": 1.7200000000000002,
+          "source": {
+            "file": null,
+            "row": "示例表第2行",
+            "inline": true,
+            "columns": {
+              "x": "时间h",
+              "y": "化合物A",
+              "error": "化合物A_sd"
+            },
+            "n_column": null,
+            "quote": "示例材料：6 h 时溶剂对照 1.1 ± 0.08，化合物A 1.6 ± 0.12。"
+          }
+        },
+        {
+          "x": "12",
+          "low": 1.9000000000000001,
+          "high": 2.3000000000000003,
+          "source": {
+            "file": null,
+            "row": "示例表第3行",
+            "inline": true,
+            "columns": {
+              "x": "时间h",
+              "y": "化合物A",
+              "error": "化合物A_sd"
+            },
+            "n_column": null,
+            "quote": "示例材料：12 h 时溶剂对照 1.2 ± 0.10，化合物A 2.1 ± 0.20。"
+          }
+        },
+        {
+          "x": "24",
+          "low": 2.15,
+          "high": 2.65,
+          "source": {
+            "file": null,
+            "row": "示例表第4行",
+            "inline": true,
+            "columns": {
+              "x": "时间h",
+              "y": "化合物A",
+              "error": "化合物A_sd"
+            },
+            "n_column": null,
+            "quote": "示例材料：24 h 时溶剂对照 1.25 ± 0.10，化合物A 2.4 ± 0.25。"
+          }
+        }
+      ],
+      "error_type": "sd"
+    },
+    {
+      "gid": "ln-b-1",
+      "panel": "b",
+      "kind": "line",
+      "series": "化合物A",
+      "series_label": "化合物A",
+      "points": [
+        {
+          "x": "0",
+          "value": 1.0,
+          "source": {
+            "file": null,
+            "row": "示例表第1行",
+            "inline": true,
+            "columns": {
+              "x": "时间h",
+              "y": "化合物A",
+              "error": "化合物A_sd"
+            },
+            "n_column": null,
+            "quote": "示例材料：0 h 时溶剂对照 1.0 ± 0.05，化合物A 1.0 ± 0.06。"
+          }
+        },
+        {
+          "x": "6",
+          "value": 1.6,
+          "source": {
+            "file": null,
+            "row": "示例表第2行",
+            "inline": true,
+            "columns": {
+              "x": "时间h",
+              "y": "化合物A",
+              "error": "化合物A_sd"
+            },
+            "n_column": null,
+            "quote": "示例材料：6 h 时溶剂对照 1.1 ± 0.08，化合物A 1.6 ± 0.12。"
+          }
+        },
+        {
+          "x": "12",
+          "value": 2.1,
+          "source": {
+            "file": null,
+            "row": "示例表第3行",
+            "inline": true,
+            "columns": {
+              "x": "时间h",
+              "y": "化合物A",
+              "error": "化合物A_sd"
+            },
+            "n_column": null,
+            "quote": "示例材料：12 h 时溶剂对照 1.2 ± 0.10，化合物A 2.1 ± 0.20。"
+          }
+        },
+        {
+          "x": "24",
+          "value": 2.4,
+          "source": {
+            "file": null,
+            "row": "示例表第4行",
+            "inline": true,
+            "columns": {
+              "x": "时间h",
+              "y": "化合物A",
+              "error": "化合物A_sd"
+            },
+            "n_column": null,
+            "quote": "示例材料：24 h 时溶剂对照 1.25 ± 0.10，化合物A 2.4 ± 0.25。"
+          }
+        }
+      ]
+    },
+    {
+      "gid": "mk-b-1-0",
+      "panel": "b",
+      "kind": "point",
+      "series": "化合物A",
+      "series_label": "化合物A",
+      "x_label": "0",
+      "value": 1.0,
+      "raw_value": 1.0,
+      "flag": "ok",
+      "n": null,
+      "source": {
+        "file": null,
+        "row": "示例表第1行",
+        "inline": true,
+        "columns": {
+          "x": "时间h",
+          "y": "化合物A",
+          "error": "化合物A_sd"
+        },
+        "n_column": null,
+        "quote": "示例材料：0 h 时溶剂对照 1.0 ± 0.05，化合物A 1.0 ± 0.06。"
+      },
+      "x_numeric": 0.0
+    },
+    {
+      "gid": "mk-b-1-1",
+      "panel": "b",
+      "kind": "point",
+      "series": "化合物A",
+      "series_label": "化合物A",
+      "x_label": "6",
+      "value": 1.6,
+      "raw_value": 1.6,
+      "flag": "ok",
+      "n": null,
+      "source": {
+        "file": null,
+        "row": "示例表第2行",
+        "inline": true,
+        "columns": {
+          "x": "时间h",
+          "y": "化合物A",
+          "error": "化合物A_sd"
+        },
+        "n_column": null,
+        "quote": "示例材料：6 h 时溶剂对照 1.1 ± 0.08，化合物A 1.6 ± 0.12。"
+      },
+      "x_numeric": 6.0
+    },
+    {
+      "gid": "mk-b-1-2",
+      "panel": "b",
+      "kind": "point",
+      "series": "化合物A",
+      "series_label": "化合物A",
+      "x_label": "12",
+      "value": 2.1,
+      "raw_value": 2.1,
+      "flag": "ok",
+      "n": null,
+      "source": {
+        "file": null,
+        "row": "示例表第3行",
+        "inline": true,
+        "columns": {
+          "x": "时间h",
+          "y": "化合物A",
+          "error": "化合物A_sd"
+        },
+        "n_column": null,
+        "quote": "示例材料：12 h 时溶剂对照 1.2 ± 0.10，化合物A 2.1 ± 0.20。"
+      },
+      "x_numeric": 12.0
+    },
+    {
+      "gid": "mk-b-1-3",
+      "panel": "b",
+      "kind": "point",
+      "series": "化合物A",
+      "series_label": "化合物A",
+      "x_label": "24",
+      "value": 2.4,
+      "raw_value": 2.4,
+      "flag": "ok",
+      "n": null,
+      "source": {
+        "file": null,
+        "row": "示例表第4行",
+        "inline": true,
+        "columns": {
+          "x": "时间h",
+          "y": "化合物A",
+          "error": "化合物A_sd"
+        },
+        "n_column": null,
+        "quote": "示例材料：24 h 时溶剂对照 1.25 ± 0.10，化合物A 2.4 ± 0.25。"
+      },
+      "x_numeric": 24.0
+    }
+  ],
+  "derived": [
+    {
+      "kind": "reproducibility",
+      "note": "SVG exports differ between two saves in one run",
+      "identical": false,
+      "svg_sha256_without_embedded_map": "222b062ed31ccffb9f7b1b680a5ea715eb56a55b16a1c5f5915d861d64ab2bb9"
+    }
+  ],
+  "texts": [
+    {
+      "gid": "vl-a-0-0",
+      "text": "1.02",
+      "kind": "value_label",
+      "panel": "a"
+    },
+    {
+      "gid": "vl-a-0-1",
+      "text": "0.98",
+      "kind": "value_label",
+      "panel": "a"
+    },
+    {
+      "gid": "vl-a-1-0",
+      "text": "2.35",
+      "kind": "value_label",
+      "panel": "a"
+    },
+    {
+      "gid": "vl-a-1-1",
+      "text": "1.1",
+      "kind": "value_label",
+      "panel": "a"
+    },
+    {
+      "gid": null,
+      "text": "基因型",
+      "kind": "xlabel",
+      "panel": "a"
+    },
+    {
+      "gid": null,
+      "text": "相对表达量 (倍)",
+      "kind": "ylabel",
+      "panel": "a"
+    },
+    {
+      "gid": "nl-a-0",
+      "text": "n=6",
+      "kind": "n_label",
+      "panel": "a"
+    },
+    {
+      "gid": "nl-a-1",
+      "text": "n=6",
+      "kind": "n_label",
+      "panel": "a"
+    },
+    {
+      "gid": "st-a-0-t",
+      "text": "**",
+      "kind": "stats_label",
+      "panel": "a"
+    },
+    {
+      "gid": "pl-a",
+      "text": "a",
+      "kind": "panel_label",
+      "panel": "a"
+    },
+    {
+      "gid": null,
+      "text": "时间 (h)",
+      "kind": "xlabel",
+      "panel": "b"
+    },
+    {
+      "gid": null,
+      "text": "相对表达量 (倍)",
+      "kind": "ylabel",
+      "panel": "b"
+    },
+    {
+      "gid": "pl-b",
+      "text": "b",
+      "kind": "panel_label",
+      "panel": "b"
+    },
+    {
+      "gid": "watermark",
+      "text": "示例 EXAMPLE",
+      "kind": "watermark",
+      "panel": null
+    },
+    {
+      "gid": "suptitle",
+      "text": "示例：化合物A对表达量的影响（示例数据，非真实实验）",
+      "kind": "figure_title",
+      "panel": null
+    }
+  ],
+  "sources": [
+    {
+      "file": "example_source_data.csv",
+      "path": "C:\\Users\\22519\\.bohrium\\desktop\\prod\\sessions\\a1b51fdb-aa67-4c0e-b5f9-4c00aeb0a039\\challenge-98e5a474-submission\\example\\bar_line\\data\\example_source_data.csv",
+      "sha256": "d0b269a19d72e367e4fe4f3441817ec9de2fff501e07ea7d81cc7a0b95b1c44c",
+      "sheet": null,
+      "header_row": 0,
+      "n_rows_total": 4,
+      "n_rows_used": 4,
+      "columns": [
+        "组别",
+        "处理",
+        "均值",
+        "标准差",
+        "n",
+        "样本数备注"
+      ],
+      "notes": [],
+      "rows_dropped": {
+        "filter": 0,
+        "row_range": 0
+      }
+    }
+  ],
+  "issues": [
+    {
+      "level": "warn",
+      "check": "axes_window:a",
+      "panel": null,
+      "message": "axes box in SVG [26.4, 27.9, 95.7, 91.4] differs from the recorded window [26.6, 30.1, 95.4, 88.8]"
+    },
+    {
+      "level": "warn",
+      "check": "axes_window:b",
+      "panel": null,
+      "message": "axes box in SVG [151.4, 27.9, 95.7, 91.4] differs from the recorded window [151.6, 30.1, 95.4, 88.8]"
+    }
+  ]
+}
