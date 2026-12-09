@@ -1,0 +1,122 @@
+{
+  "checks": [
+    {
+      "id": "editable_svg_text",
+      "status": "pass",
+      "detail": "SVG keeps 39 text objects as live <text>; no text was converted to outlines"
+    },
+    {
+      "id": "figure_size",
+      "status": "pass",
+      "detail": "89.0 x 60.0 mm (target 89.0 x 60.0 mm)",
+      "width_mm": 89.0,
+      "height_mm": 60.0
+    },
+    {
+      "id": "font_coverage",
+      "status": "pass",
+      "detail": "all drawn characters are covered by Microsoft YaHei"
+    },
+    {
+      "id": "glyph_render",
+      "status": "pass",
+      "detail": "no missing-glyph warnings while drawing"
+    },
+    {
+      "id": "text_not_clipped",
+      "status": "pass",
+      "detail": "all labels lie inside the canvas",
+      "count": 0
+    },
+    {
+      "id": "text_overlap",
+      "status": "pass",
+      "detail": "no overlapping labels",
+      "count": 0
+    },
+    {
+      "id": "axes_window:a",
+      "status": "warn",
+      "detail": "axes box in SVG [26.4, 27.9, 95.7, 91.4] differs from the recorded window [26.6, 30.1, 95.4, 88.8]"
+    },
+    {
+      "id": "data_encoding:a",
+      "status": "pass",
+      "detail": "4 marks agree with the source rows (max deviation 4.72e-09 of the axis range)",
+      "marks": 4
+    },
+    {
+      "id": "axis_labels:a",
+      "status": "pass",
+      "detail": "axis labels present as editable text"
+    },
+    {
+      "id": "units:a",
+      "status": "pass",
+      "detail": "axis labels carry units or are declared dimensionless"
+    },
+    {
+      "id": "category_labels:a",
+      "status": "pass",
+      "detail": "2 category labels present"
+    },
+    {
+      "id": "sample_size:a",
+      "status": "pass",
+      "detail": "sample sizes printed on the figure"
+    },
+    {
+      "id": "errorbars:a",
+      "status": "pass",
+      "detail": "4 error bars drawn; their meaning (sd) must be stated in the caption",
+      "error_types": [
+        "sd"
+      ]
+    },
+    {
+      "id": "axes_window:b",
+      "status": "warn",
+      "detail": "axes box in SVG [151.4, 27.9, 95.7, 91.4] differs from the recorded window [151.6, 30.1, 95.4, 88.8]"
+    },
+    {
+      "id": "data_encoding:b",
+      "status": "pass",
+      "detail": "8 marks agree with the source rows (max deviation 5.47e-09 of the axis range)",
+      "marks": 8
+    },
+    {
+      "id": "axis_labels:b",
+      "status": "pass",
+      "detail": "axis labels present as editable text"
+    },
+    {
+      "id": "units:b",
+      "status": "pass",
+      "detail": "axis labels carry units or are declared dimensionless"
+    },
+    {
+      "id": "legend:a",
+      "status": "pass",
+      "detail": "legend lists all 2 series in mapping order",
+      "entries": [
+        "溶剂对照",
+        "化合物A"
+      ]
+    },
+    {
+      "id": "legend:b",
+      "status": "pass",
+      "detail": "legend lists all 2 series in mapping order",
+      "entries": [
+        "溶剂对照",
+        "化合物A"
+      ]
+    }
+  ],
+  "summary": {
+    "pass": 17,
+    "warn": 2,
+    "fail": 0
+  },
+  "status": "warn"
+}
