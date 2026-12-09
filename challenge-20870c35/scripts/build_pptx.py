@@ -127,10 +127,13 @@ def compose_notes(s):
     n = s.get("speaker_notes") or {}
     parts = []
     for k, label in (("takeaway", "一句话结论"), ("strength", "证据强度"),
-                     ("tell", "讲法"), ("expect_question", "可能追问")):
+                     ("tell", "讲法（30 秒口语）"), ("expect_question", "可能追问")):
         v = n.get(k)
         if v:
             parts.append("%s：%s" % (label, v))
+    ss = n.get("speak_seconds")
+    if ss:
+        parts.append("时间演练：本页预计讲 %s 秒" % ss)
     return "\n".join(parts)
 
 
