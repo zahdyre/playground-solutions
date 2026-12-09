@@ -1,0 +1,9 @@
+{
+  "audience_type": "group_meeting",
+  "audience_prior": "medium",
+  "audience_concerns": ["机理归因", "统计口径"],
+  "goal": "组会上讲清低温开路电压损失的主要来源及其证据（15 分钟内，≤10 页）",
+  "time_minutes": 15,
+  "max_slides": 10,
+  "pace_min_per_slide": 1.4
+}
