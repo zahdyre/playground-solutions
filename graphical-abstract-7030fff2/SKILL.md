@@ -1,0 +1,194 @@
+---
+name: sci-graphical-abstract
+description: "Create or edit a single-page graphical abstract (research question, methods, core results, conclusion) from scientific materials: papers, experimental records, data files or existing figures. Extract entities, relations, panel-points mapping and data values with verbatim evidence into a structured JSON IR, then produce a layered editable SVG with the full IR embedded in metadata plus PNG and PDF exports, and self-verify panel coverage, entity traceability, causal direction, data encoding, legend consistency and export integrity. Produce deliverables directly first (model-written IR, SVG and result.json); the bundled scripts render.py, verify.py and pdf_extract.py are optional accelerators and every script call has a documented degradation chain."
+---
+
+# sci-graphical-abstract — 单页图形摘要 Skill
+
+把论文/基金材料变成**一页之内、可追溯、可编辑、可复核**的图形摘要（研究问题
+→ 方法 → 核心结果 → 结论）。**先直接产出交付物，脚本只是可选加速器**：每一步
+都有降级链，脚本失败绝不阻塞交付。判断做没做对看三件事：图上每个实体、每条
+因果箭头、每个数值能否追溯到来源材料；同一输入能否复现结构一致的图稿；交付
+的是不是可继续编辑的分层源文件（SVG），而不是无法修改的位图。
+
+**第一步永远是：逐条读 `/input/case.json` 与 task.md 的 output_contract，
+抠出确切要求的文件名、JSON 字段、导出格式与证据范围；再读全部材料文件的
+实际内容（PDF 先提取文本；图表读实际数据文件；编辑既有图任务先看原图），
+绝不凭文件名或领域标签猜内容。题面「组织方具体输入修订」优先于任何习惯假设：
+本题是 graphical_abstract 工作单——生物来源原图（figure03 类）按来源保留式
+重绘/编辑，图表数值必须来自实际源数据，交付真实可编辑 SVG/PNG/PDF，科学
+判断由评委按科学正确性评，不是逐字引用或导出通过就得分。**
+
+## 适用条件
+
+- 输入要求把科研材料压缩成单页图形摘要，或对既有图稿做保留来源的编辑/重绘，
+  且交付「可编辑源文件 + 导出件 + 溯源记录」。
+- 材料可能是：论文 PDF、研究描述/实验记录、真实数据文件（CSV/XLSX/TXT）、
+  生物来源原图（细胞/通路/机制图）。**不适用**：论文正文写作、统计分析、
+  实验方案设计。
+
+## 硬性规则
+
+1. **单页四要素**：摘要必须覆盖 研究问题(Q)/方法(M)/核心结果(R)/结论(C) 四个
+   面板，按 Q→M→R→C 阅读顺序排布；每个面板写 1-3 条要点（panel-points 映射），
+   只上图面的关键信息，其余进图注（figure_caption）。
+2. **不凭空造内容**：实体名称、数量、数值、单位必须来自输入材料；材料未给出
+   的连接、通路、参数不得补造。不确定处写 `uncertainty`，图上标「?」或虚线框。
+3. **逐项溯源**：IR 中每个实体、每条关系、每个编码数值带 `evidence`（材料原文
+   逐字引用）与 `source_loc`（文件:页码/章节/表格行列）；图面出现的数字必须
+   出现在引用里。
+4. **因果与方向**：箭头方向与材料的因果/作用/通路方向一致，不写反；结论面板
+   只放材料支持的结论，不放推断。
+5. **数据编码与图例**：核心结果用颜色/长度/面积/亮度等视觉通道编码时，每个
+   编码值带 {value, unit, source_loc}；图例把样式→编码含义双向绑定（图内每种
+   样式都有图例条目，图例每条都被图内使用）；色阶照顾色觉差异（蓝橙替代红绿）
+   与灰度打印（亮度拉开）；数值有单位的必须标单位。
+6. **源文件优先**：主交付物是分层可编辑 SVG（`<metadata>` 内嵌完整 IR、真文字
+   可编辑、mm 尺寸 + viewBox、font-family 含 CJK 回退），再交付 PNG（≥200 dpi）
+   与 PDF（矢量、字体嵌入）；三者内容一致。
+7. **重绘/编辑保留原图**：生物来源原图先用 pdf-render/OCR 转位图逐区查看，记下
+   原图全部元素、标注、图例与坐标作为重绘基准，按原图布局逐元素重绘，只做任务
+   要求的改动，每项改动记 `edit_log`（before/after/reason/evidence）。
+8. **诚实报告**：运行状态由自检结果决定，不由乐观决定；部分完成写 `partial` +
+   limits，绝不伪装成 `success`。
+
+## Workflow（每案例；模型直出优先）
+
+### 0. 读输入（工具/脚本，不占模型请求）
+
+读 `/input/case.json`、task.md、全部材料文件。PDF 优先用
+`python3 /skills/weekly-skill/scripts/pdf_extract.py --pdf <f> --out-dir
+/app/work/<case_id>/ --pages`（可选加速器；失败直接 `pdftotext -layout
+<f> out.txt`，纯扫描件才 OCR）。图表任务读实际数据文件（CSV/XLSX）并记行列
+来源。编辑既有图任务：先把原图转位图逐区查看，记下原图全部元素、标注、图例
+与坐标。原始提取文本落盘 `/app/work/<case_id>/`。
+
+### 1. 模型直写 IR（1 次模型调用，产出 JSON）
+
+按 `docs/SCHEMA.md` 写 `/app/work/<case_id>/ir.json`。要点：
+
+- `meta.figure_kind = "graphical_abstract"`（面板摘要）/ `"chart"`（纯数据编码
+  面板）/ `"redraw"`（来源保留式重绘，生物原图用这个）。
+- 面板用 `phases`：4 条，`role` ∈ question/methods/results/conclusion，每条带
+  `points`（该面板的要点句，逐条 evidence+source_loc）与 `caption`（进图注的
+  内容）。对应 `entities` 里放 4 个 category="panel" 的结构实体，实体与面板用
+  `containment` 关系（style.arrow=false）连接。
+- 实体 `label` 用材料原文用词；研究对象的层级（分子→细胞→组织 / 器件→模块→
+  系统）用 containment 表达，不把层级写进一个 label 造成实体混淆。
+- 关系 `kind` ∈ {material_flow, energy_flow, signal_flow, sequence, dependency,
+  loop_back, containment}，因果箭头必须有材料依据。
+- 结果面板的编码数值放 `encodings`（channel ∈ color/length/area/brightness/
+  shape，每条 {value, unit, source_loc, evidence, glyph}）；图例 `legend` 的键
+  必须与实体/关系/编码的实际样式取值一致。
+- 图表面板的数值全部来自实际数据文件；没有误差列就不填 yerr（不画误差棒）。
+
+### 2. 产出图稿（脚本加速器优先，失败或不适配就模型直写）
+
+- 面板式摘要（Q/M/R/C 盒式布局）先试确定性渲染器：
+
+  ```bash
+  python3 /skills/weekly-skill/scripts/render.py \
+    --ir /app/work/<case_id>/ir.json \
+    --out-dir /app/output/<case_id>/ --title "<图题>" --font auto
+  ```
+
+  产出分层 SVG + PNG + PDF + `render_report.json`（转换链 cairosvg → chromium
+  → inkscape → rsvg-convert → libreoffice → matplotlib 兜底；SVG 生成纯标准库，
+  几乎不会失败）。同一 IR 复跑输出逐字节一致，可复核。
+
+- **降级链（脚本失败绝不阻塞交付）**：render.py 失败 → 模型直接写
+  `diagram.svg`（分层组 layer-frame / layer-relations / layer-entities /
+  layer-labels / layer-legend / layer-annotations，图表用 layer-chart-*，
+  `<metadata>` 内嵌完整 IR、真文字不用描边字、width/height 用 mm 并给 viewBox、
+  font-family 含 CJK 回退）；PNG/PDF 缺失 → 按上面转换链逐个试（chromium
+  headless --screenshot/--print-to-pdf、inkscape、rsvg-convert、cairosvg）→
+  matplotlib 最小脚本兜底 → 全失败只交付 SVG 并在 limits 说明「容器无 SVG→PNG/PDF
+  转换器」。
+- 生物原图重绘/编辑任务（要保留原图布局）、或摘要需要非盒式版式（分子卡通、
+  通路弧形、器官形状）时：**模型直接写 diagram.svg**（按原图元素坐标手工布图），
+  render.py 只作备选。
+- 产出后必查：打开 SVG/PNG 检查单页尺寸（宽 ≤210 mm、高 ≤280 mm）、四面板
+  齐全、Q→M→R→C 阅读顺序、字号 ≥7pt、中文无方框、箭头方向、图例；发现问题改
+  IR 重跑或直接改 SVG，改动记 `change_log.md`。
+
+### 3. 自检（脚本优先，失败就手工逐项核对）
+
+```bash
+python3 /skills/weekly-skill/scripts/verify.py \
+  --ir /app/work/<case_id>/ir.json \
+  --sources <材料目录> --artifacts /app/output/<case_id>/
+```
+
+产出 `verify_report.json/.md`。任一 FAIL → 修 IR/图稿后重跑阶段 2–3（≤2 轮，
+每轮改动记 change_log.md）；仍失败按真实状态交付并写 limits。脚本不可用 →
+手工按下方 Validation 八项核对，把逐项 pass/fail 写进 result.json 的
+`verification`。PASS 才算 PASS，禁止伪造通过记录。
+
+### 4. 汇总 result.json（模型直写，1 次调用）
+
+写 `/app/output/result.json`，字段：
+
+- `case_id`、`status`（success/partial/failed，由自检结果决定）、`task_summary`、
+  `figure_kind`、`outputs`（文件路径清单）、`figure_caption`。
+- 题面「Skill 运行后的输出要求」三个交付组镜像到根：
+  `editable_sources`（分层源文件及完成标准自评）、`exports`（目标格式/尺寸/
+  分辨率/字体/色彩检查逐项）、`provenance_records`（元素来源、版本、数据映射、
+  人工确认）。
+- `coverage` 六要素，逐项列文件或说明：scientific_entities / spatial_relations
+  / data_encoding / legend_annotations / editable_sources / export_files——
+  **同时把这六项在 result 根上镜像一份**。
+- `evidence`（实体/关系/编码数值 → {quote, source_loc} 对照，可指向 IR）、
+  `sources`（输入材料清单与版本）、`uncertainty`、`change_records`。
+- `verification`：实际执行的每项检查逐条 pass/fail；`limits`。
+- output_contract 的其余字段全部带上；答不出的写 `missing_information` 并说明，
+  不静默留空。
+
+文件放 `/app/output/<case_id>/`（diagram.svg/png/pdf、ir.json、
+render_report.json、verify_report.json/.md、change_log.md）；根上放带
+`<case_id>_` 前缀的主图副本与 result.json；多案例时根 result.json 含 `cases`
+汇总。
+
+## Validation（每案例八项自检）
+
+1. **四要素齐全**：Q/M/R/C 四个面板都在，顺序正确，每面板要点有证据。
+2. **面板要点映射**：图面内容与 panel-points 一一对应；图注内容与图面不重复。
+3. **实体溯源**：每个非面板实体 label 逐字/分词命中材料原文；面板是结构件，
+   豁免溯源但其要点必须有证据。
+4. **证据完整**：每个实体/关系/编码数值有 evidence（quote）与 source_loc。
+5. **因果方向**：每条关系方向与材料因果一致；结论面板无材料不支持的推断。
+6. **数据编码一致**：编码数值出现在引用中；单位正确；图例样式与图内样式双向
+   一致；色觉差异/灰度可区分。
+7. **版式约束**：单页（≤210×280 mm）；字号 ≥7pt；阅读顺序 Q→M→R→C；无文字
+   溢出画布。
+8. **导出件**：SVG 可解析、分层组齐全、metadata 含合法 IR；PNG/PDF 存在且头
+   合法；render_report 存在（无转换器时此项如实记 fail + limits）。
+
+## Failure modes（症状 → 动作）
+
+| 症状 | 动作 |
+|---|---|
+| 材料缺失/歧义/冲突 | 不补造；采用最直接读法，图上标「?」+ uncertainty，冲突以数据文件/原图为准 |
+| PDF 无文本层 | pdftoppm 转页图 + OCR；不确定处标 uncertainty |
+| 生物原图看不清细节 | 转 300 dpi 位图逐区放大查看；仍看不清标「?」，不猜画 |
+| 中文字体缺失 | 自动发现系统 CJK 字体（fc-list/常见路径）；仍失败 SVG 照常交付并记告警 |
+| 无 SVG→PNG/PDF 转换器 | 按转换链逐个试 → matplotlib 兜底 → 只交付 SVG 并记 limits |
+| 画布溢出/字号过小 | 精简要点、增大画布至单页上限，仍溢出缩小字号（≥7pt）或要点并入图注；记 change_log |
+| 数据文件与正文数值冲突 | 以实际数据文件为准，conflict 记进 uncertainty 与 provenance_records |
+| 脚本失败 | 按阶段 0–3 降级链由模型手工完成（直写 IR/SVG/手工核对），绝不阻塞交付 |
+| 自检 FAIL | 修 IR 重跑（≤2 轮），每轮记 change_log；修不动按真实状态交付 |
+
+## Budget（严格遵守）
+
+每案例模型请求 ≤ **10 次**（上限 64 次）、总运行 ≤ **900 秒**、单次响应 ≤
+**16384 tokens**。提取、渲染、自检优先走脚本；中间产物尽早落盘；预算不足时
+交付已完成的 partial（写 limits），不放弃。
+
+## 输入 / 输出约定
+
+- 输入：`/input/case.json`（case_id、任务、材料路径、output_contract）。
+- 工作区：`/app/work/<case_id>/`（提取文本、IR、笔记）。
+- 输出：`/app/output/` 根（result.json + 主图副本）与 `/app/output/<case_id>/`
+  （完整交付集）。
+- 脚本（提交包内，容器中位于 `/skills/weekly-skill/scripts/`，均为可选加速器）：
+  `render.py`（IR→SVG/PNG/PDF，graphical_abstract=面板行布局）、`verify.py`
+  （独立自检，面板实体豁免溯源）、`pdf_extract.py`（PDF 提取辅助）。
