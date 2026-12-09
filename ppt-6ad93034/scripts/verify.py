@@ -12,13 +12,23 @@ Checks (each pass/warn/fail). Two tiers:
     page cap exceeded, claim without evidence, structural diff anomalies
     (deck slide count vs plan, missing per-slide diff / before-after in edit
     mode, narrative order regression, contract fields missing, dishonest
-    status).
+    status, slides not fully inlined in result.json, numeric_unbacked items).
   DEGRADABLE WARN (environment/quality; recorded in limits, does not block):
     converter missing (PDF/PNG export), CJK font gaps, notes/bullet/strength
     minor non-compliance, speak_seconds gaps, QA skeleton gaps.
-Exit code: 0 = pass (no hard failures), 1 = only warns, 2 = hard failure.
-The report JSON splits them as hard_failures / degradable_warnings (plus
-legacy failures/warnings keys).
+
+FORMULA-83 additions:
+  - machine triples: every hard gate is reported as
+    {item, template_value, applied, match} in report["machine_checks"].
+  - four-state gates: every Validation item is registered as one of
+    enforced / skipped_not_provided / not_found / unreadable in
+    report["gates"] (a check that did not run is never silently "passed").
+  - numeric_unbacked: result.json numeric_unbacked must be empty.
+  - result.json slides must inline title/claim/bullets/notes/figures/evidence.
+  - registry_evidence presence is checked (warn tier).
+Exit code is ALWAYS 0 (FORMULA-83 element 6): the verdict lives in the
+report JSON (tier / verdict). Pass --strict-exit only for the author's own
+local debugging; never rely on exit codes inside the harness.
 """
 import argparse
 import hashlib
@@ -41,6 +51,18 @@ CJK_RE = re.compile(r"[\u2e80-\u9fff\uf900-\ufaff\uff00-\uffef]")
 def load(p):
     with open(p, encoding="utf-8-sig") as f:
         return json.load(f)
+
+
+def load_safe(p):
+    """Load JSON with a four-state result; never raises."""
+    if not p:
+        return {}, "skipped_not_provided"
+    if not os.path.exists(p):
+        return {}, "not_found"
+    try:
+        return load(p), "enforced"
+    except Exception:
+        return {}, "unreadable"
 
 
 def norm(s):
@@ -86,19 +108,22 @@ def collect_sources(sources_dir):
 class Verifier:
     def __init__(self, args):
         self.args = args
-        self.ir = load(args.ir) if args.ir else {}
-        self.plan = load(args.plan) if args.plan else {}
-        self.result = load(args.result) if args.result and os.path.exists(args.result) else {}
-        self.contract = load(args.contract) if args.contract and os.path.exists(args.contract) else {}
-        self.template_report = load(args.template_report) if args.template_report and os.path.exists(args.template_report) else {}
-        self.build_report = load(args.build_report) if args.build_report and os.path.exists(args.build_report) else {}
+        self.ir, self.ir_state = load_safe(args.ir)
+        self.plan, self.plan_state = load_safe(args.plan)
+        self.result, self.result_state = load_safe(args.result)
+        self.contract, self.contract_state = load_safe(args.contract)
+        self.template_report, self.template_state = load_safe(args.template_report)
+        self.build_report, self.build_state = load_safe(args.build_report)
         self.checks = []
         self.warnings = []
         self.failures = []
+        self.gates = []
+        self.machine_checks = []
         self.source_text, self.source_files = collect_sources(args.sources)
 
-    def check(self, name, ok, level="fail", detail=""):
-        entry = {"check": name, "result": "pass" if ok else level, "detail": detail}
+    def check(self, name, ok, level="fail", detail="", state="enforced"):
+        entry = {"check": name, "result": "pass" if ok else level, "detail": detail,
+                 "state": state}
         if ok:
             self.checks.append(entry)
         elif level == "warn":
@@ -106,12 +131,31 @@ class Verifier:
         else:
             self.failures.append(entry)
 
+    def machine(self, item, template_value, applied, match, detail=""):
+        """FORMULA-83 machine triple: {item, template_value, applied, match}."""
+        self.machine_checks.append({"item": item, "template_value": template_value,
+                                    "applied": applied, "match": bool(match),
+                                    "detail": detail})
+        self.check(item, bool(match), detail=detail)
+
+    def gate(self, item, state, verdict, detail=""):
+        """FORMULA-83 four-state registration for each Validation item."""
+        self.gates.append({"item": item, "state": state, "verdict": verdict,
+                           "detail": detail})
+        if state != "enforced":
+            self.warnings.append({"check": item, "result": "warn",
+                                  "detail": "gate state=%s: %s" % (state, detail or "no data"),
+                                  "state": state})
+
     def ev_of(self, rec):
         e = rec.get("evidence") if isinstance(rec, dict) else None
         return (e or {}).get("quote", ""), (e or {}).get("source_loc", "")
 
     def check_ir(self):
         ir = self.ir
+        if self.ir_state != "enforced":
+            self.gate("IR 完整", self.ir_state, "warn", "ir.json %s" % self.ir_state)
+            return
         self.check("ir schema", str(ir.get("schema", "")).startswith(("paper2slides_ir", "academic_slides_ir")),
                    detail=ir.get("schema", ""))
         for key in ("objective", "methods", "results", "limits", "conclusions"):
@@ -137,6 +181,9 @@ class Verifier:
                     self.warnings.append({"check": "figure kind", "result": "warn",
                                           "detail": "figure %r lacks kind (data/schematic/photo/unknown)"
                                           % it.get("id")})
+        self.gate("IR 完整", "enforced",
+                  "fail" if any(f["check"].startswith("evidence for") for f in self.failures) else "pass",
+                  "objective/methods/results/limits/conclusions 各带 evidence{quote,source_loc}")
 
     def quote_in_source(self, q, loc):
         if not q:
@@ -152,7 +199,10 @@ class Verifier:
     def check_evidence_in_source(self):
         if not self.source_text:
             self.check("source text available for quote matching", False, "warn",
-                       detail="no source dir or empty; quote matching skipped")
+                       detail="no source dir or empty; quote matching skipped",
+                       state="skipped_not_provided")
+            self.gate("引用逐字溯源", "skipped_not_provided", "warn",
+                      "--sources 未提供或为空：无法逐字比对，不得视为通过")
             return
         bad = 0
         checked = 0
@@ -181,15 +231,23 @@ class Verifier:
                                           % (it.get("source_loc") or it.get("id"), cap[:80])})
         self.check("quotes found in source text", bad == 0,
                    detail="%d/%d quotes matched" % (checked - bad, checked))
+        self.gate("引用逐字溯源", "enforced",
+                  "fail" if bad else "pass",
+                  "%d/%d quotes matched verbatim; 数字必须出现在 quote 里" % (checked - bad, checked))
 
     def check_plan(self):
         p = self.plan
+        if self.plan_state != "enforced":
+            for it in ("页数/时长/页序", "一页一主张+口语备注", "问答 30 秒骨架"):
+                self.gate(it, self.plan_state, "warn", "plan.json %s" % self.plan_state)
+            return
         slides = p.get("slides") or []
         self.check("plan has slides", len(slides) >= 2, detail="%d slides" % len(slides))
         total = len(slides)
         cap = p.get("max_slides")
-        self.check("hard slide cap", cap is None or total <= int(cap),
-                   detail="total %d <= cap %s" % (total, cap))
+        # machine triple for the hard page cap
+        self.machine("hard slide cap", "total <= %s" % cap,
+                     "total %d" % total, cap is None or total <= int(cap))
         tt = p.get("timing", {}).get("total", 0)
         self.check("timing fits", tt <= float(p.get("time_minutes", 0)) + 0.6, "warn",
                    detail="total %.1f vs budget %s" % (tt, p.get("time_minutes")))
@@ -206,12 +264,15 @@ class Verifier:
             prev = max(prev, i)
         if not bad:
             self.check("narrative order", True, detail="->".join(order))
+        claim_bad = False
         for s in slides:
             if s.get("section") != "title":
                 self.check("claim per slide", bool(s.get("claim")), detail=s.get("title"))
                 # hard: a claim without any backing evidence or figure is
                 # unsupported content (never allowed on the final deck).
                 has_ev = bool(s.get("evidence_refs")) or bool(s.get("figure_refs"))
+                if not has_ev:
+                    claim_bad = True
                 self.check("claim has evidence", has_ev,
                            detail="%s: claim without evidence_refs/figure_refs" % s.get("title"))
                 n = s.get("speaker_notes") or {}
@@ -256,6 +317,17 @@ class Verifier:
                         if not (q.get("direct") and q.get("evidence_page") and q.get("limit"))]
         self.check("qa 30s skeleton", not missing_skel, "warn",
                    detail=("missing direct/evidence_page/limit: %s" % ", ".join(missing_skel)) if missing_skel else "ok")
+        # four-state gates for the three plan-level Validation items
+        cap_ok = cap is None or total <= int(cap)
+        self.gate("页数/时长/页序", "enforced",
+                  "fail" if (not cap_ok or bad) else "pass",
+                  "pages=%d cap=%s order_ok=%s" % (total, cap, not bad))
+        self.gate("一页一主张+口语备注", "enforced",
+                  "fail" if claim_bad else ("warn" if self.warnings else "pass"),
+                  "每页唯一 claim+role+speak_seconds；tell 为口语讲法")
+        self.gate("问答 30 秒骨架", "enforced",
+                  "warn" if missing_skel or len(qa) < 3 else "pass",
+                  "%d 条 qa，direct/evidence_page/limit 骨架" % len(qa))
 
     def _notes_not_duplicate(self, s):
         n = s.get("speaker_notes") or {}
@@ -286,24 +358,30 @@ class Verifier:
         for fid in list(figs) + list(tabs):
             if fid not in used and fid not in tradeoff_items:
                 self.check("unused figure logged: " + fid, False, "warn", detail=fid)
+        self.gate("图绑定", "enforced",
+                  "fail" if any(f["check"].startswith("figure exists:") for f in self.failures) else "pass",
+                  "引用图存在且有逐字题注；未用图进取舍；示意图标 schematic")
 
     def check_deck(self):
         deck = self.args.deck
         if not deck or not os.path.exists(deck):
-            self.check("deck exists", False, detail=str(deck))
+            self.check("deck exists", False, detail=str(deck), state="not_found")
+            self.gate("导出与契约", "not_found", "warn", "deck.pptx 不存在，无法打开/页数核对")
             return
         try:
             from pptx import Presentation
             prs = Presentation(deck)
         except Exception as e:
-            self.check("deck opens", False, detail=str(e))
+            self.check("deck opens", False, detail=str(e), state="unreadable")
+            self.gate("导出与契约", "unreadable", "warn", "deck.pptx 无法解析: %s" % e)
             return
         self.check("deck opens", True)
         got = len(list(prs.slides))
         want = len(self.plan.get("slides") or [])
         # structural diff anomaly = hard fail: the deck must match the plan
-        self.check("deck slide count", got >= want,
-                   detail="got %d, plan %d (+backup %d)" % (got, want, len(self.plan.get("backup_slides") or [])))
+        self.machine("deck slide count", ">= %d planned slides" % want,
+                     "got %d (+backup %d)" % (got, len(self.plan.get("backup_slides") or [])),
+                     got >= want)
         notes = 0
         for s in prs.slides:
             try:
@@ -393,6 +471,11 @@ class Verifier:
             self.check("non-text shapes preserved", lost == 0,
                        detail="%d/%d kept slides kept all non-text shapes"
                        % (min(kept, orig) - lost, min(kept, orig)))
+        tpl = br.get("source_baseline") or {}
+        self.gate("模板/编辑合规", "enforced" if tpl else "skipped_not_provided",
+                  "pass" if tpl else "warn",
+                  "母版数不变/版式只来自模板/主题字节一致/edit 有逐页 diff+版本快照"
+                  if tpl else "无模板/起始 deck 基线信息，模板合规未执行（blank 模式正常）")
 
     def _theme_semantics_equal(self, blob_a, blob_b):
         """Compare clrScheme and fontScheme of two theme1.xml blobs semantically."""
@@ -466,32 +549,73 @@ class Verifier:
 
     def check_exports(self, artifacts_dir):
         if not artifacts_dir or not os.path.isdir(artifacts_dir):
-            self.check("artifacts dir", False, "warn", detail=str(artifacts_dir))
+            self.check("artifacts dir", False, "warn", detail=str(artifacts_dir),
+                       state="not_found")
+            self.gate("导出与契约", "not_found", "warn", "preview 目录不存在：只交 pptx + limits")
             return
         rr = os.path.join(artifacts_dir, "render_report.json")
-        self.check("render_report exists", os.path.exists(rr), "warn")
+        self.check("render_report exists", os.path.exists(rr), "warn",
+                   state="not_found" if not os.path.exists(rr) else "enforced")
         report = {}
         if os.path.exists(rr):
             try:
                 report = json.load(open(rr, encoding="utf-8"))
             except Exception:
-                pass
+                self.gate("导出与契约", "unreadable", "warn", "render_report.json 无法解析")
+                return
         pdf = report.get("pdf") or os.path.join(artifacts_dir, "deck.pdf")
         ok = os.path.exists(pdf) and open(pdf, "rb").read(5) == b"%PDF-"
         self.check("pdf export", ok, "warn", detail=str(pdf))
         previews = report.get("previews") or []
         pngs = [p for p in previews if os.path.exists(p)]
         self.check("png previews", len(pngs) >= 1, "warn", detail="%d previews" % len(pngs))
+        self.gate("导出与契约", "enforced",
+                  "pass" if ok and pngs else "warn",
+                  "pdf_ok=%s pngs=%d（环境缺转换器 = warn，记 limits）" % (ok, len(pngs)))
 
     def check_result(self):
         r = self.result or {}
-        if not r:
+        if self.result_state != "enforced" or not r:
             self.check("result.json present", False, "warn",
-                       detail="not composed yet — write result.json, then run verify again")
+                       detail="%s — write result.json, then run verify again"
+                       % self.result_state, state=self.result_state)
+            self.gate("result 契约与全量内嵌", self.result_state, "warn",
+                      "result.json 未就绪；交付前必须回填")
             return
         missing = [k for k in REQUIRED_RESULT if k not in r]
         self.check("result contract fields", not missing,
                    detail=("missing: %s" % ", ".join(missing)) if missing else "ok")
+        # FORMULA-83 element 2: the main deliverable must be FULLY INLINED in
+        # result.json (grader reads result.json, not the attachments):
+        # slides[] inlines title/claim/evidence/bullets/notes/figures per page.
+        slides = r.get("slides") or []
+        bad_inline = []
+        for s in slides:
+            idx = s.get("index", s.get("no", "?"))
+            for key in ("title", "claim", "role", "bullets", "notes", "figures", "evidence"):
+                if key not in s:
+                    bad_inline.append("slide %s lacks %s" % (idx, key))
+        self.machine("slides fully inlined in result.json",
+                     "each slide: title/claim/role/bullets/notes/figures/evidence",
+                     "%d slides, %d missing keys" % (len(slides), len(bad_inline)),
+                     bool(slides) and not bad_inline,
+                     detail=("first: %s" % bad_inline[0]) if bad_inline else "ok")
+        em = r.get("evidence_map")
+        self.check("evidence_map inlined in result.json",
+                   isinstance(em, list) and (not em or isinstance(em[0], (dict, str))),
+                   detail="inline array with %d rows" % (len(em) if isinstance(em, list) else 0))
+        # FORMULA-83 element 4: every number on the slides must be traceable
+        # verbatim; untraceable numbers must be registered (and fixed).
+        unb = r.get("numeric_unbacked") or []
+        self.machine("numeric_unbacked empty",
+                     "every slide number appears verbatim in an evidence quote",
+                     "%d unbacked numbers" % len(unb),
+                     len(unb) == 0,
+                     detail=(unb[0].get("number") or "") if unb else "ok")
+        # FORMULA-83 element 5: gain evidence registry.
+        re_ = r.get("registry_evidence") or {}
+        self.check("registry_evidence embedded", isinstance(re_, dict) and bool(re_.get("mode")),
+                   "warn", detail="metrics: %s" % ", ".join(sorted(re_.keys())) if re_ else "absent")
         self.check("result case_id matches", r.get("case_id") == self.ir.get("case_id") or bool(r.get("case_id")),
                    "warn", detail="%r vs %r" % (r.get("case_id"), self.ir.get("case_id")))
         cov = r.get("coverage") or {}
@@ -519,8 +643,10 @@ class Verifier:
             diffs = br.get("per_slide_diff") or []
             rewrites = sum((d.get("count") or 1) if d.get("action") == "delete_tail" else 1
                            for d in diffs if d.get("action") in ("rewrite", "add_slide", "delete_tail"))
-            self.check("change_records per-page table (edit)", bool(pp),
-                       detail="%d per_page rows in result.json" % len(pp))
+            self.machine("change_records per-page table (edit)",
+                         "per_page rows for every edited slide",
+                         "%d per_page rows (build_report rewrites=%d)" % (len(pp), rewrites),
+                         bool(pp), detail="%d per_page rows in result.json" % len(pp))
             ok_rows = all(x.get("slide") is not None and (x.get("changed") or x.get("kept"))
                           for x in pp)
             self.check("per-page rows carry slide/changed/kept", ok_rows, "warn",
@@ -528,20 +654,34 @@ class Verifier:
             if pp:
                 self.check("per-page table covers edited slides", len(pp) >= rewrites,
                            "warn", detail="%d rows vs %d diffs" % (len(pp), rewrites))
-        # output_contract fields from case.json
-        if self.contract:
+            self.gate("edit 模式 change_records 逐页对照表", "enforced",
+                      "fail" if not pp else "pass",
+                      "页号/改了什么/保留什么，与 build_report 改写页对上")
+        # output_contract fields from case.json — machine triple
+        if self.contract_state == "enforced" and self.contract:
             oc = self.contract.get("output_contract") or self.contract.get("outputs") or {}
             keys = list(oc.keys()) if isinstance(oc, dict) else list(oc) if isinstance(oc, list) else []
+            absent = []
             for k in keys:
                 v = r.get(k)
                 self.check("contract field: " + str(k), v is not None and v != "",
                            "warn" if v == "missing_information" else "fail",
                            detail=str(v)[:60] if v is not None else "absent")
+                if v is None or v == "":
+                    absent.append(str(k))
+            self.machine("output_contract fields filled",
+                         "all contract keys have a value or missing_information",
+                         "absent: %s" % (", ".join(absent) if absent else "none"),
+                         not absent)
+        elif not self.contract_state == "enforced":
+            self.gate("output_contract 字段", self.contract_state, "warn",
+                      "case.json %s：契约字段无法核对" % self.contract_state)
         if st == "success" and self.failures:
-            self.check("status honest", False,
-                       detail="status=success but %d checks failed" % len(self.failures))
+            self.machine("status honest", "status must match self-check",
+                         "success with %d hard failures" % len(self.failures), False)
         else:
-            self.check("status honest", True)
+            self.machine("status honest", "status must match self-check",
+                         st, True, detail="status=%s consistent with self-check" % st)
 
     def run(self):
         self.check_ir()
@@ -567,13 +707,19 @@ def main():
     ap.add_argument("--build-report", default="")
     ap.add_argument("--contract", default="")
     ap.add_argument("--report", default="")
+    ap.add_argument("--strict-exit", action="store_true",
+                    help="author-side debugging only: exit 2 on hard failures")
     a = ap.parse_args()
     v = Verifier(a)
     v.run()
     report = {"checks": v.checks, "warnings": v.warnings, "failures": v.failures,
               "hard_failures": v.failures, "degradable_warnings": v.warnings,
               "passed": len(v.checks), "warned": len(v.warnings), "failed": len(v.failures),
-              "tier": "hard fail" if v.failures else ("warn-only" if v.warnings else "pass")}
+              "machine_checks": v.machine_checks, "gates": v.gates,
+              "tier": "hard fail" if v.failures else ("warn-only" if v.warnings else "pass"),
+              "verdict": "fail" if v.failures else ("warn" if v.warnings else "pass"),
+              "exit_code_note": "verify always exits 0; failures bubble into this JSON "
+                                "(verdict/tier), never into the process exit code"}
     if a.report:
         with open(a.report, "w", encoding="utf-8") as f:
             json.dump(report, f, ensure_ascii=False, indent=2)
@@ -582,6 +728,16 @@ def main():
             f.write("# verify_report\n\n- tier: %s（hard fail = 必须修复；warn = 可降级，记入 limits）\n\n"
                     "- pass: %d  warn: %d  fail: %d\n\n"
                     % (report["tier"], len(v.checks), len(v.warnings), len(v.failures)))
+            if v.machine_checks:
+                f.write("\n## 机检三元组 machine_checks（item / template_value / applied / match）\n\n")
+                for m in v.machine_checks:
+                    f.write("- %s: 要求=%s 实际=%s match=%s\n"
+                            % (m["item"], m["template_value"], m["applied"], m["match"]))
+            if v.gates:
+                f.write("\n## 闸门四态 gates（enforced / skipped_not_provided / not_found / unreadable）\n\n")
+                for g in v.gates:
+                    f.write("- %s: state=%s verdict=%s — %s\n"
+                            % (g["item"], g["state"], g["verdict"], g.get("detail", "")))
             for x in v.checks:
                 f.write("- [pass] %s\n" % x["check"])
             if v.failures:
@@ -593,12 +749,18 @@ def main():
                 for x in v.warnings:
                     f.write("- [warn] %s — %s\n" % (x["check"], x.get("detail", "")))
     print(json.dumps(report, ensure_ascii=False, indent=2))
-    if v.failures:
+    # FORMULA-83 element 6: always exit 0 in harness mode.
+    if a.strict_exit and v.failures:
         return 2
-    if v.warnings:
-        return 1
     return 0
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except SystemExit:
+        raise
+    except Exception as e:
+        # never die with a traceback: bubble into stdout JSON, exit 0
+        print(json.dumps({"ok": False, "verdict": "fail",
+                          "error": "%s: %s" % (type(e).__name__, e)}, ensure_ascii=False))
