@@ -2,7 +2,9 @@
 
 ## 依赖
 
-Python 3.8+、python-pptx（`pip install python-pptx`）；可选 PyMuPDF（图裁切）、
+Python 3.8+、python-pptx（有则走 adapt_deck 完整构建，缺失**立即**走
+`scripts/pptx_minimal.py` 纯 stdlib 兜底；评测沙箱无 pip，**禁止 pip install**）；
+可选 PyMuPDF（图裁切）、
 poppler-utils（pdftotext/pdftoppm）、LibreOffice/PowerPoint（导出预览）。
 案例容器按题目 resources 提供 scientific-python、pdf-text-tool、
 pdf-render-tool、office-renderer、font-discovery。脚本位于
@@ -90,9 +92,12 @@ python3 /skills/weekly-skill/scripts/compose_result.py \
 - 状态诚实：verify 全过 + PDF/PNG 齐全 + 无 unbacked 数字 + fit 全 match =
   success；缺预览/任一 FAIL/有 unbacked = partial + limits；核心无法完成 =
   failed；模板/材料缺失无法开始 = blocked。
-- 零依赖交付链：python-pptx 缺失 → pip install → minimal_pptx.py（纯 stdlib
-  可编辑 pptx）→ 手写 HTML → 纯文本纲要；一切失败也必交 result.json。
-- 执行协议：result.json 骨架先行+增量写盘；预算熔断 48 请求/700 秒；
+- 零依赖交付链：python-pptx 缺失 → **立即**走 pptx_minimal.py（纯 stdlib
+  可编辑 pptx，不 import pptx、不 pip install——评测沙箱无 pip）→ 手写 HTML
+  → 纯文本纲要；一切失败也必交 result.json。
+- 执行协议：result.json 骨架先行+增量写盘；P0 主路径收敛令（骨架→主字段→
+  可解析即达可交付态→校验器→增益层仅剩 ≥40% 预算才跑，预算告急即定稿写
+  limits）；预算熔断 48 请求/700 秒；
   **所有脚本退出码恒 0**（失败只进报告与 status）。
 
 ## 边界与限制
