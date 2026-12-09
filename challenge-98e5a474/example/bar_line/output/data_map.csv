@@ -1,0 +1,22 @@
+﻿mark_gid,panel,mark_kind,series,x_label,value,err_lo,err_hi,n,source_file,source_row,source_x_column,source_value_column,source_error_column
+eb-a-0-0,a,errorbar,溶剂对照,野生型,1.02,0.15,0.15,,example_source_data.csv,0,组别,均值,标准差
+mk-a-0-0,a,bar,溶剂对照,野生型,1.02,,,6,example_source_data.csv,0,组别,均值,标准差
+eb-a-0-1,a,errorbar,溶剂对照,敲除型,0.98,0.12,0.12,,example_source_data.csv,2,组别,均值,标准差
+mk-a-0-1,a,bar,溶剂对照,敲除型,0.98,,,6,example_source_data.csv,2,组别,均值,标准差
+eb-a-1-0,a,errorbar,化合物A,野生型,2.35,0.31,0.31,,example_source_data.csv,1,组别,均值,标准差
+mk-a-1-0,a,bar,化合物A,野生型,2.35,,,6,example_source_data.csv,1,组别,均值,标准差
+eb-a-1-1,a,errorbar,化合物A,敲除型,1.1,0.19,0.19,,example_source_data.csv,3,组别,均值,标准差
+mk-a-1-1,a,bar,化合物A,敲除型,1.1,,,6,example_source_data.csv,3,组别,均值,标准差
+st-a-0,a,stats,,,,,,,,,,,
+bd-b-0,b,band,溶剂对照,,,,,,,,,,
+ln-b-0,b,line,溶剂对照,,,,,,,,,,
+mk-b-0-0,b,point,溶剂对照,0,1,,,,inline (spec),示例表第1行,时间h,溶剂对照,溶剂对照_sd
+mk-b-0-1,b,point,溶剂对照,6,1.1,,,,inline (spec),示例表第2行,时间h,溶剂对照,溶剂对照_sd
+mk-b-0-2,b,point,溶剂对照,12,1.2,,,,inline (spec),示例表第3行,时间h,溶剂对照,溶剂对照_sd
+mk-b-0-3,b,point,溶剂对照,24,1.25,,,,inline (spec),示例表第4行,时间h,溶剂对照,溶剂对照_sd
+bd-b-1,b,band,化合物A,,,,,,,,,,
+ln-b-1,b,line,化合物A,,,,,,,,,,
+mk-b-1-0,b,point,化合物A,0,1,,,,inline (spec),示例表第1行,时间h,化合物A,化合物A_sd
+mk-b-1-1,b,point,化合物A,6,1.6,,,,inline (spec),示例表第2行,时间h,化合物A,化合物A_sd
+mk-b-1-2,b,point,化合物A,12,2.1,,,,inline (spec),示例表第3行,时间h,化合物A,化合物A_sd
+mk-b-1-3,b,point,化合物A,24,2.4,,,,inline (spec),示例表第4行,时间h,化合物A,化合物A_sd
