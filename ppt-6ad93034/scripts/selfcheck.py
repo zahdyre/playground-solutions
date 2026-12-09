@@ -1,25 +1,69 @@
 #!/usr/bin/env python3
 """Self-check of the submission package (offline, for the author).
 
-Checks the Harbor/playground package rules:
-  - at most 50 files, each <= 500KB, total <= 2MB
-  - all files UTF-8 text (no NUL bytes, valid UTF-8 decode)
-  - every .json parses
-  - no symlinks (POSIX); no .log/.docx/.pdf/.pptx/.png binaries shipped
-  - SKILL.md frontmatter name/description present and parseable
-  - GITHUB_URL.txt exists with a URL on line 1
+Two tiers, kept strictly apart:
+  HARD FAIL (package rules, never waivable):
+    - at most 50 files, each <= 500KB, total <= 2MB
+    - all files UTF-8 text (no NUL bytes, valid UTF-8 decode)
+    - every .json parses
+    - no symlinks (POSIX); no .log/.docx/.pdf/.pptx/.png binaries shipped
+    - SKILL.md frontmatter name/description present and parseable
+    - GITHUB_URL.txt exists with a URL on line 1
+  DEGRADABLE WARN (environment probes, never fail the package):
+    - python-pptx importable (else the skill's build/verify degrade to model-
+      written minimal scripts - see SKILL.md fallback chain)
+    - PPTX->PDF converter available (soffice/libreoffice/unoconv/office-
+      renderer/PowerPoint COM; missing converter = warn, deck-only delivery)
+    - a CJK font available (missing = warn, --font auto logs it)
 
 Usage: python3 selfcheck.py <package_root>
-Exit 0 = all pass; prints a PASS/FAIL list and a summary.
+Exit 0 = all hard checks pass; prints PASS/FAIL (hard) and WARN (degradable).
 """
 import json
 import os
+import shutil
 import sys
 
 MAX_FILES = 50
 MAX_EACH = 500 * 1024
 MAX_TOTAL = 2 * 1024 * 1024
 BANNED_EXT = {".log", ".docx", ".pdf", ".pptx", ".png", ".jpg", ".jpeg", ".gif", ".zip", ".pyc"}
+
+
+def env_probe(label):
+    """Best-effort availability probe; result is always WARN tier."""
+    if label == "python-pptx":
+        try:
+            import pptx  # noqa: F401
+            return True
+        except ImportError:
+            return False
+    if label == "pdftotext":
+        return shutil.which("pdftotext") is not None
+    if label == "converter":
+        for exe in ("soffice", "libreoffice", "unoconv"):
+            if shutil.which(exe):
+                return True
+        return False
+    if label == "cjk-font":
+        if os.name == "nt":
+            windir = os.environ.get("WINDIR") or os.environ.get("SystemRoot") or r"C:\Windows"
+            fonts = [os.path.join(windir, "Fonts")]
+        else:
+            fonts = ["/usr/share/fonts", "/System/Library/Fonts"]
+        cjk = ("Noto Sans CJK", "Microsoft YaHei", "SimHei", "PingFang",
+               "Source Han Sans", "WenQuanYi", "MS Gothic",
+               # Windows font file names (display name != file name)
+               "msyh", "simhei", "simsun", "msjh")
+        for d in fonts:
+            if not os.path.isdir(d):
+                continue
+            for root, _, fns in os.walk(d):
+                for fn in fns:
+                    if any(c in fn for c in cjk):
+                        return True
+        return False
+    return True
 
 
 def main():
@@ -94,13 +138,27 @@ def main():
                 fails.append("GITHUB_URL.txt line 1 is not a URL: %r" % first)
         except Exception as e:
             fails.append("GITHUB_URL.txt unreadable (%s)" % e)
+    # degradable environment probes (never fail the package)
+    env_probes = [
+        ("python-pptx importable", "python-pptx"),
+        ("pdftotext available", "pdftotext"),
+        ("PPTX->PDF converter available", "converter"),
+        ("CJK font available", "cjk-font"),
+    ]
+    for label, key in env_probes:
+        warns.append("%s: %s（可降级项：脚本失败按 SKILL.md 降级链模型手工完成）"
+                     % (label, "yes" if env_probe(key) else "no"))
     print("files: %d, total bytes: %d" % (len(files), total))
+    print("--- HARD (package rules; fail blocks submission) ---")
     for f in fails:
         print("FAIL:", f)
+    if not fails:
+        print("FAIL: none")
+    print("--- DEGRADABLE (environment; warn only, never blocks) ---")
     for w in warns:
         print("WARN:", w)
-    print("RESULT:", "PASS (%d files, 0 fail)" % len(files) if not fails
-          else "FAIL (%d failures)" % len(fails))
+    print("RESULT:", "PASS (%d files, 0 hard fail)" % len(files) if not fails
+          else "FAIL (%d hard failures)" % len(fails))
     return 1 if fails else 0
 
 
