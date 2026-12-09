@@ -8,7 +8,7 @@
 ## 调用方式
 
 ```bash
-# 图形摘要（示例，Q/M/R/C 四面板）
+# 1. 图形摘要（示例，Q/M/R/C 四面板，要点带证据强度四档）
 python3 scripts/render.py \
   --ir example/example_gabstract_ir.json \
   --out-dir /tmp/example_gabstract_out/ \
@@ -19,7 +19,7 @@ python3 scripts/verify.py \
   --sources example/ \
   --artifacts /tmp/example_gabstract_out/
 
-# 结果面板数据图（示例，数值来自示例数据表，柱长编码+误差棒）
+# 2. 结果面板数据图（示例，数值来自示例数据表，柱长编码+误差棒）
 python3 scripts/render.py \
   --ir example/example_chart_ir.json \
   --out-dir /tmp/example_chart_out/ \
@@ -29,6 +29,17 @@ python3 scripts/verify.py \
   --ir example/example_chart_ir.json \
   --sources example/ \
   --artifacts /tmp/example_chart_out/
+
+# 3. 来源保留式重绘（示例，redraw_inventory 原图元素清单 + RI1-RI4 机械复核）
+python3 scripts/render.py \
+  --ir example/example_redraw_ir.json \
+  --out-dir /tmp/example_redraw_out/ \
+  --title "图3 细胞信号通路图：来源保留式重绘（示例）"
+
+python3 scripts/verify.py \
+  --ir example/example_redraw_ir.json \
+  --sources example/ \
+  --artifacts /tmp/example_redraw_out/
 ```
 
 ## 示意输出（每例各三件）
@@ -37,7 +48,9 @@ python3 scripts/verify.py \
 |---|---|---|---|
 | 图形摘要 | `/tmp/example_gabstract_out/diagram.svg`（分层 + metadata IR，四面板） | `diagram.png` | `diagram.pdf` |
 | 数据图 | `/tmp/example_chart_out/diagram.svg`（layer-chart-* + metadata IR） | `diagram.png` | `diagram.pdf` |
+| 来源保留式重绘 | `/tmp/example_redraw_out/diagram.svg`（分层 + metadata IR，按 redraw_inventory 的显式 row/col 布图） | `diagram.png` | `diagram.pdf` |
 
 外加 `render_report.json`（渲染记录）与 `verify_report.json/.md`（自检结论，
-两例均应全部 PASS，G01 面板角色检查对图形摘要例生效）。同一 IR 重跑
-`render.py` 输出确定一致，可直接复核。
+三例均应全部 PASS：例 1 生效 G01-G05 面板/叙事配方/强度检查；例 3 生效
+RI1-RI4 重绘清单机械检查）。同一 IR 重跑 `render.py` 输出确定一致，可直接
+复核。
