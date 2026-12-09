@@ -1,0 +1,43 @@
+{
+  "schema_version": "1.0",
+  "meta": {
+    "case_id": "example-chart-01",
+    "figure_kind": "chart",
+    "title": "图2 示例：不同时间点两基因 mRNA 相对表达量（示例，非正式案例答案）",
+    "language": "zh",
+    "source_files": ["example/sources.md"],
+    "canvas": {"width_mm": 160, "height_mm": 100}
+  },
+  "entities": [],
+  "relations": [],
+  "data": {
+    "chart": "bar",
+    "axes": {"x_label": "时间", "x_unit": "h", "y_label": "mRNA 相对表达量", "y_unit": ""},
+    "series": [
+      {"id": "d1", "name": "基因 A", "x": [0, 6, 12, 24], "y": [12.4, 18.7, 25.3, 31.0],
+       "style": {"color": "#1f77b4"},
+       "evidence": "基因 A mRNA 相对表达量：0 h = 12.4, 6 h = 18.7, 12 h = 25.3, 24 h = 31.0",
+       "source_loc": "sources.md:材料2 数据表 T1 第2列"},
+      {"id": "d2", "name": "基因 B", "x": [0, 6, 12, 24], "y": [10.1, 13.2, 15.8, 20.4],
+       "style": {"color": "#d62728"},
+       "evidence": "基因 B mRNA 相对表达量：0 h = 10.1, 6 h = 13.2, 12 h = 15.8, 24 h = 20.4",
+       "source_loc": "sources.md:材料2 数据表 T1 第3列"}
+    ]
+  },
+  "encodings": [
+    {"id": "c1", "channel": "length", "glyph": "bar", "value": "31.0", "unit": "",
+     "target": "基因 A 24 h 表达量", "style": {"color": "#1f77b4"},
+     "evidence": "基因 A mRNA 相对表达量：…24 h = 31.0", "source_loc": "sources.md:材料2 数据表 T1 第2列"},
+    {"id": "c2", "channel": "length", "glyph": "bar", "value": "20.4", "unit": "",
+     "target": "基因 B 24 h 表达量", "style": {"color": "#d62728"},
+     "evidence": "基因 B mRNA 相对表达量：…24 h = 20.4", "source_loc": "sources.md:材料2 数据表 T1 第3列"}
+  ],
+  "legend": [
+    {"key": "基因 A", "style": {"color": "#1f77b4"}, "glyph": "swatch",
+     "kind": "series", "meaning": "基因 A mRNA 相对表达量（柱长编码）"},
+    {"key": "基因 B", "style": {"color": "#d62728"}, "glyph": "swatch",
+     "kind": "series", "meaning": "基因 B mRNA 相对表达量（柱长编码）"}
+  ],
+  "uncertainty": [],
+  "figure_caption": "图2 示例数据图（示例，非正式案例答案）：柱长编码 mRNA 相对表达量；数据表无误差列，故不画误差棒。"
+}
