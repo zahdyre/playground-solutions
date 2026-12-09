@@ -20,20 +20,33 @@
       记录被砍内容。
 - [ ] `adapt_deck.py`：输出 deck 可被 python-pptx 重新打开；每页版式 ∈ 模板
       版式集合；overflows 逐条含 at_pt；图片放置框纵横比与真实纵横比偏差
-      ≤2%。
-- [ ] `audit_deck.py`：all_pages_audited=true；pass 计数 >0；无 fail。
+      ≤2%；缺模板/python-pptx 时报 ok=false + degrade_to（退出码仍 0）。
+- [ ] `audit_deck.py`：all_pages_audited=true；pass 计数 >0；无 fail；gates
+      四态齐备。
+- [ ] `fit_audit.py`：逐页 {item, template_value, applied, match} 三元组非空；
+      summary.fit_match_rate 记录；gates/inputs 四态（enforced /
+      skipped_not_provided / not_found / unreadable）。
+- [ ] `gain_evidence.py`：registry_evidence 有 baseline/skill/comparison/
+      verdict；基线缺失时判 not_verifiable（不编造增益）。
+- [ ] `minimal_pptx.py`：--plan 生成的 pptx 可被 python-pptx 重新打开
+      （零依赖兜底链路可用）。
 - [ ] `render_preview.py`：有转换器时 deck.pdf 头为 %PDF- 且 PNG 存在；
       无转换器时 render_report 如实告警。
-- [ ] `verify.py`：exit 0（全过）或 1（仅 warn），无 2；result.json 契约字段
-      齐全、status 与自检一致。
+- [ ] `verify.py`：**退出码恒 0**（fail 只进报告）；数字逐字回证
+      （numeric_unbacked 为空或已登记）；result.json 契约字段齐全、status
+      与自检一致。
 - [ ] `compose_result.py`：coverage 六要素 + 结果根镜像；output_contract
-      字段全部出现在结果根；contract_unresolved 显式列出。
+      字段全部出现在结果根；contract_unresolved 显式列出；**FORMULA-83
+      内嵌全部非空**：template_rule_map / slides（逐页 evidence/notes）/
+      machine_checks / consistency_check / fit_audit / numeric_unbacked /
+      registry_evidence / gates / verification。
+- [ ] 全部脚本退出码 0（含负例：缺文件/缺参数/自检 FAIL 时仍 0）。
 - [ ] 重跑整链两次，产物逐字节可比（确定性）。
 
 ## 提交前
 
 - [ ] `playground submit --challenge-id ppt-710fbc72 --outputs
-      ppt-710fbc72-submission --trace work\trace_ppt-710fbc72.jsonl`
+      ppt-710fbc72-submission --trace work\trace_710f83.jsonl`
       返回 submitted + attempt_id。
 - [ ] GitHub 目录（playground-solutions/ppt-710fbc72/）未登录可打开
       （匿名 200）。
