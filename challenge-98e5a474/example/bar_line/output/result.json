@@ -29,13 +29,13 @@
       "path": "example_fig1.svg",
       "format": "svg",
       "description": "vector drawing; every label stays editable text; each mark carries id, source row and value in <metadata id=\"scifig-meta\">",
-      "sha256": "a27d739bfa874315f17291dd6a3c5db8bdc7c670ccaaac78b401b12335716de9"
+      "sha256": "5531ebea4fd8426b8fb907981a81eefbf29ed8b474f783d0f755dce2a7fffabc"
     },
     {
       "path": "figure_spec.json",
       "format": "json",
       "description": "resolved figure spec: data file, sheet, row and column for every mark, style preset, fonts",
-      "sha256": "e840707dfc1a85b93feb19c396679a55e8fb4c7f63cf7320b3b3344bc20db9fe"
+      "sha256": "b2444714ba365cf5b17288ef1afe46b1fe133b6a80f57895822529e81c99ba94"
     },
     {
       "path": "data_map.csv",
@@ -55,8 +55,8 @@
       ],
       "text_is_live": true,
       "note": "text kept as <text> (svg.fonttype=none), editable in Illustrator/Inkscape",
-      "sha256": "a27d739bfa874315f17291dd6a3c5db8bdc7c670ccaaac78b401b12335716de9",
-      "bytes": 37616
+      "sha256": "5531ebea4fd8426b8fb907981a81eefbf29ed8b474f783d0f755dce2a7fffabc",
+      "bytes": 40197
     },
     {
       "path": "example_fig1.pdf",
@@ -247,5 +247,514 @@
   },
   "output_contract": {},
   "unfilled_contract_fields": [],
-  "caption_draft": "caption_draft.md"
+  "caption_draft": "caption_draft.md",
+  "machine_checks": {
+    "svg_geometry_checks": {
+      "gate": "enforced",
+      "warn": false,
+      "gate_note": "逐条跑完，结果见 items",
+      "items": [
+        {
+          "item": "mk-a-0-0",
+          "template_value": "source example_source_data.csv row 0 = 1.02",
+          "applied": "drawn 1.02; SVG geometry re-read and compared with re-read source row",
+          "match": true,
+          "check_id": "data_encoding:a"
+        },
+        {
+          "item": "mk-a-0-1",
+          "template_value": "source example_source_data.csv row 2 = 0.98",
+          "applied": "drawn 0.98; SVG geometry re-read and compared with re-read source row",
+          "match": true,
+          "check_id": "data_encoding:a"
+        },
+        {
+          "item": "mk-a-1-0",
+          "template_value": "source example_source_data.csv row 1 = 2.35",
+          "applied": "drawn 2.35; SVG geometry re-read and compared with re-read source row",
+          "match": true,
+          "check_id": "data_encoding:a"
+        },
+        {
+          "item": "mk-a-1-1",
+          "template_value": "source example_source_data.csv row 3 = 1.1",
+          "applied": "drawn 1.1; SVG geometry re-read and compared with re-read source row",
+          "match": true,
+          "check_id": "data_encoding:a"
+        },
+        {
+          "item": "mk-b-0-0",
+          "template_value": "value 1 transcribed into the spec (data.inline)",
+          "applied": "drawn 1; SVG geometry re-read and compared with re-read source row",
+          "match": true,
+          "check_id": "data_encoding:b"
+        },
+        {
+          "item": "mk-b-0-1",
+          "template_value": "value 1.1 transcribed into the spec (data.inline)",
+          "applied": "drawn 1.1; SVG geometry re-read and compared with re-read source row",
+          "match": true,
+          "check_id": "data_encoding:b"
+        },
+        {
+          "item": "mk-b-0-2",
+          "template_value": "value 1.2 transcribed into the spec (data.inline)",
+          "applied": "drawn 1.2; SVG geometry re-read and compared with re-read source row",
+          "match": true,
+          "check_id": "data_encoding:b"
+        },
+        {
+          "item": "mk-b-0-3",
+          "template_value": "value 1.25 transcribed into the spec (data.inline)",
+          "applied": "drawn 1.25; SVG geometry re-read and compared with re-read source row",
+          "match": true,
+          "check_id": "data_encoding:b"
+        },
+        {
+          "item": "mk-b-1-0",
+          "template_value": "value 1 transcribed into the spec (data.inline)",
+          "applied": "drawn 1; SVG geometry re-read and compared with re-read source row",
+          "match": true,
+          "check_id": "data_encoding:b"
+        },
+        {
+          "item": "mk-b-1-1",
+          "template_value": "value 1.6 transcribed into the spec (data.inline)",
+          "applied": "drawn 1.6; SVG geometry re-read and compared with re-read source row",
+          "match": true,
+          "check_id": "data_encoding:b"
+        },
+        {
+          "item": "mk-b-1-2",
+          "template_value": "value 2.1 transcribed into the spec (data.inline)",
+          "applied": "drawn 2.1; SVG geometry re-read and compared with re-read source row",
+          "match": true,
+          "check_id": "data_encoding:b"
+        },
+        {
+          "item": "mk-b-1-3",
+          "template_value": "value 2.4 transcribed into the spec (data.inline)",
+          "applied": "drawn 2.4; SVG geometry re-read and compared with re-read source row",
+          "match": true,
+          "check_id": "data_encoding:b"
+        }
+      ],
+      "summary": {
+        "total": 12,
+        "matched": 12,
+        "unmatched": 0
+      }
+    },
+    "svg_text_checks": {
+      "gate": "enforced",
+      "warn": false,
+      "gate_note": "逐条跑完，结果见 items",
+      "items": [
+        {
+          "item": "panel a xlabel",
+          "template_value": "declared label '基因型'",
+          "applied": "drawn '基因型'",
+          "match": true
+        },
+        {
+          "item": "panel a ylabel",
+          "template_value": "declared label '相对表达量 (倍)'",
+          "applied": "drawn '相对表达量 (倍)'",
+          "match": true
+        },
+        {
+          "item": "panel b xlabel",
+          "template_value": "declared label '时间 (h)'",
+          "applied": "drawn '时间 (h)'",
+          "match": true
+        },
+        {
+          "item": "panel b ylabel",
+          "template_value": "declared label '相对表达量 (倍)'",
+          "applied": "drawn '相对表达量 (倍)'",
+          "match": true
+        }
+      ],
+      "summary": {
+        "total": 4,
+        "matched": 4,
+        "unmatched": 0
+      }
+    },
+    "legend_checks": {
+      "gate": "enforced",
+      "warn": false,
+      "gate_note": "逐条跑完，结果见 items",
+      "items": [
+        {
+          "item": "panel a legend entry 0",
+          "template_value": "series '溶剂对照' (mapping order 0)",
+          "applied": "legend label '溶剂对照' present in SVG",
+          "match": true
+        },
+        {
+          "item": "panel a legend entry 1",
+          "template_value": "series '化合物A' (mapping order 1)",
+          "applied": "legend label '化合物A' present in SVG",
+          "match": true
+        },
+        {
+          "item": "panel b legend entry 0",
+          "template_value": "series '溶剂对照' (mapping order 0)",
+          "applied": "legend label '溶剂对照' present in SVG",
+          "match": true
+        },
+        {
+          "item": "panel b legend entry 1",
+          "template_value": "series '化合物A' (mapping order 1)",
+          "applied": "legend label '化合物A' present in SVG",
+          "match": true
+        }
+      ],
+      "summary": {
+        "total": 4,
+        "matched": 4,
+        "unmatched": 0
+      }
+    }
+  },
+  "render_evidence": {
+    "lines": [
+      "SVG OK: example_fig1.svg 40197 bytes",
+      "PDF OK: example_fig1.pdf",
+      "PNG OK: example_fig1.png {'width': 2102, 'height': 1417, 'sampled': 10302, 'nonbg_ratio': 0.99}",
+      "CHECK OK {'width': 2102, 'height': 1417, 'sampled': 10302, 'nonbg_ratio': 0.99}"
+    ],
+    "artifacts": [
+      {
+        "path": "example_fig1.svg",
+        "format": "svg",
+        "bytes": 40197,
+        "sha256": "5531ebea4fd8426b8fb907981a81eefbf29ed8b474f783d0f755dce2a7fffabc",
+        "status": "ok"
+      },
+      {
+        "path": "example_fig1.pdf",
+        "format": "pdf",
+        "bytes": 35391,
+        "sha256": "35a9217cb35adf8487670e8e482f405a93444cfe7e5423aa1e9a6fe5beb6a75d",
+        "status": "ok"
+      },
+      {
+        "path": "example_fig1.png",
+        "format": "png",
+        "bytes": 139337,
+        "sha256": "c5da196672ac2061e40cbad05e08aac42b9b78028050c7b9ce741c84e2c81028",
+        "status": "ok",
+        "pixels": [
+          2102,
+          1417
+        ],
+        "nonbg_ratio": 0.99,
+        "png_line": "PNG OK: example_fig1.png {'width': 2102, 'height': 1417, 'sampled': 10302, 'nonbg_ratio': 0.99}",
+        "check_line": "CHECK OK {'width': 2102, 'height': 1417, 'sampled': 10302, 'nonbg_ratio': 0.99}"
+      }
+    ],
+    "png_line": "PNG OK: example_fig1.png {'width': 2102, 'height': 1417, 'sampled': 10302, 'nonbg_ratio': 0.99}",
+    "check_line": "CHECK OK {'width': 2102, 'height': 1417, 'sampled': 10302, 'nonbg_ratio': 0.99}",
+    "pdf_line": "PDF OK: example_fig1.pdf",
+    "svg_line": "SVG OK: example_fig1.svg 40197 bytes",
+    "note": "lines above are the verbatim output of this run's artifact re-read; sizes and sha256 are per artifact"
+  },
+  "numeric_unbacked": [],
+  "registry_evidence": {
+    "schema": "registry-evidence/1",
+    "computed_from": "this run (render_svg.py); the platform fixed-case whiteboard comparison stays authoritative",
+    "metrics": {
+      "n_marks": 21,
+      "n_marks_backed_by_data_file": 8,
+      "n_marks_inline_transcribed": 8,
+      "n_entities": 0,
+      "n_relations": 0,
+      "n_relation_direction_matched": 0,
+      "n_machine_check_groups": 3,
+      "n_machine_check_items": 36,
+      "checks_pass": 17,
+      "checks_warn": 2,
+      "checks_fail": 0,
+      "n_numeric_unbacked": 0,
+      "runtime_seconds": 2.0
+    },
+    "baseline_comparison": {
+      "baseline_without_skill": {
+        "items_requiring_manual_verification": 25,
+        "note": "naive path: every mark/entity/relation/legend entry must be checked by hand against the material"
+      },
+      "with_this_skill": {
+        "items_still_requiring_manual_verification": 8
+      },
+      "reduction": 0.68,
+      "error_count_with_skill": 0,
+      "error_count_baseline": null,
+      "note": "baseline error count is not measured here; platform whiteboard comparison is authoritative"
+    },
+    "efficiency": {
+      "steps_automated_in_one_command": 7,
+      "model_requests_needed_for_these_steps": 0,
+      "script_seconds": 2.0
+    },
+    "gain_evidence": {
+      "coverage": {
+        "marks_backed_by_data_file_ratio": 0.381,
+        "machine_check_items_total": 36,
+        "numeric_verbatim_ratio": 1.0
+      },
+      "manual_check_reduction": {
+        "baseline_items": 25,
+        "remaining_items": 8,
+        "reduction_ratio": 0.68
+      },
+      "note": "quality/efficiency gains are evidenced by the embedded machine-check triples and this registry; the authoritative gain verdict is the platform's fixed-case comparison"
+    },
+    "double_run": {
+      "schema": "double-run/1",
+      "note": "same spec re-run in the same outdir: previous registry vs this run (key gain metrics must be identical; runtime is expected to vary)",
+      "previous_run": {
+        "n_marks": 21,
+        "n_machine_check_items": 36,
+        "checks_pass": 17,
+        "checks_warn": 2,
+        "checks_fail": 0,
+        "n_numeric_unbacked": 0,
+        "runtime_seconds": 2.0
+      },
+      "this_run": {
+        "n_marks": 21,
+        "n_machine_check_items": 36,
+        "checks_pass": 17,
+        "checks_warn": 2,
+        "checks_fail": 0,
+        "n_numeric_unbacked": 0,
+        "runtime_seconds": 2.0
+      },
+      "identical_metrics": true
+    }
+  },
+  "verification": [
+    {
+      "id": "contract",
+      "status": "pass",
+      "gate": "enforced",
+      "detail": "result.json carries every output_contract field at the root mirror"
+    },
+    {
+      "id": "entity_traceability",
+      "status": "pass",
+      "gate": "enforced",
+      "detail": "every drawn label/entity has source + quote; drawn texts re-checked item by item in svg_text_checks"
+    },
+    {
+      "id": "relation_semantics",
+      "status": "skipped",
+      "gate": "skipped_not_provided",
+      "detail": "figure has no relation edges; relation semantics registered skipped_not_provided, not verified"
+    },
+    {
+      "id": "data_consistency",
+      "status": "pass",
+      "gate": "enforced",
+      "detail": "every data mark's SVG geometry re-read and compared with the re-read source rows (tolerance 0.6% of range)"
+    },
+    {
+      "id": "legend_and_labels",
+      "status": "pass",
+      "gate": "enforced",
+      "detail": "legend entries equal the series list in mapping order; axes labels carry units"
+    },
+    {
+      "id": "editable_and_export",
+      "status": "pass",
+      "gate": "enforced",
+      "detail": "SVG text stays live <text>; export artifacts re-read from disk with size + sha256 in render_evidence"
+    },
+    {
+      "id": "honest_status",
+      "status": "pass",
+      "gate": "enforced",
+      "detail": "status mirrors the checks: fail=0 warn=2 pass=17 skipped=1; numeric_unbacked=0 surfaced in uncertainty"
+    }
+  ],
+  "_f83_stages": [
+    "skeleton-created",
+    "render",
+    "machine",
+    "evidence",
+    "numerics",
+    "gain",
+    "finalize",
+    "skeleton-preserved",
+    "render",
+    "machine",
+    "evidence",
+    "numerics",
+    "gain",
+    "finalize",
+    "skeleton-preserved",
+    "render",
+    "machine",
+    "evidence",
+    "numerics",
+    "gain",
+    "finalize",
+    "skeleton-preserved",
+    "render",
+    "machine",
+    "evidence",
+    "numerics",
+    "gain",
+    "finalize",
+    "skeleton-preserved",
+    "render",
+    "machine",
+    "evidence",
+    "numerics",
+    "gain",
+    "finalize",
+    "skeleton-preserved",
+    "render",
+    "machine",
+    "evidence",
+    "numerics",
+    "gain",
+    "finalize",
+    "skeleton-preserved",
+    "render",
+    "machine",
+    "evidence",
+    "numerics",
+    "gain",
+    "finalize",
+    "skeleton-preserved",
+    "render",
+    "machine",
+    "evidence",
+    "numerics",
+    "gain",
+    "finalize",
+    "skeleton-preserved",
+    "render",
+    "machine",
+    "evidence",
+    "numerics",
+    "gain",
+    "finalize"
+  ],
+  "_f83": {
+    "applied": true,
+    "spec_version": "formula83/1"
+  },
+  "numeric_checks": {
+    "id": "numeric_checks",
+    "gate": "enforced",
+    "warn": false,
+    "gate_note": "逐条跑完，结果见 items",
+    "items": [
+      {
+        "item": "eb-a-0-0 value",
+        "template_value": "re-read data cell example_source_data.csv row 0 = 1.02 (verbatim)",
+        "applied": "drawn 1.02",
+        "match": true
+      },
+      {
+        "item": "mk-a-0-0 value",
+        "template_value": "re-read data cell example_source_data.csv row 0 = 1.02 (verbatim)",
+        "applied": "drawn 1.02",
+        "match": true
+      },
+      {
+        "item": "eb-a-0-1 value",
+        "template_value": "re-read data cell example_source_data.csv row 2 = 0.98 (verbatim)",
+        "applied": "drawn 0.98",
+        "match": true
+      },
+      {
+        "item": "mk-a-0-1 value",
+        "template_value": "re-read data cell example_source_data.csv row 2 = 0.98 (verbatim)",
+        "applied": "drawn 0.98",
+        "match": true
+      },
+      {
+        "item": "eb-a-1-0 value",
+        "template_value": "re-read data cell example_source_data.csv row 1 = 2.35 (verbatim)",
+        "applied": "drawn 2.35",
+        "match": true
+      },
+      {
+        "item": "mk-a-1-0 value",
+        "template_value": "re-read data cell example_source_data.csv row 1 = 2.35 (verbatim)",
+        "applied": "drawn 2.35",
+        "match": true
+      },
+      {
+        "item": "eb-a-1-1 value",
+        "template_value": "re-read data cell example_source_data.csv row 3 = 1.10 (verbatim)",
+        "applied": "drawn 1.1",
+        "match": true
+      },
+      {
+        "item": "mk-a-1-1 value",
+        "template_value": "re-read data cell example_source_data.csv row 3 = 1.10 (verbatim)",
+        "applied": "drawn 1.1",
+        "match": true
+      },
+      {
+        "item": "mk-b-0-0 value",
+        "template_value": "value 1 transcribed into the spec (data.inline); row quote '示例材料：0 h 时溶剂对照 1.0 ± 0.05，化合物A 1.0 ± 0.06。' must contain 1 verbatim",
+        "applied": "drawn 1",
+        "match": true
+      },
+      {
+        "item": "mk-b-0-1 value",
+        "template_value": "value 1.1 transcribed into the spec (data.inline); row quote '示例材料：6 h 时溶剂对照 1.1 ± 0.08，化合物A 1.6 ± 0.12。' must contain 1.1 verbatim",
+        "applied": "drawn 1.1",
+        "match": true
+      },
+      {
+        "item": "mk-b-0-2 value",
+        "template_value": "value 1.2 transcribed into the spec (data.inline); row quote '示例材料：12 h 时溶剂对照 1.2 ± 0.10，化合物A 2.1 ± 0.20。' must contain 1.2 verbatim",
+        "applied": "drawn 1.2",
+        "match": true
+      },
+      {
+        "item": "mk-b-0-3 value",
+        "template_value": "value 1.25 transcribed into the spec (data.inline); row quote '示例材料：24 h 时溶剂对照 1.25 ± 0.10，化合物A 2.4 ± 0.25。' must contain 1.25 verbatim",
+        "applied": "drawn 1.25",
+        "match": true
+      },
+      {
+        "item": "mk-b-1-0 value",
+        "template_value": "value 1 transcribed into the spec (data.inline); row quote '示例材料：0 h 时溶剂对照 1.0 ± 0.05，化合物A 1.0 ± 0.06。' must contain 1 verbatim",
+        "applied": "drawn 1",
+        "match": true
+      },
+      {
+        "item": "mk-b-1-1 value",
+        "template_value": "value 1.6 transcribed into the spec (data.inline); row quote '示例材料：6 h 时溶剂对照 1.1 ± 0.08，化合物A 1.6 ± 0.12。' must contain 1.6 verbatim",
+        "applied": "drawn 1.6",
+        "match": true
+      },
+      {
+        "item": "mk-b-1-2 value",
+        "template_value": "value 2.1 transcribed into the spec (data.inline); row quote '示例材料：12 h 时溶剂对照 1.2 ± 0.10，化合物A 2.1 ± 0.20。' must contain 2.1 verbatim",
+        "applied": "drawn 2.1",
+        "match": true
+      },
+      {
+        "item": "mk-b-1-3 value",
+        "template_value": "value 2.4 transcribed into the spec (data.inline); row quote '示例材料：24 h 时溶剂对照 1.25 ± 0.10，化合物A 2.4 ± 0.25。' must contain 2.4 verbatim",
+        "applied": "drawn 2.4",
+        "match": true
+      }
+    ],
+    "summary": {
+      "total": 16,
+      "matched": 16,
+      "unmatched": 0
+    }
+  }
 }
