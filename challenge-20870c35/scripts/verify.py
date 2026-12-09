@@ -6,10 +6,11 @@ Usage:
       --deck <deck.pptx> [--sources <dir>] [--artifacts <dir>] [--report <verify_report.json>]
 
 Checks: IR structure, evidence traceability (quotes found in source text),
-strength tags, slide/time budget, narrative order, figure binding, Q&A,
-tradeoff completeness, deck file integrity (opens, slide count, notes),
-PDF/PNG exports, and result.json contract completeness & status honesty.
-Exit code: 0 = pass, 1 = warn, 2 = fail.
+strength tags, slide/time budget (incl. per-slide speak_seconds rehearsal
+totals), narrative order, figure binding, Q&A (incl. 30-second answer
+skeletons), tradeoff completeness, deck file integrity (opens, slide count,
+notes), PDF/PNG exports, and result.json contract completeness & status
+honesty. Exit code: 0 = pass, 1 = warn, 2 = fail.
 """
 import argparse
 import json
@@ -172,6 +173,19 @@ class Verifier:
         total = p.get("timing", {}).get("total", 0)
         self.check("timing fits", total <= float(p.get("time_minutes", 0)) + 0.6,
                    "warn", detail="total %.1f vs budget %s" % (total, p.get("time_minutes")))
+        budget_s = float(p.get("time_minutes", 0)) * 60
+        tot_s = 0
+        missing_ss = 0
+        for s in slides:
+            ss = (s.get("speaker_notes") or {}).get("speak_seconds", s.get("speak_seconds"))
+            if isinstance(ss, (int, float)) and ss >= 0:
+                tot_s += ss
+            else:
+                missing_ss += 1
+        self.check("per-slide speak_seconds", missing_ss == 0, "warn",
+                   detail="%d slides missing speak_seconds" % missing_ss)
+        self.check("speak time fits", tot_s <= budget_s + 36, "warn",
+                   detail="total %d s vs budget %d s" % (tot_s, budget_s))
         order = [s.get("section", "?") for s in slides]
         pos = {k: i for i, k in enumerate(SECTION_ORDER)}
         prev = -1
@@ -189,6 +203,8 @@ class Verifier:
                 self.check("per-slide claim", False, "warn", detail=s.get("title"))
             if not (s.get("speaker_notes") or {}).get("takeaway"):
                 self.check("per-slide notes", False, "warn", detail=s.get("title"))
+            if not (s.get("speaker_notes") or {}).get("tell"):
+                self.check("per-slide tell (spoken text)", False, "warn", detail=s.get("title"))
             st = s.get("claim_strength", "")
             self.check("strength enum", st in STRENGTHS, "warn",
                        detail="%s: %r" % (s.get("title"), st))
@@ -212,6 +228,9 @@ class Verifier:
         for q in qa:
             self.check("qa complete", bool(q.get("question") and q.get("answer")), "warn",
                        detail=q.get("question", "")[:60])
+            sk = q.get("skeleton") or {}
+            self.check("qa skeleton", bool(sk.get("direct") and sk.get("limit")) and "evidence_page" in sk,
+                       "warn", detail=q.get("question", "")[:60])
 
     def check_tradeoffs(self):
         p = self.plan
