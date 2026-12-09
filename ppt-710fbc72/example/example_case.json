@@ -1,0 +1,24 @@
+{
+  "case_id": "demo-710fbc72-example",
+  "task": "把示例科研材料与旧演示稿适配到指定模板：继承模板母版/版式/主题，纠正被拉伸的旧图，控制页数与时长，保留页级证据映射并导出渲染预览。",
+  "materials": [
+    "example_paper.md"
+  ],
+  "template": "example_gen/target_template.pptx",
+  "start_deck": "example_gen/start_deck_demo.pptx",
+  "audience": {
+    "type": "group_meeting",
+    "prior": "medium",
+    "concerns": ["创新性", "低温工况可靠性"],
+    "time_minutes": 12,
+    "max_slides": 8
+  },
+  "footer_text": "合成示例 · 示例，非正式案例答案",
+  "output_contract": {
+    "deck_pptx": "deck.pptx",
+    "preview_pdf": "preview/deck.pdf",
+    "evidence_map": "evidence_map.json",
+    "result": "result.json"
+  },
+  "note": "最小调用示例（合成材料，示例，非正式案例答案）；正式 3 个固定案例由平台提供。"
+}
