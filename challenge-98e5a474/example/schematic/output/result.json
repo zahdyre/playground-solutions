@@ -1,0 +1,209 @@
+{
+  "schema": "scifig-result/1",
+  "case_id": "example_schematic",
+  "figure_id": "example_schematic",
+  "status": "complete",
+  "stage": "done",
+  "spec_file": "spec.json",
+  "issues": [],
+  "uncertainty": [],
+  "editable_source_file": [
+    {
+      "path": "example_schematic.svg",
+      "format": "svg",
+      "description": "vector drawing; every label stays editable text; each mark carries id, source row and value in <metadata id=\"scifig-meta\">",
+      "sha256": "1cd7844bb7fd408935e533d2eb81e03ceeb9c8a9f2361aae3a48739476f7d940"
+    },
+    {
+      "path": "figure_spec.json",
+      "format": "json",
+      "description": "resolved figure spec: data file, sheet, row and column for every mark, style preset, fonts",
+      "sha256": "bebc3f0fbade2a4d74a258c6cdaa8f04fab9598cf424d6c617d12cca35cb7a09"
+    },
+    {
+      "path": "data_map.csv",
+      "format": "csv",
+      "description": "one line per mark: mark id -> source file, row, column, value, error",
+      "sha256": "9cbff75863bfde14d1fd047ee769c50074acb3ea8937f26dfed84f84d8e35664"
+    }
+  ],
+  "export_files": [
+    {
+      "path": "example_schematic.svg",
+      "format": "svg",
+      "text_objects": 18,
+      "size_mm": [
+        89.0,
+        110.0
+      ],
+      "text_is_live": true,
+      "note": "text kept as <text> (svg.fonttype=none), editable in Illustrator/Inkscape",
+      "sha256": "1cd7844bb7fd408935e533d2eb81e03ceeb9c8a9f2361aae3a48739476f7d940",
+      "bytes": 21516
+    },
+    {
+      "path": "example_schematic.pdf",
+      "format": "pdf",
+      "fonts_embedded": true,
+      "note": "PyMuPDF not installed; font embedding checked by scanning for /FontFile",
+      "sha256": "236c1c4d47d48b1690c3e94c7e430e12567462633226af618f8dcef7ec89c603",
+      "bytes": 34025
+    },
+    {
+      "path": "example_schematic.png",
+      "format": "png",
+      "pixels": [
+        2102,
+        2598
+      ],
+      "mode": "RGB",
+      "dpi": [
+        600.0,
+        600.0
+      ],
+      "sha256": "88192b35089f1f7eb66268aed311439b45e98521efd64dd5f536b6b4a6ed351e",
+      "bytes": 164649
+    }
+  ],
+  "provenance": {
+    "sources": [],
+    "spec": "figure_spec.json",
+    "data_map": "data_map.csv",
+    "style_preset": "nature",
+    "fonts": [
+      "Microsoft YaHei"
+    ],
+    "matplotlib": "3.8.4",
+    "python": "3.12.4",
+    "command": "python3 scifig_build.py build --spec spec.json --out output"
+  },
+  "change_record": [
+    {
+      "kind": "initial_build",
+      "note": "first build from the spec; no earlier version to compare"
+    }
+  ],
+  "checks": {
+    "checks": [
+      {
+        "id": "editable_svg_text",
+        "status": "pass",
+        "detail": "SVG keeps 18 text objects as live <text>; no text was converted to outlines"
+      },
+      {
+        "id": "figure_size",
+        "status": "pass",
+        "detail": "89.0 x 110.0 mm (target 89.0 x 110.0 mm)",
+        "width_mm": 89.0,
+        "height_mm": 110.0
+      },
+      {
+        "id": "font_coverage",
+        "status": "pass",
+        "detail": "all drawn characters are covered by Microsoft YaHei"
+      },
+      {
+        "id": "glyph_render",
+        "status": "pass",
+        "detail": "no missing-glyph warnings while drawing"
+      },
+      {
+        "id": "text_not_clipped",
+        "status": "pass",
+        "detail": "all labels lie inside the canvas",
+        "count": 0
+      },
+      {
+        "id": "text_overlap",
+        "status": "pass",
+        "detail": "no overlapping labels",
+        "count": 0
+      },
+      {
+        "id": "entities_drawn",
+        "status": "pass",
+        "detail": "all 7 declared entities appear in the figure"
+      },
+      {
+        "id": "entities_in_source",
+        "status": "pass",
+        "detail": "all entity names occur in the cited source text"
+      },
+      {
+        "id": "schematic_layout",
+        "status": "pass",
+        "detail": "7 nodes placed as declared, no overlaps"
+      },
+      {
+        "id": "schematic_edges",
+        "status": "pass",
+        "detail": "7 edges connect the declared nodes in the declared direction"
+      }
+    ],
+    "summary": {
+      "pass": 10,
+      "warn": 0,
+      "fail": 0
+    },
+    "status": "pass"
+  },
+  "output_contract": {
+    "editable_source_file": {
+      "paths": [
+        "example_schematic.svg",
+        "figure_spec.json"
+      ],
+      "note": "SVG with live text and the resolved spec"
+    },
+    "export_files": {
+      "files": [
+        {
+          "path": "example_schematic.svg",
+          "format": "svg",
+          "text_objects": 18,
+          "size_mm": [
+            89.0,
+            110.0
+          ],
+          "text_is_live": true,
+          "note": "text kept as <text> (svg.fonttype=none), editable in Illustrator/Inkscape",
+          "sha256": "1cd7844bb7fd408935e533d2eb81e03ceeb9c8a9f2361aae3a48739476f7d940",
+          "bytes": 21516
+        },
+        {
+          "path": "example_schematic.pdf",
+          "format": "pdf",
+          "fonts_embedded": true,
+          "note": "PyMuPDF not installed; font embedding checked by scanning for /FontFile",
+          "sha256": "236c1c4d47d48b1690c3e94c7e430e12567462633226af618f8dcef7ec89c603",
+          "bytes": 34025
+        },
+        {
+          "path": "example_schematic.png",
+          "format": "png",
+          "pixels": [
+            2102,
+            2598
+          ],
+          "mode": "RGB",
+          "dpi": [
+            600.0,
+            600.0
+          ],
+          "sha256": "88192b35089f1f7eb66268aed311439b45e98521efd64dd5f536b6b4a6ed351e",
+          "bytes": 164649
+        }
+      ]
+    },
+    "provenance": {
+      "sources": [],
+      "data_map": "data_map.csv",
+      "spec": "figure_spec.json"
+    },
+    "uncertainty": {
+      "uncertainty": []
+    }
+  },
+  "unfilled_contract_fields": [],
+  "caption_draft": "caption_draft.md"
+}
