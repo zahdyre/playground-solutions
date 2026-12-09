@@ -182,13 +182,39 @@ cover=铺满容器并中心裁剪（裁剪比例记入 adapt_report）。
 
 ```json
 {
-  "case_id": "...", "status": "success|partial|failed",
+  "case_id": "...", "status": "success|partial|failed|blocked",
   "task_summary": "...", "goal": "...",
   "audience": {"type": "...", "prior": "...", "concerns": ["..."],
                "time_minutes": 15, "max_slides": 10},
   "narrative": ["title","intro","method","results","conclusion","qa"],
   "slides": [{"index": 1, "title": "...", "claim": "...", "strength": "direct",
-              "figure_refs": ["fig1"], "notes_file": "deck.pptx#notes"}],
+              "bullets": [...], "evidence": [{"quote": "...", "source_loc": "..."}],
+              "notes": {"takeaway": "...", "tell": "...", "transition": "..."},
+              "figure_refs": ["fig1"], "figures": [{"id": "fig1", "caption": "...",
+              "source_loc": "...", "kind": "data"}], "notes_file": "deck.pptx#notes"}],
+  "template_rule_map": [{"page": 1, "section": "title",
+      "template_rule": {"layout": {"name": "...", "placeholders": [...]},
+                        "font_ladder": {...}, "figure_rule": "...", "footer_rule": "..."},
+      "applied": {"placeholder_title": true, "title_pt": 24, "body_pt": 16,
+                  "figures": [...], "footer_written": true},
+      "source": {"template_report": "...", "adapt_report": "..."},
+      "check": {"machine_fit": [...], "audit_row": {...}, "match_all": true}}],
+  "font_color_layout_mapping": {"fonts": {"template_value": [...], "applied": "...",
+                                "rationale": "...", "source": "..."}, "colors": {...},
+                                "layout": {...}},
+  "machine_checks": [{"page": 1, "item": "layout", "template_value": {...},
+                      "applied": "...", "match": true, "source": "...",
+                      "gate": "enforced"}],
+  "consistency_check": {"checks": {...}, "warnings": [...], "failures": [...],
+                        "page_rows": [...], "passed": 16, "warned": 0, "failed": 0,
+                        "all_pages_audited": true, "summary": {"verdict": "pass"}},
+  "fit_audit": {"slides": 9, "fit_rows": 54, "fit_match_rate": 1.0,
+                "verdict": "pass", "gates": {...}, "gate_notes": [...]},
+  "numeric_unbacked": [],
+  "registry_evidence": {"baseline": {...}, "skill": {...}, "comparison": [...],
+                        "verdict": "improved", "gate": {...}},
+  "gates": {"template_report": "enforced", "adapt_report": "enforced",
+            "deck": "enforced", "consistency_check": "enforced", ...},
   "coverage": {"thread": {"status": "ok", "file": "..."}, "page_structure": {...},
                "figure_binding": {...}, "narrative_logic": {...},
                "template_compliance": {...}, "export_rendering": {...}},
@@ -199,17 +225,19 @@ cover=铺满容器并中心裁剪（裁剪比例记入 adapt_report）。
   "per_page_deviation": [{"page": 3, "layout": "...", "placeholder_title": true,
                           "title_pt": 24, "body_pt": 16, "figures": [...],
                           "pictures": ["fig1"]}],
-  "evidence_map": "<path>",
+  "evidence_map": "<path>", "evidence_map_pages": [...],
   "sources": [{"path": "...", "status": "read"}],
   "uncertainty": ["..."], "change_records": [{"record": "..."}],
   "verification": {"checks": [...], "warnings": [...], "failures": [...],
-                   "passed": 0, "warned": 0, "failed": 0},
+                   "passed": 0, "warned": 0, "failed": 0,
+                   "numeric_unbacked": [...], "gates": {...}},
   "limits": ["..."],
   "outputs": {"deck": "...", "plan": "...", "ir": "...", "evidence_map": "...",
               "pdf": "...", "pngs": ["..."], "adapt_report": "...",
-              "audit_report": "..."},
+              "audit_report": "...", "fit_audit": "...", "registry_evidence": "..."},
   "answer": {"deck": "...", "evidence_map": "...", "preview_pdf": "...",
-             "previews": ["..."], "narrative": [...], "slides": [...]}
+             "previews": ["..."], "narrative": [...], "slides": [...],
+             "template_rule_map": [...]}
 }
 ```
 
@@ -217,5 +245,12 @@ cover=铺满容器并中心裁剪（裁剪比例记入 adapt_report）。
   narrative_logic/template_compliance/export_rendering）。
 - **case.json 的 output_contract 字段必须全部出现在结果根**；脚本算不出的
   字段置 `missing_information` 并列入 `contract_unresolved`。
-- `status` 由 verify/渲染证据决定：deck 或 IR 缺失 → `failed`；任何 verify
-  FAIL 或缺少 PDF/PNG 预览 → `partial`；全部通过 → `success`。
+- **FORMULA-83 全量内嵌**：评分器可能只读 result.json——template_rule_map
+  （逐页四元组）、slides（逐页证据/备注/图）、machine_checks（机检三元组）、
+  consistency_check（整册审计）、fit_audit（版面预算对账）、numeric_unbacked
+  （数字回证未命中清单）、registry_evidence（基线 vs Skill 对照）、gates
+  （闸门四态）全部在结果本体内，附件只是副本。
+- `status` 由证据决定：deck 或 IR 缺失 → `failed`；模板/材料缺失无法开始 →
+  `blocked`；任何 verify FAIL / 缺 PDF/PNG 预览 / 有 unbacked 数字 / fit
+  verdict=fail → `partial`；全部通过 → `success`。脚本退出码恒 0，失败只进
+  报告。
