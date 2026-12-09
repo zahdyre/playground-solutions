@@ -1,0 +1,13 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="120" viewBox="0 0 200 120">
+  <rect id="box-a" x="10" y="10" width="80" height="30" rx="4" style="fill: #eef4fb; stroke: #333333;" />
+  <text id="label-a" x="50" y="30" font-size="12" text-anchor="middle">蛋白A</text>
+  <rect id="box-b" x="110" y="60" width="80" height="30" rx="4" style="fill: #e6f6e6; stroke: #333333;" />
+  <text id="label-b" x="150" y="80" font-size="12" text-anchor="middle">蛋白 B2</text>
+  <path id="edge-1" d="M 150 10 L 150 60" style="stroke: #000000; fill: none;" marker-end="url(#arrow)" />
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" style="fill: #000000;" />
+    </marker>
+  </defs>
+</svg>
