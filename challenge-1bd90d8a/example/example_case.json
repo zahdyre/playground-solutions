@@ -1,0 +1,15 @@
+{
+  "case_id": "example-two-panel-sensor",
+  "output_contract": {
+    "type": "object",
+    "required": ["case_id", "status", "artifacts", "sources", "checks", "uncertainty"],
+    "properties": {
+      "case_id": {"const": "example-two-panel-sensor"},
+      "status": {"enum": ["complete", "partial", "failed"]},
+      "artifacts": {"type": "array", "items": {"type": "string"}},
+      "sources": {"type": "array", "items": {"type": "string"}},
+      "checks": {"type": "string"},
+      "uncertainty": {"type": "array", "items": {"type": "string"}}
+    }
+  }
+}
