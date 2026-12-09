@@ -1,0 +1,31 @@
+{
+  "schema": "scifig-spec/1",
+  "case_id": "example",
+  "figure_id": "example_fig1",
+  "title": "示例：化合物A对表达量的影响（示例数据，非真实实验）",
+  "watermark": "示例 EXAMPLE",
+  "size_mm": [89, 60],
+  "style": {"preset": "nature"},
+  "legend": {"shared": true},
+  "panels": [
+    {
+      "id": "a", "label": "a", "type": "bar",
+      "data": {"file": "data/example_source_data.csv"},
+      "mapping": {"x": "组别", "y": "均值", "series": "处理", "error": "标准差", "error_type": "sd", "n": "n", "value_labels": true},
+      "order": {"x": ["野生型", "敲除型"], "series": ["溶剂对照", "化合物A"]},
+      "axes": {"xlabel": "基因型", "ylabel": "相对表达量 (倍)", "ylim": [0, 3.2]},
+      "stats": [{"x": ["野生型", "敲除型"], "series": "化合物A", "y": 3.0, "text": "**", "source": {"note": "示例：显著性标记来自示例数据说明"}}]
+    },
+    {
+      "id": "b", "label": "b", "type": "line",
+      "data": {"inline": [
+        {"时间h": "0", "溶剂对照": 1.0, "溶剂对照_sd": 0.05, "化合物A": 1.0, "化合物A_sd": 0.06, "_row": "示例表第1行"},
+        {"时间h": "6", "溶剂对照": 1.1, "溶剂对照_sd": 0.08, "化合物A": 1.6, "化合物A_sd": 0.12, "_row": "示例表第2行"},
+        {"时间h": "12", "溶剂对照": 1.2, "溶剂对照_sd": 0.1, "化合物A": 2.1, "化合物A_sd": 0.2, "_row": "示例表第3行"},
+        {"时间h": "24", "溶剂对照": 1.25, "溶剂对照_sd": 0.1, "化合物A": 2.4, "化合物A_sd": 0.25, "_row": "示例表第4行"}
+      ]},
+      "mapping": {"format": "wide", "x": "时间h", "series_columns": {"溶剂对照": {"y": "溶剂对照", "error": "溶剂对照_sd"}, "化合物A": {"y": "化合物A", "error": "化合物A_sd"}}, "error_type": "sd", "error_style": "band"},
+      "axes": {"xlabel": "时间 (h)", "ylabel": "相对表达量 (倍)", "ylim": [0, 3.2]}
+    }
+  ]
+}
