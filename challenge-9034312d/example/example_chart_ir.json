@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0",
+  "meta": {
+    "case_id": "example-chart-01",
+    "figure_kind": "chart",
+    "title": "图3 不同温度下两种催化剂的转化率（示例）",
+    "language": "zh",
+    "source_files": ["example/example_chart.md"],
+    "canvas": {"width_mm": 160, "height_mm": 100}
+  },
+  "entities": [],
+  "relations": [],
+  "data": {
+    "chart": "bar",
+    "axes": {"x_label": "温度", "x_unit": "°C", "y_label": "转化率", "y_unit": "%"},
+    "series": [
+      {"id": "d1", "name": "催化剂A", "x": [100, 110, 120, 130], "y": [12.3, 30.1, 41.2, 47.9],
+       "yerr": [1.2, 2.0, 1.8, 2.3], "style": {"color": "#1f77b4"},
+       "evidence": "催化剂A 转化率列", "source_loc": "example_chart.md:数据表第2列"},
+      {"id": "d2", "name": "催化剂B", "x": [100, 110, 120, 130], "y": [8.1, 19.6, 28.4, 33.0],
+       "yerr": [0.9, 1.4, 1.6, 2.1], "style": {"color": "#d62728"},
+       "evidence": "催化剂B 转化率列", "source_loc": "example_chart.md:数据表第4列"}
+    ]
+  },
+  "legend": [
+    {"key": "催化剂A", "style": {"color": "#1f77b4", "dash": ""}, "glyph": "line", "meaning": "催化剂A 转化率"},
+    {"key": "催化剂B", "style": {"color": "#d62728", "dash": ""}, "glyph": "line", "meaning": "催化剂B 转化率"}
+  ],
+  "uncertainty": []
+}
