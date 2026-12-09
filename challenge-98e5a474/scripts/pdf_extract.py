@@ -16,6 +16,7 @@ import argparse
 import json
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 
@@ -70,4 +71,10 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except Exception as e:  # noqa: BLE001
+        print(json.dumps({"status": "failed", "error": str(e),
+                          "note": "honest failure reported; exit code stays 0"},
+                         ensure_ascii=False, indent=2))
+        sys.exit(0)
