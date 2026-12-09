@@ -1,0 +1,99 @@
+# scifig-sourcebound 使用与方法说明
+
+## 安装与依赖
+
+```bash
+pip install numpy matplotlib openpyxl   # 必需：Python 3.8+，matplotlib>=3.5
+pip install pymupdf                     # 可选：PDF 字体嵌入检查与 PDF 文本读取
+```
+
+无 PyMuPDF 时 PDF 检查自动降级（按 `/FontFile` 字节串判断字体嵌入）并在报告
+中说明，不影响出图。中文字体：脚本自动在系统查找 Noto Sans CJK SC / 思源
+黑体 / 文泉驿 / 微软雅黑等（Linux 可 `apt install fonts-noto-cjk`），找不到
+时逐字符回退并在校验报告中列出缺失字符。
+
+提交包结构（评测环境安装于 `/skills/weekly-skill`）：
+
+```
+SKILL.md            Skill 本体
+presets/styles.json 期刊样式预设
+scripts/            scifig_build.py（inspect/build/audit）、svg_edit.py、
+                    pdf_extract.py（全部为可选加速器）
+docs/               SCHEMA.md（spec 字段）、STYLE_PRESETS.md、CHECKLIST.md
+example/            最小示例（合成虚构数据，标明「示例，非正式案例答案」）
+```
+
+## 快速开始（一次从材料到图稿的完整链路）
+
+```bash
+S=/skills/weekly-skill; W=/app/work/sc; OUT=/app/output
+# 1. 勘察输入：contract 字段、表格 profile、PDF 页数、可用中文字体
+python3 $S/scripts/scifig_build.py inspect --input /input --out $W/inspect.json
+# 2. 写 spec.json（唯一模型判断步骤；字段见 docs/SCHEMA.md）
+# 3. 一键出图 + 独立自检 + result.json 装配
+python3 $S/scripts/scifig_build.py build --spec $W/spec.json \
+    --case /input/case.json --out $OUT --work $W
+# 4. 打开 $OUT/<figure_id>.png 目检；有 fail 改 spec 重跑（≤3 轮）
+# 5. 核对 $OUT/result.json 的 output_contract 字段全部有值
+```
+
+## 三种案例类型的用法要点
+
+### A. 关系示意图 / 机制图（论文图重绘，如 Figure 3）
+
+1. `pdf_extract.py` 提取论文文本；pdf-render/OCR 把原图转位图逐区查看，记下
+   原图全部实体、箭头方向、区室与图例。
+2. spec 用 `type:"schematic"` 面板：`nodes`（kind 配色、基因斜体）、
+   `edges`（kind 决定箭头/T 杠语义、label、source.quote）、`compartments`
+   （节点 `in` 声明包含关系）；顶层 `entities` 声明关键实体名。
+3. 坐标可全部省略（脚本自动网格布局）；要精确复刻原图布局时给全坐标。
+4. verify 自动检查：节点位置/无重叠/区室包含、边端点与方向、实体名逐字在
+   引用原文中命中、无未声明文本（图上每个文字都来自 spec）。
+
+### B. 数据图表（真实源数据文件）
+
+1. `mapping` 只写列名，数值由脚本从数据文件读出；错误列名会在报错中列出
+   可用列。
+2. 误差含义（`error_type`）与任务口径一致；`n` 列画样本量；轴标签带单位。
+3. verify 从 SVG 几何反算每个图元的数值，与重读的源表行列比对（容差 0.6%
+   量程）——柱高/点位/误差端点/箱四分位/热图色值逐项核对。
+4. 数值只存在于正文/图注时用 `data.inline` + `_row` 位置，并在 uncertainty
+   说明人工转录。
+
+### C. 既有图编辑（保源编辑）
+
+1. 改样式/标签/尺寸：只改 spec 的 style/size/labels，`--baseline` 用上次的
+   `figure_spec.json`，change_record 确认 `data_mapping_unchanged: true`。
+2. 对既有 SVG 定点修改：`svg_edit.py apply`，ops 的 `before` 必须与现状精确
+   一致，未命中整体拒绝；台账记录 before/after、两端 sha256、改动范围外
+   结构 diff（必须为空）。
+3. 禁止截图重制可编辑源图；数据映射要改就改 spec 重跑（重绘即新版本）。
+
+## 降级链（脚本失败绝不阻塞交付）
+
+| 步骤 | 主路径 | 降级 |
+|-|-|-|
+| 提取 | pdf_extract.py / inspect | pdftotext -layout；扫描件 pdftoppm+OCR |
+| 出图 | scifig_build.py build | 模型直写分层 SVG（layer-* 分组、真文字、
+  metadata 内嵌溯源）→ cairosvg/chromium/inkscape/rsvg-convert/matplotlib
+  逐个试导出 PNG/PDF → 全失败只交付 SVG + limits |
+| 自检 | build 内置 verify | 手工按 SKILL.md Validation 七项核对并写进
+  result.json verification |
+| 定点编辑 | svg_edit.py | 模型手工改 SVG 文本 + diff 核对 + change_log |
+
+## 适用范围与限制
+
+- 适用：关系示意图、机制图、流程图，柱/横条/折线/散点/箱线/热图与多面板
+  组合，以及既有图的重绘与保源编辑。
+- 不做：统计检验与显著性计算、实验设计、三维图、地图、位图描改、海报封面
+  版式。
+- 箱线图统计量与可选趋势线由脚本从源数据计算并在报告中标注；其余数值全部
+  来自源数据。
+- 期刊预设是公开投稿要求的近似汇总，投稿前请核对期刊最新指南。
+
+## 可复现性
+
+同一 spec 重复 build 得到逐字节一致的 SVG（build 会验证同一运行内两次导出
+一致）；源文件 sha256 记录在 provenance，校验器对照同一版本数据。示例见
+`example/`（bar_line、schematic、edit 三组，全部为合成虚构数据，已标注
+「示例，非正式案例答案」）。
