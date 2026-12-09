@@ -9,6 +9,17 @@ not scientific claims: exempt from label-traceability and from the hard
 evidence requirement, but the panel roles of a graphical_abstract must cover
 question/methods/results/conclusion (check G01, warn level).
 
+v2 additions:
+- narrative recipe checks G02-G05: each Q/M/R/C panel carries 1-3 points with
+  evidence quote + source_loc + a legal evidence-strength label
+  (direct/indirect/inferred/unreported); points must be traceable to sources.
+- V01: strength labels on entities/relations/encodings must be legal.
+- redraw guard RI0-RI4: figure_kind=redraw must carry redraw_inventory
+  (original-figure element list: compartments/entities/arrows/text with
+  original position -> redrawn position -> fidelity), mechanically checked for
+  element counts (RI1), verbatim text (RI2), arrow direction (RI3) and
+  fidelity labels (RI4).
+
 Usage:
   python3 verify.py --ir ir.json --sources DIR --artifacts DIR [--out DIR]
 """
@@ -32,6 +43,8 @@ KINDS = {"material_flow", "energy_flow", "signal_flow", "sequence",
 # not scientific claims, so label-traceability / hard evidence do not apply.
 STRUCTURAL_CATS = {"panel", "phase"}
 PANEL_ROLES = {"question", "methods", "results", "conclusion"}
+STRENGTHS = {"direct", "indirect", "inferred", "unreported"}  # 4 evidence levels
+FIDELITY = {"exact", "equivalent", "changed"}  # redraw inventory fidelity
 
 
 def norm(s):
@@ -119,6 +132,17 @@ def main():
     texts = collect_text(args.sources)
     hay = norm("\n".join(texts.values()))
     has_sources = bool(texts)
+    art = Path(args.artifacts)
+    svg_raw = ""
+    try:
+        if (art / "diagram.svg").exists():
+            svg_raw = (art / "diagram.svg").read_text(encoding="utf-8", errors="ignore")
+    except Exception:
+        svg_raw = ""
+    # exclude the embedded IR metadata block so the inventory text check
+    # compares against real canvas text, not the IR echo inside the SVG
+    svg_norm = norm(re.sub(r"<metadata[^>]*>.*?</metadata>", "", svg_raw,
+                           flags=re.S))
 
     # ---- structure
     has_entities = isinstance(ir.get("entities"), list) and bool(ir["entities"])
@@ -221,9 +245,103 @@ def main():
         check(checks, "G01", "graphical abstract panels cover Q/M/R/C roles",
               not missing, "missing=%s phases=%d" % (missing, len(phases)),
               level="warn")
+        # narrative recipe: 1-3 points per panel, each with verbatim
+        # quote + source_loc + a legal evidence-strength label
+        bad_pts, bad_strength = [], []
+        for ph in phases:
+            pts = ph.get("points") or []
+            evs = ph.get("point_evidence") or []
+            if not (1 <= len(pts) <= 3):
+                bad_pts.append("%s: points=%d (want 1-3)" % (ph.get("role", ph.get("id")), len(pts)))
+            if len(evs) < len(pts):
+                bad_pts.append("%s: point_evidence %d < points %d" % (ph.get("role", ph.get("id")), len(evs), len(pts)))
+            for ev in evs:
+                st = ev.get("strength")
+                if st not in STRENGTHS:
+                    bad_strength.append("%s: strength=%r" % (ph.get("id"), st))
+                if not ev.get("quote") or not ev.get("source_loc"):
+                    bad_pts.append("%s: point evidence missing quote/source_loc" % ph.get("id"))
+        check(checks, "G02", "each panel has 1-3 points with evidence quote+source_loc",
+              not bad_pts, "; ".join(bad_pts[:10]) if bad_pts else "ok", level="fail")
+        check(checks, "G03", "point evidence strength is direct/indirect/inferred/unreported",
+              not bad_strength, "; ".join(bad_strength[:10]) if bad_strength else "ok",
+              level="fail")
+        uniq = []
+        for ph in phases:
+            for pt in (ph.get("points") or []):
+                found, how = label_found(pt, texts) if has_sources else (False, "no sources")
+                if not found:
+                    uniq.append("%s: %s" % (ph.get("id"), pt[:30]))
+        check(checks, "G04", "panel points traceable to sources (verbatim/tokens)",
+              not uniq, ("; ".join(uniq[:8]) if uniq else "all points found"),
+              level="fail")
+        nr = sum(1 for ph in phases for ev in (ph.get("point_evidence") or [])
+                 if ev.get("strength") == "unreported")
+        check(checks, "G05", "unreported points kept off-canvas (recorded)",
+              True, "unreported points=%d (must go to caption/uncertainty, not canvas)"
+              % nr)
     else:
         check(checks, "G01", "graphical abstract panels (n/a for this kind)",
               True, "figure_kind=%s" % ir.get("meta", {}).get("figure_kind"))
+
+    # ---- evidence-strength labels on entities/relations/encodings
+    bad_st = [e["id"] for e in ir.get("entities", [])
+              if e.get("strength") and e["strength"] not in STRENGTHS]
+    bad_st += [r.get("id", i) for i, r in enumerate(ir.get("relations", []))
+               if r.get("strength") and r["strength"] not in STRENGTHS]
+    bad_st += [c.get("id", i) for i, c in enumerate(ir.get("encodings", []))
+               if c.get("strength") and c["strength"] not in STRENGTHS]
+    check(checks, "V01", "entity/relation/encoding strength labels legal", not bad_st,
+          "; ".join(str(x) for x in bad_st[:10]) if bad_st else "ok", level="warn")
+
+    # ---- redraw inventory (source-preserving redraw guard, mechanical checks)
+    inv = ir.get("redraw_inventory") or []
+    if ir.get("meta", {}).get("figure_kind") == "redraw":
+        if not inv:
+            check(checks, "RI0", "redraw_inventory present for source-preserving redraw",
+                  False, "write the original-figure element inventory before redrawing "
+                         "(script unavailable: model writes it directly)", level="fail")
+        else:
+            n_ent = len([e for e in ir.get("entities", [])
+                         if e.get("category") not in STRUCTURAL_CATS])
+            n_rel = len([r for r in ir.get("relations", [])
+                         if r.get("kind") != "containment"])
+            inv_ent = len([i for i in inv if i.get("kind") == "entity"])
+            inv_arrow = len([i for i in inv if i.get("kind") == "arrow"])
+            inv_text = len([i for i in inv if i.get("kind") == "text"])
+            check(checks, "RI1", "inventory counts match IR (entities/arrows)",
+                  inv_ent == n_ent and inv_arrow == n_rel,
+                  "inventory e/a=%d/%d vs IR=%d/%d (text items=%d)"
+                  % (inv_ent, inv_arrow, n_ent, n_rel, inv_text), level="fail")
+            miss_txt = []
+            for i in inv:
+                if i.get("kind") != "text":
+                    continue
+                t = norm(i.get("src_label", ""))
+                if not t:
+                    continue
+                in_ir = any(t in norm(e.get("label", "") + e.get("detail", ""))
+                            for e in ir.get("entities", []))
+                in_svg = (t in svg_norm) if svg_norm else False
+                if not (in_ir or in_svg):
+                    miss_txt.append(i.get("src_label", i.get("id", "?"))[:24])
+            check(checks, "RI2", "inventory text labels verbatim in IR or SVG", not miss_txt,
+                  "; ".join(miss_txt[:8]) if miss_txt else "ok", level="fail")
+            rel_pairs = {(r.get("from"), r.get("to")) for r in ir.get("relations", [])}
+            bad_arr = []
+            for i in inv:
+                if i.get("kind") == "arrow":
+                    ft = (i.get("from"), i.get("to"))
+                    if None not in ft and ft not in rel_pairs:
+                        bad_arr.append("%s->%s" % ft)
+            check(checks, "RI3", "inventory arrow directions match IR relations", not bad_arr,
+                  "; ".join(bad_arr[:8]) if bad_arr else "ok", level="fail")
+            badf = [i.get("id", "?") for i in inv if i.get("fidelity") not in FIDELITY]
+            check(checks, "RI4", "inventory fidelity labels legal (exact/equiv/changed)",
+                  not badf, "; ".join(badf[:8]) if badf else "ok", level="warn")
+    else:
+        check(checks, "RI0", "redraw inventory (n/a for this kind)", True,
+              "figure_kind=%s" % ir.get("meta", {}).get("figure_kind"))
 
     # ---- legend consistency
     legend = ir.get("legend") or []
@@ -272,7 +390,6 @@ def main():
         check(checks, "D01", "chart series consistent (no data)", True, "no chart data")
 
     # ---- artifacts
-    art = Path(args.artifacts)
     svg_path = art / "diagram.svg"
     png_path = art / "diagram.png"
     pdf_path = art / "diagram.pdf"
