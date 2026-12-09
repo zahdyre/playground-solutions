@@ -28,8 +28,8 @@
       skipped_not_provided / not_found / unreadable）。
 - [ ] `gain_evidence.py`：registry_evidence 有 baseline/skill/comparison/
       verdict；基线缺失时判 not_verifiable（不编造增益）。
-- [ ] `minimal_pptx.py`：--plan 生成的 pptx 可被 python-pptx 重新打开
-      （零依赖兜底链路可用）。
+- [ ] `pptx_minimal.py`：--plan 生成的 pptx 可被 python-pptx 重新打开、
+      页数/标题/备注齐全（零依赖兜底链路可用）；无参数自检跑通（12 页示例）。
 - [ ] `render_preview.py`：有转换器时 deck.pdf 头为 %PDF- 且 PNG 存在；
       无转换器时 render_report 如实告警。
 - [ ] `verify.py`：**退出码恒 0**（fail 只进报告）；数字逐字回证
