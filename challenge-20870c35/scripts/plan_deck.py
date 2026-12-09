@@ -296,13 +296,19 @@ def main():
             {"takeaway": "备用页：主动说明限制是加分项", "strength": "direct", "tell": "", "expect_question": ""},
             evidence_refs=limits,
         ))
-    # timing
+    # timing + per-slide rehearsal time (speak_seconds)
     title_min = 0.5
     content_slides = [s for s in plan["slides"] if s["section"] != "title"]
     per = round((time_min - title_min) / max(1, len(content_slides)), 2)
+    per_s = int(math.floor((time_min * 60 - title_min * 60) / max(1, len(content_slides))))
+    for s in plan["slides"]:
+        sec = int(title_min * 60) if s["section"] == "title" else per_s
+        s.setdefault("speaker_notes", {})["speak_seconds"] = sec
     plan["timing"] = {"title_minutes": title_min,
                       "per_content_slide": per,
                       "total": round(title_min + per * len(content_slides), 2),
+                      "total_seconds": int(title_min * 60) + per_s * len(content_slides),
+                      "speak_seconds_per_content": per_s,
                       "backup_minutes": 0}
 
     with open(a.out, "w", encoding="utf-8") as f:
@@ -335,14 +341,36 @@ def _conclusion_bullets(c, audience_type, limits, goal):
     return [x for x in b if x][:4]
 
 
+def first_sentence(s):
+    """First spoken sentence of an answer (up to the first 。 or ；)."""
+    s = (s or "").replace("\n", " ").strip()
+    for i, ch in enumerate(s):
+        if ch in "。；":
+            return s[:i + 1]
+    return short(s, 60)
+
+
 def build_qa(ir, plan, concerns, audience_type):
-    """Rule-based anticipated questions with answers grounded in the IR."""
+    """Rule-based anticipated questions with answers grounded in the IR.
+
+    Every entry also gets a 30-second answer skeleton:
+    {direct: one-sentence answer, evidence_page: page to point at,
+     limit: one-line boundary statement}.
+    """
     qa = []
     slide_index = {i: s for i, s in enumerate(plan["slides"])}
 
-    def add(q, ans, ref):
+    def add(q, ans, ref, limit="以材料原文为准；材料未报告的如实说明"):
         if not qa_contains(qa, q):
-            qa.append(OrderedDict([("question", q), ("answer", ans), ("page_ref", ref)]))
+            qa.append(OrderedDict([
+                ("question", q), ("answer", ans),
+                ("page_ref", ref),
+                ("skeleton", OrderedDict([
+                    ("direct", first_sentence(ans)),
+                    ("evidence_page", ref if ref is not None else "备用页"),
+                    ("limit", limit),
+                ])),
+            ]))
 
     def find_page(pred):
         for i, s in slide_index.items():
@@ -358,7 +386,8 @@ def build_qa(ir, plan, concerns, audience_type):
             add("“%s”这条结论的证据强度如何？" % short(s["claim"], 40),
                 "该结论标注为%s；依据材料：%s。" % (STRENGTH_LABEL[strength],
                                                     short(_quote_of(s), 120)),
-                i + 1)
+                i + 1,
+                "按证据强度标签作答；材料未直接报告的如实说明")
         if s.get("figure_refs"):
             cap = ""
             figs = {f.get("id"): f for f in (ir.get("figures") or [])}
@@ -368,15 +397,18 @@ def build_qa(ir, plan, concerns, audience_type):
                     break
             add("这一页引用的图如何解读？",
                 "对照图 %s（%s）与页内结论；数据细节见材料原文。" % (", ".join(s["figure_refs"]), cap),
-                i + 1)
+                i + 1,
+                "数据细节以材料原文为准")
     for l in (ir.get("limits") or []):
         add("这个限制对结论有什么影响？",
             short(l.get("text", ""), 150) + "；在台上主动说明边界，不要回避。",
-            find_page(lambda s: s["section"] == "conclusion") or find_page(lambda s: s["section"] == "backup"))
+            find_page(lambda s: s["section"] == "conclusion") or find_page(lambda s: s["section"] == "backup"),
+            "主动说明边界，不回避")
     for m in (ir.get("methods") or []):
         add("为什么选用这个方法？",
-            "方法依据来自材料：%s。" % short(_quote_of(m), 150),
-            find_page(lambda s: s["section"] == "method"))
+            "方法依据来自材料：%s。" % short(_quote_of(m), 150).rstrip("。"),
+            find_page(lambda s: s["section"] == "method"),
+            "方法适用边界以材料说明为准")
     kw_map = {
         "创新": "结论页的创新点与边界表述（口径与材料一致）",
         "风险": "进度风险与限制（见备用页局限）",
@@ -388,7 +420,9 @@ def build_qa(ir, plan, concerns, audience_type):
     for c in concerns:
         for kw, ans in kw_map.items():
             if kw.lower() in (c or "").lower():
-                add("关于“%s”：" % short(c, 30), ans, find_page(lambda s: s["section"] in ("conclusion", "method", "intro")) or 1)
+                add("关于“%s”：" % short(c, 30), ans,
+                    find_page(lambda s: s["section"] in ("conclusion", "method", "intro")) or 1,
+                    "如材料未报告，如实说明")
     for x in (ir.get("qa_extra") or []):
         ref = x.get("page_ref") or "备问"
         add(x.get("question", ""), x.get("answer", ""), ref)
@@ -414,14 +448,23 @@ def write_md(plan, path):
              "- 听众：%s（先验：%s）" % (plan["audience_type"], plan["audience_prior"]),
              "- 时长 %s 分钟 / 上限 %s 页；正页 %d 页 + 备用 %d 页"
              % (plan["time_minutes"], plan["max_slides"], len(plan["slides"]), len(plan["backup_slides"])),
+             "- 时间演练：正页讲时合计 %s 秒（预算 %s 秒）"
+             % (plan["timing"].get("total_seconds", "?"), int(float(plan["time_minutes"]) * 60)),
              ""]
     for idx, s in enumerate(plan["slides"], start=1):
+        notes = s.get("speaker_notes") or {}
         lines.append("## P%d %s｜%s" % (idx, s["title"], s["claim"]))
-        lines.append("- 强度：%s；图：%s" % (s["claim_strength_label"], ", ".join(s["figure_refs"]) or "无"))
-        lines.append("- 讲法：%s" % s["speaker_notes"].get("tell", ""))
-    lines.append("\n# 预期问答")
+        lines.append("- 强度：%s；图：%s；讲时：%s 秒" % (s["claim_strength_label"],
+                                                     ", ".join(s["figure_refs"]) or "无",
+                                                     notes.get("speak_seconds", "?")))
+        lines.append("- 讲法：%s" % notes.get("tell", ""))
+    lines.append("\n# 预期问答（每条带 30 秒应答骨架）")
     for q in plan["qa"]:
         lines.append("- Q: %s\n  A: %s（页 %s）" % (q["question"], q["answer"], q["page_ref"]))
+        sk = q.get("skeleton") or {}
+        if sk:
+            lines.append("  骨架：直接答「%s」→ 证据页 %s → 边界「%s」"
+                         % (sk.get("direct", ""), sk.get("evidence_page", ""), sk.get("limit", "")))
     lines.append("\n# 取舍记录")
     for t in plan["tradeoffs"]:
         lines.append("- 舍弃：%s（原因 %s，去向 %s）" % (t["item"], t["reason"], t["moved_to"]))
