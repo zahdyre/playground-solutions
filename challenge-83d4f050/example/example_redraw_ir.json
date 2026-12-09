@@ -1,0 +1,57 @@
+{
+  "schema_version": "1.0",
+  "meta": {
+    "case_id": "example-redraw-01",
+    "figure_kind": "redraw",
+    "title": "图3 示例：figure03 来源保留式修订（示例，非正式案例答案）",
+    "language": "zh",
+    "source_files": ["example/sources.md"],
+    "canvas": {"width_mm": 180, "height_mm": 120},
+    "original_figure": {
+      "file": "figure03.png（原图位图）",
+      "source": "P1.pdf 第 7 页",
+      "layout": "左→右：LigX → RecR → KinK → TFN；原图 KinK→TFN 为激活箭头"
+    }
+  },
+  "compartments": [
+    {"id": "c1", "label": "细胞外", "class": "extracellular"},
+    {"id": "c2", "label": "细胞膜", "class": "membrane"},
+    {"id": "c3", "label": "细胞质", "class": "cytosol"}
+  ],
+  "entities": [
+    {"id": "e1", "label": "LigX", "class": "ligand", "compartment": "c1",
+     "evidence": "配体 LigX 与膜受体 RecR 结合", "source_loc": "sources.md:材料1 第1段"},
+    {"id": "e2", "label": "RecR", "class": "protein", "compartment": "c2",
+     "evidence": "配体 LigX 与膜受体 RecR 结合", "source_loc": "sources.md:材料1 第1段"},
+    {"id": "e3", "label": "KinK", "class": "protein", "compartment": "c3",
+     "evidence": "激活胞内激酶 KinK", "source_loc": "sources.md:材料1 第1段"},
+    {"id": "e5", "label": "TFN", "class": "protein", "compartment": "c3",
+     "evidence": "磷酸化转录因子 TFN", "source_loc": "sources.md:材料1 第1段"}
+  ],
+  "relations": [
+    {"id": "r1", "from": "e1", "to": "e2", "kind": "binding", "strength": "direct",
+     "label": "结合",
+     "evidence": "配体 LigX 与膜受体 RecR 结合", "source_loc": "sources.md:材料1 第1段"},
+    {"id": "r2", "from": "e2", "to": "e3", "kind": "activation", "strength": "direct",
+     "label": "激活",
+     "evidence": "与膜受体 RecR 结合，激活胞内激酶 KinK", "source_loc": "sources.md:材料1 第1段"},
+    {"id": "r3", "from": "e3", "to": "e5", "kind": "inhibition", "strength": "direct",
+     "label": "抑制",
+     "evidence": "KinK 抑制 TFN 的转录活性", "source_loc": "sources.md:材料3 修订任务"}
+  ],
+  "encodings": [],
+  "legend": [],
+  "edit_log": [
+    {"change_id": 1, "target": "原图元件：KinK→TFN 连线（figure03 中部）",
+     "action": "changed arrow", "before": "激活箭头（开放箭头）",
+     "after": "抑制箭头（T-bar）",
+     "reason": "任务书要求按正文修订：正文写明 KinK 抑制 TFN，原图箭头画反",
+     "evidence": "KinK 抑制 TFN 的转录活性（P1.pdf 第 6 页第 3 段）"},
+    {"change_id": 2, "target": "其余元件（LigX、RecR、KinK、TFN 节点与标注）",
+     "action": "kept", "before": "原图布局", "after": "原图布局（未改）",
+     "reason": "任务只要求修订一处箭头，其余保持原图不变",
+     "evidence": "sources.md:材料3 修订任务「其余元素保持原图不变」"}
+  ],
+  "uncertainty": [],
+  "figure_caption": "图3 示例来源保留式修订（示例，非正式案例答案）：原图布局不变，仅按正文把 KinK→TFN 改为抑制箭头。"
+}
