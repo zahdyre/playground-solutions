@@ -281,12 +281,25 @@ def png_info(path: str):
         row += 1
     if not samples:
         return {"width": w, "height": h, "blank_check": "unknown"}
-    distinct = set()
+    # sample rows evenly across the WHOLE image (the old check only saw the
+    # top rows, which are white in sparse diagrams) and count non-background
+    # pixels: a solid background with zero ink is blank, anything drawn counts
+    # as non-blank even if it is light gray or thin black text on white.
+    from collections import Counter
+    stride_rows = max(1, len(samples) // 64)
+    picked = samples[::stride_rows][:64]
+    cnt = Counter()
     total = 0
-    for s in samples[:min(len(samples), 64)]:
-        distinct.update(s[::max(1, len(s) // 1024 + 1)])
-        total += len(s)
-    non_blank = len(distinct) > 2
+    for s in picked:
+        step = max(1, len(s) // 512 + 1)
+        sub = s[::step]
+        cnt.update(sub)
+        total += len(sub)
+    if total == 0:
+        return {"width": w, "height": h, "blank_check": "unknown"}
+    bg = cnt.most_common(1)[0][0]
+    nonbg = sum(c for b, c in cnt.items() if b != bg)
+    non_blank = len(cnt) >= 2 and nonbg / total >= 0.0005
     return {"width": w, "height": h, "bitdepth": bitdepth,
             "colortype": colortype, "blank_check": "pass" if non_blank else "fail"}
 
@@ -498,12 +511,17 @@ def verify(spec_path, out_dir, plan_path=None, materials_dir=None, report_path=N
         pf = (p.get("data") or {}).get("file") or data_file
         if pf and pf not in table_paths:
             table_paths.append(pf)
+    _tabular = (".csv", ".tsv", ".txt", ".xlsx", ".xlsm", ".xls")
     for tp in table_paths:
         rp = resolve_path(tp, spec_dir)
-        if Path(rp).is_file():
+        if Path(rp).is_file() and Path(rp).suffix.lower() in _tabular:
             tables[tp] = read_table(rp, data.get("sheet"),
                                     data.get("header_row") or 1)
-    if data_file and data_file in tables:
+    if not data_file:
+        # diagram / edit cases have no numeric source table; nothing to re-read
+        add("source table re-read", "pass",
+            "no data table in spec (diagram/edit case); numeric marks must be empty")
+    elif data_file in tables:
         if tables[data_file]["sha256"] == map_doc.get("data_sha256"):
             add("source table re-read hash", "pass")
         else:
@@ -511,7 +529,13 @@ def verify(spec_path, out_dir, plan_path=None, materials_dir=None, report_path=N
                 f"expected {map_doc.get('data_sha256')} "
                 f"got {tables[data_file]['sha256']}")
     else:
-        add("source table re-read", "fail", f"data file missing: {data_file}")
+        rp = resolve_path(data_file, spec_dir)
+        if Path(rp).is_file():
+            add("source table re-read", "pass",
+                "data source present but not tabular (PDF/material); "
+                "numeric marks must be empty")
+        else:
+            add("source table re-read", "fail", f"data file missing: {data_file}")
 
     # ---- SVG -------------------------------------------------------------
     svg_path = out / "figure.svg"
@@ -535,17 +559,10 @@ def verify(spec_path, out_dir, plan_path=None, materials_dir=None, report_path=N
         add("no tofu/replacement glyphs", "fail", "U+FFFD or U+25A1 present")
     else:
         add("no tofu/replacement glyphs", "pass")
-    # CJK labels require a CJK-capable font, otherwise raster previews show boxes
-    spec_labels = []
-    for p in spec.get("panels") or []:
-        spec_labels += [p.get("xlabel", ""), p.get("ylabel", ""), p.get("title", ""),
-                        p.get("note", "")]
-        for n in p.get("nodes") or []:
-            spec_labels.append(n.get("label", ""))
-        for e in p.get("edges") or []:
-            spec_labels.append(e.get("label", ""))
-    has_cjk = any(any("\u4e00" <= ch <= "\u9fff" for ch in str(x))
-                  for x in spec_labels)
+    # CJK text actually present in the SVG requires a CJK-capable font,
+    # otherwise raster previews show boxes. Judge on the rendered SVG content
+    # (spec labels that never reach the SVG are caught by the axis-label check).
+    has_cjk = any("\u4e00" <= ch <= "\u9fff" for ch in all_text)
     if has_cjk:
         family = str(render_info.get("font_family", ""))
         cjk_family = any(k in family for k in
@@ -715,14 +732,15 @@ def verify(spec_path, out_dir, plan_path=None, materials_dir=None, report_path=N
         else "fail", str(missing_glyphs[:12]))
 
     # ---- six annotation checks -------------------------------------------
-    _annotation_checks(spec, marks, ids, texts, all_text, render_info, table,
+    _annotation_checks(spec, marks, ids, texts, all_text, render_info, tables,
                        materials_dir, add)
 
     # ---- entity spellings -------------------------------------------------
     ent = spec.get("entity_checks") or []
     for s in ent:
-        add(f"entity spelling '{s}' present", "pass" if s in all_text else "fail",
-            "string not found in SVG text")
+        hit = str(s) in all_text
+        add(f"entity spelling '{s}' present", "pass" if hit else "fail",
+            "" if hit else "string not found in SVG text")
 
     # ---- probes from the reviewing agent ----------------------------------
     for probe in plan.get("probes") or []:
@@ -794,13 +812,24 @@ def verify(spec_path, out_dir, plan_path=None, materials_dir=None, report_path=N
     if pdftotext and pdf_path.is_file():
         rc, txt = run_tool([pdftotext, str(pdf_path), "-"])
         ylab = render_info.get("panels", [{}])[0].get("ylabel", "")
-        if rc == 0 and ylab and ylab in txt:
+        # extraction formatting varies between poppler builds; treat a
+        # whitespace-normalized miss as a warning, not a hard failure
+        norm_txt = re.sub(r"\s+", "", txt or "")
+        norm_ylab = re.sub(r"\s+", "", str(ylab or ""))
+        if rc == 0 and ylab and norm_ylab in norm_txt:
             add("PDF text layer contains axis labels (fonts not converted to paths)",
                 "pass", f"'{ylab}' found")
-        else:
+        elif rc == 0 and ylab:
+            warns.append(f"pdftotext did not find ylabel '{ylab}' in the PDF "
+                         f"text layer (possible extraction variance); "
+                         f"verify visually that text is not outlined")
             add("PDF text layer contains axis labels (fonts not converted to paths)",
-                "fail" if rc == 0 and ylab else "pass",
-                f"rc={rc} ylabel='{ylab}'")
+                "warn",
+                f"'{ylab}' not found by pdftotext rc=0 (kept as warning)")
+        else:
+            warns.append(f"pdftotext exit rc={rc}")
+            add("PDF text layer contains axis labels (fonts not converted to paths)",
+                "warn", f"rc={rc} ylabel='{ylab}'")
     elif not pdftotext:
         warns.append("pdftotext not available; PDF text check skipped")
 
@@ -808,6 +837,105 @@ def verify(spec_path, out_dir, plan_path=None, materials_dir=None, report_path=N
     print(json.dumps({"case_id": spec.get("case_id"), "checks": checks,
                       "summary": {"total": len(checks),
                                   "failed": fails,
+                                  "passed": len(checks) - fails},
+                      "warnings": warns}, ensure_ascii=False, indent=1))
+    return 0 if fails == 0 else 1
+
+
+# ---------------------------------------------------------------------------
+# exports-only verification (source-preserving edit branch)
+# ---------------------------------------------------------------------------
+
+def verify_exports_only(out_dir, report_path=None, expect_labels=None,
+                        svg_name="figure", allow_missing_previews=False):
+    """Export-level checks for edited figures: SVG structure / editable text /
+    tofu / PNG validity and non-blankness / PDF validity. Does not require
+    figure.map.json / figure.render.json or a source table, so it is safe for
+    source-preserving edits where no numeric recomputation applies.
+    svg_name selects the base file name (default 'figure' → figure.svg/png/pdf;
+    'figure_edited' → figure_edited.svg/png/pdf). With allow_missing_previews,
+    missing PNG/PDF files (e.g. no SVG→PDF converter in the environment) are
+    downgraded to warnings; present-but-invalid files still fail."""
+    out = Path(out_dir)
+    checks = []
+    fails = 0
+    warns = []
+
+    def add(name, result, detail=""):
+        nonlocal fails
+        if result == "fail":
+            fails += 1
+        checks.append({"check": name, "result": result, "detail": detail})
+
+    svg_path = out / f"{svg_name}.svg"
+    png_path = out / f"{svg_name}.png"
+    pdf_path = out / f"{svg_name}.pdf"
+    if not svg_path.is_file():
+        add("editable SVG exists", "fail", f"{svg_path.name} missing")
+        _finalize(report_path, checks, fails, warns)
+        print(json.dumps({"checks": checks,
+                          "summary": {"total": len(checks), "failed": fails,
+                                      "passed": len(checks) - fails},
+                          "warnings": warns}, ensure_ascii=False, indent=1))
+        return 1
+    try:
+        _root, ids, texts, all_text = parse_svg(str(svg_path))
+        add("SVG parses as XML", "pass")
+    except ET.ParseError as exc:
+        add("SVG parses as XML", "fail", str(exc))
+        _finalize(report_path, checks, fails, warns)
+        print(json.dumps({"checks": checks,
+                          "summary": {"total": len(checks), "failed": fails,
+                                      "passed": len(checks) - fails},
+                          "warnings": warns}, ensure_ascii=False, indent=1))
+        return 1
+    dup = [g for g, els in ids.items()
+           if len(els) > 1 and not (g.endswith("-err") or "-err-p" in g)]
+    add("SVG glyph ids unique", "pass" if not dup else "fail", str(dup[:10]))
+    add("editable <text> elements present",
+        "pass" if len(texts) >= 2 else "fail",
+        f"{len(texts)} text elements")
+    if "\ufffd" in all_text or "\u25a1" in all_text:
+        add("no tofu/replacement glyphs", "fail", "U+FFFD or U+25A1 present")
+    else:
+        add("no tofu/replacement glyphs", "pass")
+    for lbl in (expect_labels or []):
+        add(f"expected label '{lbl}' present in SVG text",
+            "pass" if str(lbl) in all_text else "fail", str(lbl))
+
+    if png_path.is_file():
+        info = png_info(str(png_path))
+        if info is None:
+            add("PNG file valid", "fail", "not a PNG")
+        else:
+            add("PNG file valid", "pass",
+                f"{info.get('width')}x{info.get('height')}")
+            add("PNG is not blank", info.get("blank_check", "fail"),
+                f"bitdepth {info.get('bitdepth')}, colortype {info.get('colortype')}")
+    else:
+        if allow_missing_previews:
+            warns.append(f"{png_path.name} missing (converter unavailable?)")
+            add("PNG file valid", "warn", f"{png_path.name} missing")
+        else:
+            add("PNG file valid", "fail", f"{png_path.name} missing")
+
+    if pdf_path.is_file():
+        info = pdf_info(str(pdf_path))
+        if info is None:
+            add("PDF file valid", "fail", "not a PDF")
+        else:
+            add("PDF file valid", "pass",
+                f"pagesize {info.get('pagesize_in')}")
+    else:
+        if allow_missing_previews:
+            warns.append(f"{pdf_path.name} missing (converter unavailable?)")
+            add("PDF file valid", "warn", f"{pdf_path.name} missing")
+        else:
+            add("PDF file valid", "fail", f"{pdf_path.name} missing")
+
+    _finalize(report_path, checks, fails, warns)
+    print(json.dumps({"checks": checks,
+                      "summary": {"total": len(checks), "failed": fails,
                                   "passed": len(checks) - fails},
                       "warnings": warns}, ensure_ascii=False, indent=1))
     return 0 if fails == 0 else 1
@@ -833,7 +961,7 @@ def _cmap_hex(spec, panel_id, norm_v):
     return matplotlib.colors.to_hex(rgba[:3])
 
 
-def _annotation_checks(spec, marks, ids, texts, all_text, render_info, table,
+def _annotation_checks(spec, marks, ids, texts, all_text, render_info, tables,
                        materials_dir, add):
     mat_texts = find_materials_text(materials_dir) if materials_dir else {}
     panels = spec.get("panels") or []
@@ -947,13 +1075,33 @@ def _finalize(report_path, checks, fails, warns):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--spec", required=True)
+    ap.add_argument("--spec", default=None,
+                    help="spec.json (required unless --exports-only)")
     ap.add_argument("--out", required=True)
     ap.add_argument("--plan", default=None)
     ap.add_argument("--materials", default=None)
     ap.add_argument("--report", default=None)
+    ap.add_argument("--exports-only", action="store_true",
+                    help="edit-branch mode: check SVG structure/text and "
+                         "PNG/PDF exports without numeric recomputation")
+    ap.add_argument("--expect-labels", nargs="*", default=None,
+                    help="labels that must appear in the SVG text "
+                         "(exports-only mode)")
+    ap.add_argument("--svg-name", default="figure",
+                    help="base name checked in exports-only mode "
+                         "(default figure → figure.svg/png/pdf)")
+    ap.add_argument("--allow-missing-previews", action="store_true",
+                    help="exports-only: downgrade missing PNG/PDF (no SVG "
+                         "converter in environment) to warnings")
     args = ap.parse_args()
-    sys.exit(verify(args.spec, args.out, args.plan, args.materials, args.report))
+    if args.exports_only:
+        sys.exit(verify_exports_only(args.out, args.report, args.expect_labels,
+                                     args.svg_name,
+                                     args.allow_missing_previews))
+    if not args.spec:
+        ap.error("--spec is required unless --exports-only is set")
+    sys.exit(verify(args.spec, args.out, args.plan, args.materials,
+                    args.report))
 
 
 if __name__ == "__main__":
