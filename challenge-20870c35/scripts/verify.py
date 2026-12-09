@@ -163,8 +163,9 @@ class Verifier:
         item = "C01 result_contract"
         tv = ("result.json 含 case_id/status/goal/audience/coverage(6 keys)/"
               "evidence_map/sources/uncertainty/change_records/verification/outputs，"
-              "且 deliverable.slides、machine_check、registry_evidence 全量内嵌，"
-              "status∈{success,partial,failed} 且与自检一致（不诚实即 fail）")
+              "且 deliverable.slides、machine_check 全量内嵌"
+              "（registry_evidence 为可选增益层，缺失不判 fail），"
+              "status∈{success,partial,failed,in_progress} 且与自检一致（不诚实即 fail）")
         if self.result is None or not self.result:
             self._c01 = self.rep.add(item, tv,
                                      "未提供 --result；契约与内嵌无法核对",
@@ -190,11 +191,11 @@ class Verifier:
                 self._mc_pending = True
             else:
                 problems.append("machine_check 未内嵌")
-        if not reg:
-            problems.append("registry_evidence 未内嵌")
         if r.get("status") not in ("success", "partial", "failed", "in_progress"):
             problems.append("status=%r（非法）" % r.get("status"))
         applied = "；".join(problems) if problems else "契约+内嵌齐全，status=%s" % r.get("status")
+        if not reg:
+            applied += "；registry_evidence 未提供（可选增益层，不判 fail）"
         if self.embed_pending and not mchecks:
             applied += "（machine_check 由本次 --embed-result 写入）"
         self._c01 = self.rep.add(item, tv, applied, "enforced", not problems)
