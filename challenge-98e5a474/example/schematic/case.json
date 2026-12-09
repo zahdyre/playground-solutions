@@ -1,0 +1,10 @@
+{
+  "case_id": "example_schematic",
+  "task": "示例（非正式案例答案）：根据来源材料绘制可编辑关系示意图，交付 SVG/PNG/PDF。",
+  "output_contract": {
+    "editable_source_file": "可编辑源文件：分层 SVG，文字可编辑，实体/关系/图例映射正确",
+    "export_files": "导出件：目标格式、尺寸、分辨率、字体与色彩检查",
+    "provenance": "来源与修改记录：元素来源、版本、数据映射与人工确认",
+    "uncertainty": "材料缺失、无法判断和运行失败要分别说明"
+  }
+}
