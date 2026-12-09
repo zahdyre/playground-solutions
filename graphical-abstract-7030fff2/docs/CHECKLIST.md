@@ -4,21 +4,23 @@
 
 - [ ] 摘要覆盖 Q（研究问题）/M（方法）/R（核心结果）/C（结论）四个面板，阅读顺序 Q→M→R→C
 - [ ] 每面板 1-3 条要点，逐条有 evidence（材料原文逐字引用）+ source_loc
+- [ ] 每面板要点过「叙事配方」红线：Q 是可检验问题（非背景介绍）；M 只画喂给 R 的主路径 ≤3 步；R 至少 1 个数字+单位；C 只放材料支持的结论、无新实体新数字
+- [ ] 每条要点标证据强度四档 direct/indirect/inferred/unreported，强度与证据匹配；unreported 未上图面（只在 caption/uncertainty）；inferred 画虚线框
 - [ ] 每个实体名称、数量、数值、单位都能在输入材料中找到原文依据
 - [ ] 没有凭空补造的通路、参数、数值；缺料处已标「?」并进 uncertainty
 - [ ] 每条箭头/因果方向与材料表述一致，不写反
-- [ ] 结论面板只放材料支持的结论，无推断
 - [ ] 图面出现的每个数字都有 encodings 条目（value/unit/source_loc/evidence）
-- [ ] 编辑类任务：原图元素全部保留，仅做任务要求的改动，edit_log 齐全（生物原图按原布局重绘）
+- [ ] 编辑类任务：重绘前已写 redraw_inventory 原图元素清单（区室/实体/箭头/文字逐项：原图位置→重绘坐标→保真判定）；元素数量与 IR 一致、文字逐字一致、箭头方向一致（verify RI1-RI3）；edit_log 齐全
 - [ ] 图表数值全部来自实际数据文件，来源行列齐全；无误差列不画误差棒
 
 ## B. 图面规范
 
 - [ ] 单页：画布宽 ≤210 mm、高 ≤280 mm；无文字溢出画布
-- [ ] 正文字号 ≥7pt；标题/面板题/标签三级字号层级
+- [ ] 正文字号 ≥7pt；标题/面板题/标签三级字号层级；R 面板视觉权重最大
 - [ ] 图例每种线型/颜色都在图内被使用；图内每种样式都能对上图例
 - [ ] 数值编码的图例把样式→含义双向绑定，单位已标
 - [ ] 色觉差异友好（蓝橙替代红绿）、灰度打印可区分（明度拉开）
+- [ ] 无连线穿盒/重叠：同行边已错位、隔盒边已绕行、跨行边已走走廊（render.py v2 内置；模型直写时按 SCHEMA 布线约定）
 - [ ] 图题与材料/任务一致；图注内容与图面不重复
 
 ## C. 交付物
@@ -32,9 +34,9 @@
 
 ## D. 溯源与记录
 
-- [ ] 每个实体/关系/编码数值都有 source_loc（文件:页码/段落/表格行列）
+- [ ] 每个实体/关系/编码数值/面板要点都有 source_loc（文件:页码/段落/表格行列）与 strength
 - [ ] result.json 题面三交付组已镜像到根：editable_sources / exports / provenance_records
-- [ ] result.json 六要素 coverage 齐全且已镜像到根：scientific_entities / spatial_relations / data_encoding / legend_annotations / editable_sources / export_files
+- [ ] result.json 六要素 coverage 齐全，每项 {status, file, field, note} 指向具体文件与字段，且已镜像到根：scientific_entities / spatial_relations / data_encoding / legend_annotations / editable_sources / export_files（redraw 案例加 redraw_inventory_coverage）
 - [ ] output_contract 其余字段全部带上；答不出写 missing_information
 - [ ] 运行状态诚实：success / partial / failed 与实际情况一致
 - [ ] uncertainty 与 limits 完整
@@ -47,5 +49,6 @@
 ## F. 脚本失败降级检查
 
 - [ ] 每个脚本调用失败后都走了 SKILL.md 的降级链（模型直出/手工核对），没有因脚本崩溃而停止交付
-- [ ] 模型直写的 SVG 遵守 docs/SCHEMA.md「交付 SVG 约定」（层名、metadata、真文字、mm+viewBox、CJK 回退）
+- [ ] 模型直写的 SVG 遵守 docs/SCHEMA.md「交付 SVG 约定」（层名、metadata、真文字、mm+viewBox、CJK 回退、布线约定）
+- [ ] 模型直写 redraw_inventory 时条目字段齐全（kind/src_label/src_pos/dst_pos/fidelity + 箭头 from/to）
 - [ ] 缺 PNG/PDF 时已在 limits 如实说明，未伪造通过记录
