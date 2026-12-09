@@ -28,7 +28,10 @@ try:
     from pptx.util import Inches, Pt
     from pptx.dml.color import RGBColor
 except ImportError:
-    sys.stderr.write("python-pptx not installed; run: python3 -m pip install python-pptx\n")
+    # demo-input generator needs python-pptx ONLY locally; the package itself runs
+    # without it (scripts/pptx_minimal.py stdlib fallback, no pip in eval sandbox)
+    sys.stderr.write("python-pptx not installed: example template generation skipped; "
+                     "the demo chain can still be exercised via scripts/pptx_minimal.py\n")
     sys.exit(2)
 
 
