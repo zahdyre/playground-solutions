@@ -17,7 +17,8 @@ inkscape -> rsvg-convert -> libreoffice -> matplotlib fallback.
 
 Usage:
   python3 render.py --ir ir.json --out-dir out/ [--title T] [--font auto|NAME] [--dpi 200]
-Exit code 0 on success, 1 on IR errors, 2 when only SVG could be produced.
+Exit code ALWAYS 0 (FORMULA-83): failures are reported inside render_report.json
+("error" key) and bubbled into result.json (status/limits), never via exit code.
 """
 import argparse
 import json
@@ -176,8 +177,9 @@ class SVG:
         self.body = []
         self.title = title
 
-    def open_group(self, gid):
-        self.body.append('<g id="%s">' % gid)
+    def open_group(self, gid, attrs=None):
+        extra = "".join(' %s="%s"' % (k, str(v)) for k, v in (attrs or {}).items())
+        self.body.append('<g id="%s"%s>' % (gid, extra))
 
     def close_group(self):
         self.body.append("</g>")
@@ -188,6 +190,9 @@ class SVG:
     def metadata(self, ir_json):
         self.body.append('<metadata id="ir-metadata"><ir>%s</ir></metadata>'
                          % escape(ir_json))
+
+    def count_groups(self):
+        return sum(1 for s in self.body if isinstance(s, str) and s.startswith('<g '))
 
     def finish(self):
         head = ('<?xml version="1.0" encoding="UTF-8"?>\n'
@@ -1114,11 +1119,45 @@ def main():
     ap.add_argument("--title", default=None)
     ap.add_argument("--font", default="auto")
     ap.add_argument("--dpi", type=int, default=200)
+    ap.add_argument("--result-update", default=None,
+                    help="incrementally write export triples into result.json")
     args = ap.parse_args()
-
-    ir = normalize_ir(json.load(open(args.ir, encoding="utf-8")))
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
+    try:
+        return _run(args, out_dir)
+    except Exception as exc:  # FORMULA-83: never fail the harness via exit code
+        report = {"error": "%s: %s" % (type(exc).__name__, exc),
+                  "files": {}, "warnings": ["render crashed; see error key"]}
+        try:
+            (out_dir / "render_report.json").write_text(
+                json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+        except Exception:
+            pass
+        if args.result_update:
+            try:
+                if not os.path.exists(args.result_update):
+                    os.makedirs(os.path.dirname(os.path.abspath(args.result_update)),
+                                exist_ok=True)
+                    json.dump({"case_id": "unknown", "status": "partial"},
+                              open(args.result_update, "w", encoding="utf-8"),
+                              ensure_ascii=False, indent=1)
+                res = json.load(open(args.result_update, encoding="utf-8-sig"))
+                res.setdefault("limits", [])
+                if isinstance(res.get("limits"), list):
+                    res["limits"].append("render.py crashed: %s" % report["error"])
+                res.setdefault("render_evidence", {})
+                res["render_evidence"]["error"] = report["error"]
+                json.dump(res, open(args.result_update, "w", encoding="utf-8"),
+                          ensure_ascii=False, indent=1)
+            except Exception:
+                pass
+        print(json.dumps(report, ensure_ascii=False, indent=2), file=sys.stderr)
+        return 0
+
+
+def _run(args, out_dir):
+    ir = normalize_ir(json.load(open(args.ir, encoding="utf-8")))
     title = args.title or ir.get("meta", {}).get("title") or ""
     font_family = args.font if args.font != "auto" else find_cjk_font()
 
@@ -1142,19 +1181,21 @@ def main():
             svg.open_group("layer-frame")
             svg.add(text(cw / 2, MARGIN + 5.0, title, FONT_SIZE + 0.6, bold=True))
             svg.close_group()
-        # compartments
+        # compartments (semantic ids so verify.py can machine-check containment)
         svg.open_group("layer-frame")
         for cid, by, bh in bands:
             if bh <= 0:
                 continue
             c = comp_by_id.get(cid, {})
+            svg.open_group("compartment-%s" % cid)
             svg.add(rect(MARGIN, by, cw - 2 * MARGIN, bh, "#f7f9fc", "#aab3c0",
                          sw=0.35, rx=3.0, dash="3,3"))
             if c.get("label"):
                 svg.add(text(MARGIN + COMP_LABEL_W / 2, by + bh / 2, c["label"],
                              SMALL_FONT, fill="#555555"))
+            svg.close_group()
         svg.close_group()
-        # relations
+        # relations (semantic ids + data-* for mechanical direction checks)
         global compartment_of, lane_used
         compartment_of = {e["id"]: (e.get("compartment") or "__default__")
                           for e in ir.get("entities", [])}
@@ -1166,22 +1207,37 @@ def main():
             if r["from"] not in pos or r["to"] not in pos:
                 warnings.append("relation %s endpoint missing" % r.get("id"))
                 continue
-            frags, _, lp = draw_edge(r, pos, ranks, cw, band_bottom)
+            frags, sample, lp = draw_edge(r, pos, ranks, cw, band_bottom)
+            glyph = (sample[0] if sample else "") or {
+                "inhibition": "line_bar", "binding": "line_dot",
+                "containment": "line_dot", "catalysis": "line_circle",
+                "modification": "line_circle", "conversion": "line_square",
+                "activation": "line_open", "recruitment": "line_open",
+                "feedback": "line_bar" if str(r.get("sign", "")) == "-1" else "line_open",
+            }.get(r.get("kind", "sequence"), "line_filled")
+            svg.open_group("edge-%s" % r.get("id"), {
+                "data-from": r["from"], "data-to": r["to"],
+                "data-kind": r.get("kind", "sequence"), "data-glyph": glyph})
             for f in frags:
                 svg.add(f)
+            svg.close_group()
             if r.get("label"):
                 col = (r.get("style") or {}).get("color") or EDGE_COLOR.get(
                     r.get("kind", ""), "#444444")
                 edge_labels.append((lp, r["label"], col))
         svg.close_group()
-        # entities
+        # entities (semantic ids + data-compartment for containment check)
         svg.open_group("layer-entities")
         for e in ir.get("entities", []):
             if e["id"] not in pos:
                 warnings.append("entity %s has no compartment" % e["id"])
                 continue
             x, y, w, h = pos[e["id"]]
+            svg.open_group("entity-%s" % e["id"], {
+                "data-compartment": e.get("compartment") or "__default__",
+                "data-class": e.get("class", "")})
             svg.add(draw_entity(e, x, y, w, h))
+            svg.close_group()
         svg.close_group()
         # edge labels
         svg.open_group("layer-labels")
@@ -1242,10 +1298,61 @@ def main():
     report["warnings"] = warnings
     (out_dir / "render_report.json").write_text(
         json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    # ---- FORMULA-83: machine-check triples {item, template_value, applied, match}
+    svg_ok = svg_path.exists() and svg_path.stat().st_size > 512
+    png_exists = os.path.exists(png_path)
+    pdf_exists = os.path.exists(pdf_path)
+    png_dims = png_size(png_path) if png_exists else None
+    exports = [
+        {"item": "editable_svg", "template_value": "layered SVG with entity-/edge-/"
+         "compartment- ids, <metadata> IR, real <text>",
+         "applied": "diagram.svg bytes=%d groups=%s" % (
+             svg_path.stat().st_size if svg_ok else 0,
+             svg.count_groups() if svg_ok else "n/a"),
+         "match": svg_ok, "gate": "enforced"},
+        {"item": "png_export", "template_value": "PNG >=%ddpi, header valid, nonblank" % args.dpi,
+         "applied": "converter=%s pixels=%s" % (report.get("png_converter"), png_dims),
+         "match": bool(png_exists and png_dims and png_dims[0] > 0 and png_dims[1] > 0),
+         "gate": "enforced"},
+        {"item": "pdf_export", "template_value": "vector PDF, %PDF- header",
+         "applied": "converter=%s" % report.get("pdf_converter"),
+         "match": pdf_exists, "gate": "enforced"},
+    ]
+    render_evidence = {"png_pixels": png_dims, "pdf_bytes": os.path.getsize(pdf_path)
+                       if pdf_exists else None, "svg_bytes": svg_path.stat().st_size
+                       if svg_ok else None, "png_converter": report.get("png_converter"),
+                       "pdf_converter": report.get("pdf_converter"),
+                       "font_family": font_family, "dpi": args.dpi,
+                       "png_ok": bool(png_exists and png_dims), "pdf_ok": pdf_exists}
     print(json.dumps(report, ensure_ascii=False, indent=2))
-    if not os.path.exists(png_path) or not os.path.exists(pdf_path):
-        sys.exit(2)
-    sys.exit(0)
+    if args.result_update:
+        if not os.path.exists(args.result_update):
+            try:
+                os.makedirs(os.path.dirname(os.path.abspath(args.result_update)),
+                            exist_ok=True)
+                skel = {"case_id": ir.get("meta", {}).get("case_id", "unknown"),
+                        "status": "partial",
+                        "note": "skeleton created by render.py (agent should have "
+                                "written it first; see SKILL.md step 1)"}
+                json.dump(skel, open(args.result_update, "w", encoding="utf-8"),
+                          ensure_ascii=False, indent=1)
+            except Exception as e:
+                print("[render:warning] cannot create result.json:", e,
+                      file=sys.stderr)
+        try:
+            res = json.load(open(args.result_update, encoding="utf-8-sig"))
+            res["exports"] = exports
+            res["render_evidence"] = render_evidence
+            res["stage"] = "render_done"
+            json.dump(res, open(args.result_update, "w", encoding="utf-8"),
+                      ensure_ascii=False, indent=1)
+            print("[render] result.json updated:", args.result_update)
+        except Exception as e:
+            print("[render:warning] result-update failed:", e, file=sys.stderr)
+    # FORMULA-83: exit code always 0 — failures are signalled inside the report,
+    # never through the exit code (a nonzero exit must not abort the harness run).
+    return 0
 
 
 if __name__ == "__main__":
