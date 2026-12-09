@@ -7,9 +7,15 @@ Usage:
 
 The report captures everything the builder and verifier need to stay inside the
 template contract: slide size, slide masters (count + names), every layout with
-its placeholder slots (idx/type/name/geometry), the theme part hash, default
-fonts seen in the master, and - for a starting deck - every existing slide
-(title, notes length, picture count) as the edit baseline.
+its placeholder slots (idx/type/name/geometry), the theme part hash, theme
+fontScheme (major/minor latin+ea typefaces) and clrScheme (accent1-6),
+default fonts seen in the master, and - for a starting deck - every existing
+slide (title, notes length, picture count) as the edit baseline.
+
+Theme extraction is stdlib-only (zipfile+xml); when python-pptx is unavailable
+the report still carries theme fonts/colors/hash with ok:false so the
+degradation chain can be registered honestly. Exit code is always 0
+(FORMULA-83: failures travel in the report, never crash the harness).
 
 Never modifies the input file.
 """
@@ -19,13 +25,16 @@ import json
 import os
 import sys
 import zipfile
+from xml.etree import ElementTree as ET
+
+A_NS = "http://schemas.openxmlformats.org/drawingml/2006/main"
 
 try:
     from pptx import Presentation
     from pptx.util import Emu
+    HAS_PPTX = True
 except ImportError:
-    sys.stderr.write("python-pptx not installed; run: python3 -m pip install python-pptx\n")
-    sys.exit(2)
+    HAS_PPTX = False
 
 EMU_PER_IN = 914400.0
 
@@ -44,15 +53,73 @@ def font_of_run(r):
         return None
 
 
+def theme_part_report(pptx_path, theme_dir=""):
+    """stdlib-only: theme part hash + fontScheme (major/minor latin+ea) +
+    clrScheme accent1-6. Works even without python-pptx."""
+    rep = {"fonts": {}, "colors": {}, "part": None, "sha256": None}
+    try:
+        with zipfile.ZipFile(pptx_path) as z:
+            names = [n for n in z.namelist() if n.endswith("theme1.xml") and "theme/" in n]
+            if not names:
+                rep["error"] = "no theme1.xml part"
+                return rep
+            blob = z.read(names[0])
+            rep["part"] = names[0]
+            rep["sha256"] = hashlib.sha256(blob).hexdigest()
+            rep["bytes"] = len(blob)
+            root = ET.fromstring(blob)
+            fs = root.find(".//{%s}fontScheme" % A_NS)
+            if fs is not None:
+                for tag in ("majorFont", "minorFont"):
+                    el = fs.find("{%s}%s" % (A_NS, tag))
+                    if el is not None:
+                        lat = el.find("{%s}latin" % A_NS)
+                        ea = el.find("{%s}ea" % A_NS)
+                        rep["fonts"][tag] = {
+                            "latin": lat.get("typeface") if lat is not None else None,
+                            "ea": ea.get("typeface") if ea is not None else None}
+            cs = root.find(".//{%s}clrScheme" % A_NS)
+            if cs is not None:
+                for child in cs:
+                    name = child.tag.split("}")[-1]
+                    val = None
+                    for sub in child:
+                        if sub.tag.split("}")[-1] == "srgbClr":
+                            val = sub.get("val")
+                            break
+                    rep["colors"][name] = val
+            if theme_dir:
+                os.makedirs(theme_dir, exist_ok=True)
+                with open(os.path.join(theme_dir, "theme1.xml"), "wb") as f:
+                    f.write(blob)
+                rep["copied_to"] = os.path.join(theme_dir, "theme1.xml")
+    except Exception as e:
+        rep["error"] = str(e)
+    return rep
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("pptx")
     ap.add_argument("--out", required=True)
     ap.add_argument("--theme-dir", default="")
     a = ap.parse_args()
+    theme = theme_part_report(a.pptx, a.theme_dir)
     if not os.path.exists(a.pptx):
-        print("ERROR: not found: %s" % a.pptx, file=sys.stderr)
-        return 1
+        report = {"file": a.pptx, "ok": False, "error": "not_found", "theme": theme}
+        with open(a.out, "w", encoding="utf-8") as f:
+            json.dump(report, f, ensure_ascii=False, indent=2)
+        print("inspect failed: not found: %s" % a.pptx)
+        return 0
+    if not HAS_PPTX:
+        report = {"file": a.pptx, "ok": False,
+                  "error": "python-pptx unavailable",
+                  "theme": theme,
+                  "note": "主题字体/配色/哈希已用标准库提取；版式与占位符清单需要 python-pptx"}
+        with open(a.out, "w", encoding="utf-8") as f:
+            json.dump(report, f, ensure_ascii=False, indent=2)
+        print("inspect degraded: python-pptx unavailable (theme fonts/colors captured)")
+        return 0
     prs = Presentation(a.pptx)
     report = {
         "file": a.pptx,
@@ -117,26 +184,15 @@ def main():
         report["slides"].append({"index": si, "title": title, "notes_len": notes_len,
                                  "pictures": pics, "texts": texts,
                                  "non_text_shapes": non_text})
-    # theme part: hash + optional copy for later comparison
-    try:
-        with zipfile.ZipFile(a.pptx) as z:
-            names = [n for n in z.namelist() if n.endswith("theme1.xml") and "theme/" in n]
-            if names:
-                blob = z.read(names[0])
-                report["theme"] = {"part": names[0], "sha256": hashlib.sha256(blob).hexdigest(),
-                                   "bytes": len(blob)}
-                if a.theme_dir:
-                    os.makedirs(a.theme_dir, exist_ok=True)
-                    with open(os.path.join(a.theme_dir, "theme1.xml"), "wb") as f:
-                        f.write(blob)
-                    report["theme"]["copied_to"] = os.path.join(a.theme_dir, "theme1.xml")
-    except Exception as e:
-        report["theme"] = {"error": str(e)}
+    # theme part: hash + fonts/colors (stdlib extraction, computed above)
+    report["ok"] = True
+    report["theme"] = theme
     with open(a.out, "w", encoding="utf-8") as f:
         json.dump(report, f, ensure_ascii=False, indent=2)
-    print("inspect ok: %s layouts=%d masters=%d slides=%d theme=%s"
+    print("inspect ok: %s layouts=%d masters=%d slides=%d theme=%s fonts=%s"
           % (a.pptx, len(report["layouts"]), report["n_masters"], len(report["slides"]),
-             report.get("theme", {}).get("sha256", "?")[:10]))
+             report.get("theme", {}).get("sha256", "?")[:10],
+             json.dumps(report.get("theme", {}).get("fonts", {}), ensure_ascii=False)))
     return 0
 
 
