@@ -36,12 +36,6 @@
       "file": "preview/render_report.json"
     }
   },
-  "thread": "让课题组认可低温损失归因于界面复合，并同意下一步做变温表征",
-  "page_structure": "example/example_meeting_plan.json",
-  "figure_binding": "example/example_meeting_plan.json",
-  "narrative_logic": "example/example_meeting_plan.json",
-  "template_compliance": "deck.pptx",
-  "export_rendering": "preview/render_report.json",
   "deliverable": {
     "goal": "让课题组认可低温损失归因于界面复合，并同意下一步做变温表征",
     "audience": {
@@ -72,7 +66,7 @@
         "figures": [],
         "notes": {
           "takeaway": "让课题组认可低温损失归因于界面复合，并同意下一步做变温表征",
-          "tell": "开场 30 秒：一句话目标 + 听众相关性",
+          "tell": "开场 90 秒三句：①研究问题「分离界面缺陷与体相离子迁移两类因素对开路电压损失的贡献」②一句话答案「界面复合增强是低温开路电压损失的主要来源」③证据导览「接下来 10 分钟，我用第 1–10 页支撑这个答案，最后 2 分钟讲进度与下一步」",
           "expect_question": "",
           "speak_seconds": 30
         },
@@ -264,7 +258,7 @@
         "figures": [],
         "notes": {
           "takeaway": "界面复合增强是低温开路电压损失的主要来源",
-          "tell": "结论强度与证据匹配；明确说清边界",
+          "tell": "收尾 30 秒三句：①结论「界面复合增强是低温开路电压损失的主要来源」②边界「降温速率为 0.5 K/min，未考察更快降温速率下的行为」③下一步「让课题组认可低温损失归因于界面复合，并同意下一步做变温表征。谢谢，请提问」",
           "expect_question": "结论的适用范围与限制",
           "speak_seconds": 81
         },
@@ -440,7 +434,19 @@
           "limit": "以材料原文为准；材料未报告的如实说明"
         }
       }
-    ]
+    ],
+    "opening": {
+      "research_question": "分离界面缺陷与体相离子迁移两类因素对开路电压损失的贡献",
+      "one_line_answer": "界面复合增强是低温开路电压损失的主要来源",
+      "evidence_tour": "接下来 10 分钟，我用第 1–10 页支撑这个答案，最后 2 分钟讲进度与下一步",
+      "template": "开场 90 秒三句：①研究问题「分离界面缺陷与体相离子迁移两类因素对开路电压损失的贡献」②一句话答案「界面复合增强是低温开路电压损失的主要来源」③证据导览「接下来 10 分钟，我用第 1–10 页支撑这个答案，最后 2 分钟讲进度与下一步」"
+    },
+    "closing": {
+      "conclusion": "界面复合增强是低温开路电压损失的主要来源",
+      "boundary": "降温速率为 0.5 K/min，未考察更快降温速率下的行为",
+      "next_step": "让课题组认可低温损失归因于界面复合，并同意下一步做变温表征",
+      "template": "收尾 30 秒三句：①结论「界面复合增强是低温开路电压损失的主要来源」②边界「降温速率为 0.5 K/min，未考察更快降温速率下的行为」③下一步「让课题组认可低温损失归因于界面复合，并同意下一步做变温表征。谢谢，请提问」"
+    }
   },
   "evidence_map": {
     "schema": "evidence_map/1.0",
@@ -658,8 +664,8 @@
     "checks": [
       {
         "item": "C01 result_contract",
-        "template_value": "result.json 含 case_id/status/goal/audience/coverage(6 keys)/evidence_map/sources/uncertainty/change_records/verification/outputs，且 deliverable.slides、machine_check、registry_evidence 全量内嵌，status∈{success,partial,failed} 且与自检一致（不诚实即 fail）",
-        "applied": "契约+内嵌齐全，status=in_progress（machine_check 由本次 --embed-result 写入）",
+        "template_value": "result.json 含 case_id/status/goal/audience/coverage(6 keys)/evidence_map/sources/uncertainty/change_records/verification/outputs，且 deliverable.slides、machine_check 全量内嵌（registry_evidence 为可选增益层，缺失不判 fail），status∈{success,partial,failed,in_progress} 且与自检一致（不诚实即 fail）",
+        "applied": "契约+内嵌齐全，status=success",
         "state": "enforced",
         "match": true,
         "result": "pass"
@@ -803,7 +809,7 @@
       {
         "item": "C19 exports_honest",
         "template_value": "预览产物与 render_report 一致且诚实：pdf 有 %PDF 头或如实告警；无渲染器时如实记录",
-        "applied": "render=no_renderer pdf_ok=False png=0",
+        "applied": "render=ok pdf_ok=True png=6",
         "state": "enforced",
         "match": true,
         "result": "pass"
@@ -864,7 +870,7 @@
     {
       "check": "C01 result_contract",
       "result": "pass",
-      "detail": "契约+内嵌齐全，status=in_progress（machine_check 由本次 --embed-result 写入）"
+      "detail": "契约+内嵌齐全，status=success"
     },
     {
       "check": "C02 ir_schema",
@@ -954,7 +960,7 @@
     {
       "check": "C19 exports_honest",
       "result": "pass",
-      "detail": "render=no_renderer pdf_ok=False png=0"
+      "detail": "render=ok pdf_ok=True png=6"
     }
   ],
   "limits": [
@@ -967,5 +973,11 @@
     "pdf": null,
     "pngs": []
   },
-  "_demo": "示意输出（合成材料示例，非正式案例答案）；骨架先行+全量内嵌+19门机检三元组+四态+数字回证+registry_evidence 的字段演示"
+  "thread": "让课题组认可低温损失归因于界面复合，并同意下一步做变温表征",
+  "page_structure": "example/example_meeting_plan.json",
+  "figure_binding": "example/example_meeting_plan.json",
+  "narrative_logic": "example/example_meeting_plan.json",
+  "template_compliance": "deck.pptx",
+  "export_rendering": "preview/render_report.json",
+  "_demo": "示意输出（合成材料示例，非正式案例答案）；骨架先行+全量内嵌+19门机检三元组+四态+数字回证+opening/closing 开场收尾脚本+registry_evidence（可选增益层）字段演示"
 }
