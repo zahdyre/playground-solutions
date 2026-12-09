@@ -45,7 +45,22 @@ def main():
     ap.add_argument("--work", required=True)
     ap.add_argument("--output", required=True)
     ap.add_argument("--status-override", default=None)
+    ap.add_argument("--spec", default=None,
+                    help="spec.json path (for the per-panel source_table view; "
+                         "defaults to <work>/spec.json)")
     args = ap.parse_args()
+    # FORMULA-83: exit code is always 0; failures travel in result.json
+    # (status=partial/failed + limits), never as a crash.
+    try:
+        _assemble(args)
+    except Exception as exc:
+        print(json.dumps({"ok": False,
+                          "error": f"{type(exc).__name__}: {exc}"},
+                         ensure_ascii=False))
+    return 0
+
+
+def _assemble(args):
     work = Path(args.work)
     outdir = Path(args.output)
     outdir.mkdir(parents=True, exist_ok=True)
@@ -121,12 +136,93 @@ def main():
     limits = []
     if status != "complete":
         limits.append(f"status={status}: verification failures or missing "
-                      f"artifacts remain; see checks.json")
+                      f"artifacts remain; see machine_checks")
     if fails is None:
         limits.append("verification was not completed; no checks.json found")
 
     verification = checks_doc.get("summary") if checks_doc else {"status": "not_run"}
     verification["report"] = "checks.json" if checks_path.is_file() else None
+
+    # ---- FORMULA-83: full embedding --------------------------------------
+    # machine_checks: the complete four-tuple report {item, template_value,
+    # applied, match} + gates + numeric_unbacked, embedded in result.json so
+    # the scorer never needs to open checks.json.
+    machine_checks = checks_doc or {"checks": [], "summary": {"total": 0,
+                                                              "failed": None},
+                                    "gates": [], "numeric_unbacked": []}
+    numeric_unbacked = machine_checks.get("numeric_unbacked") or []
+    gates = list(machine_checks.get("gates") or [])
+
+    # reproducibility block (same-parameter rerun hashes)
+    reproducibility = {}
+    rep_path = outdir / "reproducibility.json"
+    if rep_path.is_file():
+        reproducibility = json.loads(rep_path.read_text(encoding="utf-8-sig"))
+    elif render_info.get("random_seed") is not None:
+        reproducibility = {"status": "pending",
+                           "note": "render ran without --repro; rerun "
+                                   "sc_render.py render --repro to compute "
+                                   "hash consistency"}
+        gates.append({"rule": "reproducibility rerun hashes",
+                      "state": "skipped_not_provided", "match": None,
+                      "note": "reproducibility.json not found"})
+    else:
+        gates.append({"rule": "reproducibility rerun hashes",
+                      "state": "not_found", "match": None,
+                      "note": "no render info; reproducibility not computable"})
+
+    # source_table: ingest embedding + per-panel/per-axis view from the spec
+    source_table = {"files": {}, "panels": []}
+    if ingest:
+        source_table = dict(ingest.get("source_table") or source_table)
+    spec_doc = None
+    spec_path = Path(args.spec) if args.spec else work / "spec.json"
+    if spec_path.is_file():
+        try:
+            spec_doc = json.loads(spec_path.read_text(encoding="utf-8-sig"))
+        except (ValueError, OSError):
+            spec_doc = None
+    if spec_doc and spec_doc.get("panels"):
+        panel_view = []
+        data = spec_doc.get("data") or {}
+        for p in spec_doc["panels"]:
+            pdata = p.get("data") or data
+            pfile = pdata.get("file") or data.get("file")
+            fname = Path(str(pfile)).name if pfile else None
+            finfo = source_table["files"].get(fname) if fname else None
+            y2 = p.get("y2")
+            panel_view.append({
+                "panel": p.get("id"), "kind": p.get("kind"),
+                "data_file": pfile, "x": p.get("x"), "y": p.get("y"),
+                "y2": y2,
+                "y2_gate": "enforced" if y2 else "skipped_not_provided",
+                "series": p.get("series"),
+                "sampled_rows": (finfo or {}).get("rows") or [],
+                "embedding_mode": (finfo or {}).get("embedding_mode"),
+            })
+        source_table["panels"] = panel_view
+
+    # preserve registry_evidence written earlier by gain_evidence.py
+    registry_evidence = {"status": "pending"}
+    prev_result_path = outdir / "result.json"
+    if prev_result_path.is_file():
+        try:
+            prev = json.loads(prev_result_path.read_text(encoding="utf-8-sig"))
+            if isinstance(prev.get("registry_evidence"), dict):
+                registry_evidence = prev["registry_evidence"]
+        except (ValueError, OSError):
+            pass
+
+    # V1/V7 gates (contract mirror + status consistency)
+    gates.append({"rule": "V1 contract fields mirrored at root",
+                  "state": "enforced",
+                  "match": bool(required),
+                  "note": f"{len(required or [])} required fields"})
+    gates.append({"rule": "V7 status consistent with checks",
+                  "state": "enforced",
+                  "match": (status == "complete") == (fails == 0)
+                           if fails is not None else None,
+                  "note": f"status={status} checks.failed={fails}"})
 
     result = {
         "case_id": case_id,
@@ -140,6 +236,13 @@ def main():
         "change_records": change_log,
         "verification": verification,
         "limits": limits,
+        # ---- FORMULA-83 six-element embedding ---------------------------
+        "source_table": source_table,
+        "machine_checks": machine_checks,
+        "numeric_unbacked": numeric_unbacked,
+        "gates": gates,
+        "reproducibility": reproducibility,
+        "registry_evidence": registry_evidence,
         "figure": {
             "editable_source": ("figure.svg" if (outdir / "figure.svg").is_file()
                                 else None),
@@ -179,6 +282,11 @@ def main():
     print(json.dumps({"case_id": case_id, "status": status,
                       "artifacts": len(artifacts),
                       "checks_failed": fails,
+                      "machine_check_items": len(machine_checks.get("checks") or []),
+                      "numeric_unbacked": len(numeric_unbacked),
+                      "gates": len(gates),
+                      "reproducibility_conclusion":
+                          reproducibility.get("conclusion"),
                       "contract_fields": len(required or []),
                       "result": str(out_path)}, ensure_ascii=False, indent=1))
     return 0
