@@ -1,0 +1,60 @@
+{
+  "case_id": "example-two-panel-sensor",
+  "_note": "EXAMPLE — 自建示例，非正式案例答案；数据为合成传感器读数。",
+  "data": {
+    "file": "example_statistics.csv",
+    "sheet": null,
+    "header_row": 1,
+    "quote": ""
+  },
+  "panels": [
+    {
+      "id": "a",
+      "kind": "bar",
+      "data": {"file": "example_statistics.csv", "header_row": 1},
+      "x": "Condition",
+      "y": "Mean (mV)",
+      "series": {"columns": ["Coating"], "order": ["Reference", "Coated"],
+                 "rename": {}},
+      "error": {"type": "columns", "columns": ["SD (mV)"]},
+      "error_meaning": "±1 SD",
+      "error_quote": "",
+      "n": "n",
+      "aggregation": null,
+      "x_order": ["Dry", "Wet"],
+      "filters": [],
+      "xlabel": "Condition",
+      "ylabel": "Mean Signal (mV)",
+      "note": "Error bars: ±1 SD",
+      "xlim": null,
+      "ylim": [0, 8],
+      "significance": [],
+      "show_observations": false
+    },
+    {
+      "id": "b",
+      "kind": "box",
+      "data": {"file": "example_observations.csv", "header_row": 1},
+      "x": "Condition",
+      "y": "Signal (mV)",
+      "series": null,
+      "error": null,
+      "n": null,
+      "aggregation": null,
+      "x_order": ["Dry", "Wet"],
+      "filters": [{"column": "Coating", "equals": "Coated"}],
+      "xlabel": "Condition",
+      "ylabel": "Signal (mV)",
+      "note": "Box: Tukey 1.5 IQR; observations overlaid; series merged across Coating",
+      "xlim": null,
+      "ylim": [3, 8],
+      "significance": [],
+      "show_observations": true
+    }
+  ],
+  "panels_layout": {"ncols": 2},
+  "style": {"preset": "nature", "width_in": 8.8, "height_in": 3.3,
+            "font": null, "font_size_pt": 7},
+  "entity_checks": [],
+  "exports": {"dpi": 300}
+}
