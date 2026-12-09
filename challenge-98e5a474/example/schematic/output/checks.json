@@ -1,0 +1,64 @@
+{
+  "checks": [
+    {
+      "id": "editable_svg_text",
+      "status": "pass",
+      "detail": "SVG keeps 18 text objects as live <text>; no text was converted to outlines"
+    },
+    {
+      "id": "figure_size",
+      "status": "pass",
+      "detail": "89.0 x 110.0 mm (target 89.0 x 110.0 mm)",
+      "width_mm": 89.0,
+      "height_mm": 110.0
+    },
+    {
+      "id": "font_coverage",
+      "status": "pass",
+      "detail": "all drawn characters are covered by Microsoft YaHei"
+    },
+    {
+      "id": "glyph_render",
+      "status": "pass",
+      "detail": "no missing-glyph warnings while drawing"
+    },
+    {
+      "id": "text_not_clipped",
+      "status": "pass",
+      "detail": "all labels lie inside the canvas",
+      "count": 0
+    },
+    {
+      "id": "text_overlap",
+      "status": "pass",
+      "detail": "no overlapping labels",
+      "count": 0
+    },
+    {
+      "id": "entities_drawn",
+      "status": "pass",
+      "detail": "all 7 declared entities appear in the figure"
+    },
+    {
+      "id": "entities_in_source",
+      "status": "pass",
+      "detail": "all entity names occur in the cited source text"
+    },
+    {
+      "id": "schematic_layout",
+      "status": "pass",
+      "detail": "7 nodes placed as declared, no overlaps"
+    },
+    {
+      "id": "schematic_edges",
+      "status": "pass",
+      "detail": "7 edges connect the declared nodes in the declared direction"
+    }
+  ],
+  "summary": {
+    "pass": 10,
+    "warn": 0,
+    "fail": 0
+  },
+  "status": "pass"
+}
