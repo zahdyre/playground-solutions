@@ -11,9 +11,9 @@
   与材料原文逐字一致）。
 - `example_meeting_config.json`：听众/时长配置（组会，10 分钟，8 页上限）。
 - `example_meeting_plan.json`：`plan_deck.py` 的示意输出（可用下面命令重新
-  生成，内容一致）。
+  生成，内容一致；每页带 `speak_seconds` 时间演练与 qa 30 秒应答骨架）。
 - `example_meeting_result.json`：示意 result.json（按 docs/SCHEMA.md §4 写
-  出，coverage 六要素、verification 七项齐全，仅供接口演示）。
+  出，coverage 六要素、verification 八项齐全，仅供接口演示）。
 
 复现示意输出（模型直出路径时 plan.json 按 SCHEMA §3 直接写，其余不变）：
 
