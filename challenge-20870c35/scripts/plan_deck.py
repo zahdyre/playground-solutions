@@ -226,7 +226,7 @@ def main():
     if cut:
         plan["backup_slides"].append(new_slide(
             "backup", "其余结果（备用）",
-            "其余 %d 条结果按证据强度排列，备答问使用" % len(cut),
+            "其余结果按证据强度排列，备答问使用",
             "direct",
             [short(r.get("claim", ""), 70) + ("（%s）" % STRENGTH_LABEL.get(claim_strength(r), ""))
              for r in cut[:6]],
@@ -255,7 +255,8 @@ def main():
             {"takeaway": c.get("claim", ""), "strength": claim_strength(c),
              "tell": "结论强度与证据匹配；明确说清边界",
              "expect_question": "结论的适用范围与限制"},
-            evidence_refs=[c],
+            # bullets cite limits[0] when limits exist -> bind its evidence too
+            evidence_refs=[c] + ([limits[0]] if limits else []),
         ))
     for c in conclusions[len(top_concl):]:
         plan["tradeoffs"].append(OrderedDict(
@@ -264,7 +265,7 @@ def main():
     if conclusions[len(top_concl):]:
         plan["backup_slides"].append(new_slide(
             "backup", "其余结论（备用）",
-            "其余 %d 条结论备用，与主结论口径一致" % len(conclusions[len(top_concl):]),
+            "其余结论备用，与主结论口径一致",
             "direct",
             [short(c.get("claim", ""), 70) + "（%s）" % STRENGTH_LABEL.get(claim_strength(c), "")
              for c in conclusions[len(top_concl):]],
@@ -278,7 +279,7 @@ def main():
     if weights.get("qa", 0) > 0 and qa:
         plan["slides"].append(new_slide(
             "qa", "预期问答",
-            "预判 %d 个问题，口径与页面证据一致" % min(len(qa), 6),
+            "预判问答要点：口径与页面证据一致",
             "direct",
             ["Q: %s" % q["question"] for q in qa[:6]],
             {"takeaway": "问答口径与页面一致；被追问细节时打开备用页",
@@ -290,7 +291,7 @@ def main():
     if limits:
         plan["backup_slides"].append(new_slide(
             "backup", "局限与边界（备用）",
-            "本工作的限制：共 %d 条" % len(limits),
+            "本工作的限制（主动说明边界）",
             "direct",
             [short(l.get("text", ""), 70) for l in limits[:6]],
             {"takeaway": "备用页：主动说明限制是加分项", "strength": "direct", "tell": "", "expect_question": ""},
@@ -424,7 +425,8 @@ def build_qa(ir, plan, concerns, audience_type):
                     find_page(lambda s: s["section"] in ("conclusion", "method", "intro")) or 1,
                     "如材料未报告，如实说明")
     for x in (ir.get("qa_extra") or []):
-        ref = x.get("page_ref") or "备问"
+        ref = x.get("page_ref") if isinstance(x.get("page_ref"), int) \
+            and x.get("page_ref") > 0 else len(plan["slides"])
         add(x.get("question", ""), x.get("answer", ""), ref)
     return qa[:14]
 
