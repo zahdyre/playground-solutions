@@ -110,67 +110,119 @@
 
 ```json
 {
-  "case_id": "...", "status": "success|partial|failed",
+  "case_id": "...", "status": "success|partial|failed|blocked",
   "task_summary": "...", "goal": "...",
   "audience": {"type": "...", "prior": "...", "concerns": ["..."],
                "time_minutes": 15, "max_slides": 10},
-  "narrative": ["title","intro","method","results","conclusion","qa"],
+  "narrative": ["title","intro","method","results","limitation","conclusion","qa"],
   "slides": [{"index": 1, "title": "...", "claim": "...", "strength": "direct",
               "figure_refs": ["fig1"], "notes_file": "deck.pptx#notes"}],
+  "deliverable": {"slides": ["<slides_embed 全量内嵌：每页 no/section/role/title/claim/claim_strength/bullets/figures/notes/evidence(type+locator+quote)>"],
+                  "slides_count": 10, "embed_source": "machine",
+                  "page_plan_summary": "问题2页-方法3页-结果3页-限制1页-结论1页",
+                  "deck": "deck.pptx"},
   "coverage": {"thread": {"status": "ok", "file": "..."}, "page_structure": {...},
                "figure_binding": {...}, "narrative_logic": {...},
                "template_compliance": {...}, "export_rendering": {...}},
   "evidence_map": "<path>",
+  "gates": {"quote_gate": {"status": "enforced|skipped_not_provided|not_found|unreadable",
+                           "rows": 14, "quotes_checked": 14, "fail": 0, "fails": []},
+            "coverage_gate": {"status": "enforced", "fail_slides": 0, "warn_slides": 0},
+            "numeric_unbacked": {}, "plan_gate_verdict": "pass"},
+  "template_fit": {"status": "enforced", "match_all": true,
+                   "items": [{"item": "slide_3_layout", "template_value": "...",
+                              "applied": "...", "match": true}]},
+  "registry_evidence": {"baseline": {"mode": "baseline_no_evidence_mapping", "...": "..."},
+                        "skill": {"metrics": {"quote_verifiable_rate": 1.0, "...": "..."},
+                                  "baseline_comparison": {"reduction_rate": 0.967}}},
   "sources": [{"path": "...", "status": "read"}],
   "uncertainty": ["..."], "change_records": [{"record": "..."}],
   "verification": {"checks": [...], "warnings": [...], "failures": [...],
-                   "passed": 0, "warned": 0, "failed": 0},
+                   "passed": 0, "warned": 0, "failed": 0, "summary": {...}},
   "limits": ["..."],
   "outputs": {"deck": "...", "plan": "...", "ir": "...", "evidence_map": "...",
               "pdf": "...", "pngs": ["..."]},
+  "degrade_chain": [{"stage": "probe|build|verify|render|gain_evidence|result",
+                     "fallback": "script|degraded_...|no_renderer|not_run", "reason": null}],
   "answer": {"deck": "...", "evidence_map": "...", "preview_pdf": "...",
-             "previews": ["..."], "narrative": [...], "slides": [...]}
+             "previews": ["..."], "narrative": [...], "slides": "<内嵌>"}
 }
 ```
 
+- **主产物全量内嵌**：`deliverable.slides` 是 gate_report/verify_report 的
+  slides_embed 机器生成值，禁止手写；评审只读 result.json 即可逐页核对。
+- **闸门四态**：quote_gate/coverage_gate 的 status 必须是 enforced /
+  skipped_not_provided / not_found / unreadable 之一；未执行 ≠ 通过，须在
+  uncertainty 登记。numeric_unbacked 记录每页未回证的百分数/小数/带单位数。
+- **机检三元组**：template_fit.items 每项 {item, template_value, applied,
+  match}，由 verify 从 template_report + build_report 机器比对生成。
+- **registry_evidence**：gain_evidence.py 同输入基线 vs Skill 双跑（页证据
+  覆盖率、quote 逐字可回证率、数值有据率、相对基线人工核对削减量）。
 - **coverage 六要素同时镜像在结果根**（thread/page_structure/figure_binding/
   narrative_logic/template_compliance/export_rendering），评委按根字段取值即可。
 - **case.json 的 output_contract 字段必须全部出现在结果根**；脚本算不出的字段
   置 `missing_information` 并列入 `contract_unresolved`，由 Agent 复核时按实际
   结果填写或说明原因，禁止静默留空。
-- `status` 由 verify/渲染证据决定：deck 或 IR 缺失 → `failed`；任何 verify
-  FAIL 或缺少 PDF/PNG 预览 → `partial`；全部通过 → `success`。
+- `status` 由 verify/渲染证据决定：材料缺失无法开始 → `blocked`；deck 或 IR
+  缺失 → `failed`；任何闸门/verify FAIL 或缺少 PDF/PNG 预览 → `partial`；
+  全部通过 → `success`。
 
-## 6. 模板/起始演示文稿检查报告（template_inspect.py）
+## 6. 构建前闸门报告（verify.py PLAN → gate_report.json）
 
 ```json
 {
-  "slide_size": {"w_in": 13.33, "h_in": 7.5},
+  "mode": "plan_gate", "inputs": {"paper": {"status": "loaded"}, "plan": {"status": "loaded"}},
+  "quote_gate": {"status": "enforced", "rows": 14, "quotes_checked": 14, "fail": 0,
+                 "fails": [{"row": 5, "slide_no": 6, "reason": "quote_not_found_in_paper", "...": "..."}]},
+  "coverage_gate": {"status": "enforced", "fail_slides": 0, "warn_slides": 0},
+  "slide_coverage": [{"slide_no": 6, "section": "results", "evidence_rows": 3,
+                      "numeric_tokens": ["298K"], "numeric_unbacked": [], "verdict": "pass"}],
+  "page_hygiene": [{"slide_no": 7, "issues": ["notes_too_short"]}],
+  "slides_embed": ["<逐页合并记录，result.json 内嵌唯一来源>"],
+  "summary": {"verdict": "pass", "fail": 0, "warn": 0,
+              "quote_gate_status": "enforced", "numeric_unbacked": {},
+              "coverage_fail_slides": []}
+}
+```
+
+## 7. 模板/起始演示文稿检查报告（template_inspect.py）
+
+```json
+{
+  "ok": true,
+  "file": "...", "slide_size": {"w_in": 13.33, "h_in": 7.5},
   "n_masters": 1, "masters": [{"name": "..."}],
   "layouts": [{"index": 0, "name": "Title Slide",
                "placeholders": [{"idx": 0, "type": "CENTER_TITLE (3)", "name": "...",
                                  "x_in": 0.5, "y_in": 0.5, "w_in": 12.3, "h_in": 6.5}]}],
   "default_fonts_seen": ["..."],
   "slides": [{"index": 1, "title": "...", "notes_len": 0, "pictures": 0, "texts": ["..."]}],
-  "theme": {"part": "ppt/theme/theme1.xml", "sha256": "...", "bytes": 12345}
+  "theme": {"part": "ppt/theme/theme1.xml", "sha256": "...", "bytes": 12345,
+            "fonts": {"majorFont": {"latin": "Calibri", "ea": "宋体"},
+                      "minorFont": {"latin": "Calibri", "ea": "宋体"}},
+            "colors": {"accent1": "4F81BD", "...": "..."}}
 }
 ```
 
-用于在生成前后核对：母版数量不变、所用版式全部来自模板、主题 XML 哈希不变
-（= 配色/字体/页脚未被覆盖）。
+用于生成前后核对：母版数量不变、所用版式全部来自模板、主题 XML 哈希不变
+（= 配色/字体/页脚未被覆盖）；主题 fonts 决定 font_mode（ea 存在 →
+theme_inherit，不存在 → cjk_explicit）。python-pptx 缺失时仍输出 theme 部分
+（ok:false，退出码 0）。
 
-## 7. 构建报告（build_pptx.py --report）
+## 8. 构建报告（build_pptx.py --report）
 
 ```json
 {
-  "mode": "template|edit", "font": "Microsoft YaHei",
+  "mode": "template|edit", "font": null, "font_mode": "theme_inherit|cjk_explicit",
   "slides": [{"index": 1, "section": "...", "title": "...", "layout": "...",
               "pictures": ["fig1"], "figure_placeholders": ["fig2"]}],
   "overflows": [{"slide_title": "...", "box": "body", "what": "bullet",
                  "truncated_to": 60, "orig_len": 96}],
   "layouts_used": ["..."], "warnings": [], "saved_slides": 10,
-  "original_slide_titles": ["..."]  // 仅 edit 模式：改写前的基线
+  "n_masters_applied": 1, "theme_sha256": "ab12...",
+  "original_slide_titles": ["..."]
 }
 ```
 
-任何文本截断都必须出现在 `overflows` 里（可复核的取舍），不允许静默缩字号。
+任何文本截断都必须出现在 `overflows` 里（可复核的取舍），不允许静默缩字号；
+`n_masters_applied`/`theme_sha256` 是 template_fit 三元组的 applied 侧机器值。
