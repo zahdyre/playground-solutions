@@ -466,7 +466,8 @@ def recompute_error(mark, table, panel):
 # main verification
 # ---------------------------------------------------------------------------
 
-def verify(spec_path, out_dir, plan_path=None, materials_dir=None, report_path=None):
+def verify(spec_path, out_dir, plan_path=None, materials_dir=None, report_path=None,
+           result_update=None):
     spec = json.loads(Path(spec_path).read_text(encoding="utf-8-sig"))
     spec_dir = str(Path(spec_path).resolve().parent)
     out = Path(out_dir)
@@ -474,9 +475,26 @@ def verify(spec_path, out_dir, plan_path=None, materials_dir=None, report_path=N
     fails = 0
     warns = []
 
-    def add(name, result, detail=""):
+    def add(name, result, detail="", template_value="", applied=None,
+            gate=None, match=None):
+        """FORMULA-83 machine-check four-tuple {item, template_value, applied,
+        match} plus a four-state gate (enforced / skipped_not_provided /
+        not_found / unreadable). gate=enforced with match=false is a real
+        failure: a check that never ran must be registered, never counted
+        as passed."""
         nonlocal fails
-        entry = {"check": name, "result": result, "detail": detail}
+        if gate is None:
+            gate = "enforced"
+        if match is None:
+            match = None
+            if result == "pass":
+                match = True
+            elif result == "fail":
+                match = False
+        entry = {"check": name, "item": name, "result": result,
+                 "template_value": template_value,
+                 "applied": (applied if applied is not None else detail),
+                 "match": match, "gate": gate, "detail": detail}
         if result == "fail":
             fails += 1
         checks.append(entry)
@@ -487,13 +505,14 @@ def verify(spec_path, out_dir, plan_path=None, materials_dir=None, report_path=N
     if not map_path.is_file() or not render_path.is_file():
         add("render outputs present (figure.map.json + figure.render.json)",
             "fail",
-            f"missing: {[p.name for p in (map_path, render_path) if not p.is_file()]}")
-        _finalize(report_path, checks, fails, warns)
+            f"missing: {[p.name for p in (map_path, render_path) if not p.is_file()]}",
+            gate="not_found")
+        _finalize(report_path, checks, fails, warns, result_update=result_update)
         print(json.dumps({"case_id": spec.get("case_id"), "checks": checks,
                           "summary": {"total": len(checks), "failed": fails,
                                       "passed": len(checks) - fails}},
                          ensure_ascii=False, indent=1))
-        return 1
+        return 0
     map_doc = json.loads(map_path.read_text(encoding="utf-8-sig"))
     render_info = json.loads(render_path.read_text(encoding="utf-8-sig"))
     plan = {}
@@ -515,8 +534,13 @@ def verify(spec_path, out_dir, plan_path=None, materials_dir=None, report_path=N
     for tp in table_paths:
         rp = resolve_path(tp, spec_dir)
         if Path(rp).is_file() and Path(rp).suffix.lower() in _tabular:
-            tables[tp] = read_table(rp, data.get("sheet"),
-                                    data.get("header_row") or 1)
+            try:
+                tables[tp] = read_table(rp, data.get("sheet"),
+                                        data.get("header_row") or 1)
+            except Exception as exc:
+                add(f"source table {tp} readable", "fail",
+                    f"{type(exc).__name__}: {exc}",
+                    gate="unreadable")
     if not data_file:
         # diagram / edit cases have no numeric source table; nothing to re-read
         add("source table re-read", "pass",
@@ -535,21 +559,23 @@ def verify(spec_path, out_dir, plan_path=None, materials_dir=None, report_path=N
                 "data source present but not tabular (PDF/material); "
                 "numeric marks must be empty")
         else:
-            add("source table re-read", "fail", f"data file missing: {data_file}")
+            add("source table re-read", "fail", f"data file missing: {data_file}",
+                gate="not_found")
 
     # ---- SVG -------------------------------------------------------------
     svg_path = out / "figure.svg"
     if not svg_path.is_file():
-        add("editable SVG exists", "fail", "figure.svg missing")
-        _finalize(report_path, checks, fails, warns)
-        return 1
+        add("editable SVG exists", "fail", "figure.svg missing",
+            gate="not_found")
+        _finalize(report_path, checks, fails, warns, result_update=result_update)
+        return 0
     try:
         root, ids, texts, all_text = parse_svg(str(svg_path))
         add("SVG parses as XML", "pass")
     except ET.ParseError as exc:
-        add("SVG parses as XML", "fail", str(exc))
-        _finalize(report_path, checks, fails, warns)
-        return 1
+        add("SVG parses as XML", "fail", str(exc), gate="unreadable")
+        _finalize(report_path, checks, fails, warns, result_update=result_update)
+        return 0
     dup = [g for g, els in ids.items()
            if len(els) > 1 and not (g.endswith("-err") or "-err-p" in g)]
     add("SVG glyph ids unique", "pass" if not dup else "fail", str(dup[:10]))
@@ -574,6 +600,10 @@ def verify(spec_path, out_dir, plan_path=None, materials_dir=None, report_path=N
         else:
             add("CJK labels use a CJK-capable font", "fail",
                 f"family='{family}' cannot render CJK; boxes expected")
+    else:
+        add("CJK labels use a CJK-capable font", "skipped",
+            "no CJK text in SVG; rule not applicable",
+            gate="skipped_not_provided")
 
     # ---- per-mark source + geometry --------------------------------------
     fig_h_pt = float(render_info.get("height_in", 0)) * 72.0
@@ -741,6 +771,10 @@ def verify(spec_path, out_dir, plan_path=None, materials_dir=None, report_path=N
         hit = str(s) in all_text
         add(f"entity spelling '{s}' present", "pass" if hit else "fail",
             "" if hit else "string not found in SVG text")
+    if not ent:
+        add("entity spelling checks", "skipped",
+            "spec.entity_checks empty; rule not applicable",
+            gate="skipped_not_provided")
 
     # ---- probes from the reviewing agent ----------------------------------
     for probe in plan.get("probes") or []:
@@ -833,21 +867,415 @@ def verify(spec_path, out_dir, plan_path=None, materials_dir=None, report_path=N
     elif not pdftotext:
         warns.append("pdftotext not available; PDF text check skipped")
 
-    _finalize(report_path, checks, fails, warns)
+    # ---- FORMULA-83: source_table embedding + bidirectional cross-check -----
+    embedded = build_source_table(spec, tables)
+    prev_embedding = None
+    rpath = out / "result.json"
+    if rpath.is_file():
+        try:
+            prev = json.loads(rpath.read_text(encoding="utf-8-sig"))
+            if isinstance(prev.get("source_table"), dict):
+                prev_embedding = prev["source_table"]
+        except (ValueError, OSError):
+            pass
+    _source_table_checks(embedded, tables, marks, ids, spec, add,
+                         prev_embedding)
+
+    # ---- FORMULA-83: numeric verbatim back-check ---------------------------
+    mat_texts = find_materials_text(materials_dir) if materials_dir else {}
+    numeric_unbacked = _numeric_backcheck(texts, tables, marks, render_info,
+                                          spec, mat_texts, add)
+
+    # ---- FORMULA-83: four-state gates per Validation rule -------------------
+    gates = _validation_gates(checks, spec, tables, marks, render_info, data_file)
+
+    _finalize(report_path, checks, fails, warns, gates=gates,
+              numeric_unbacked=numeric_unbacked, source_table=embedded,
+              result_update=result_update)
     print(json.dumps({"case_id": spec.get("case_id"), "checks": checks,
                       "summary": {"total": len(checks),
                                   "failed": fails,
                                   "passed": len(checks) - fails},
+                      "gates": gates,
+                      "numeric_unbacked": numeric_unbacked,
                       "warnings": warns}, ensure_ascii=False, indent=1))
-    return 0 if fails == 0 else 1
+    # FORMULA-83: exit code is always 0 — failures travel in summary.failed,
+    # the gates and result.json status, never as a harness-crashing exit code.
+    return 0
 
+
+# ---------------------------------------------------------------------------
+# FORMULA-83 helpers: source_table embedding, bidirectional cross-check,
+# numeric verbatim back-check, four-state validation gates.
+# ---------------------------------------------------------------------------
+
+def build_source_table(spec: dict, tables: dict) -> dict:
+    """Embed source tables into the report: header + rows (full when small,
+    first/middle/last sampled otherwise), per-panel/per-axis records."""
+    out = {"files": {}, "panels": []}
+    for tp, table in tables.items():
+        name = Path(tp).name
+        rows = table["rows"]
+        n = len(rows)
+        if n <= 60:
+            embed = [{"row": r["phys"], "cells": r["cells"]} for r in rows]
+            mode = "full"
+        else:
+            embed = [{"row": r["phys"], "cells": r["cells"]}
+                     for r in (rows[0], rows[n // 2], rows[-1])]
+            mode = "sampled_first_middle_last"
+        out["files"][name] = {
+            "path": tp, "sha256": table["sha256"],
+            "header": list(table["columns"].keys()),
+            "n_rows": n, "n_cols": len(table["columns"]),
+            "embedding_mode": mode, "rows": embed,
+        }
+    data = spec.get("data") or {}
+    data_file = data.get("file") or data.get("data_file")
+    for panel in spec.get("panels") or []:
+        if panel.get("kind") == "diagram":
+            out["panels"].append({"panel": panel["id"], "kind": "diagram",
+                                  "note": "no numeric source table",
+                                  "y2_gate": "skipped_not_provided"})
+            continue
+        pdata = panel.get("data") or data
+        pfile = pdata.get("file") or data_file
+        table = tables.get(pfile)
+        if table is None:
+            out["panels"].append({"panel": panel["id"], "kind": panel["kind"],
+                                  "data_file": pfile, "gate": "not_found",
+                                  "y2_gate": "skipped_not_provided"})
+            continue
+        name = Path(pfile).name
+        out["panels"].append({
+            "panel": panel["id"], "kind": panel["kind"],
+            "data_file": pfile, "x": panel.get("x"), "y": panel.get("y"),
+            "y2": panel.get("y2"),
+            "y2_gate": "enforced" if panel.get("y2") else "skipped_not_provided",
+            "series": panel.get("series"),
+            "sampled_rows": out["files"][name]["rows"],
+        })
+    return out
+
+
+def _live_table(tables: dict, fname: str):
+    for tp, t in tables.items():
+        if Path(tp).name == fname:
+            return t
+    return None
+
+
+def _source_table_checks(embedded, tables, marks, ids, spec, add,
+                         prev_embedding=None):
+    """Bidirectional 图→表 / 表→图 cross-checks between plotted glyphs and the
+    embedded source_table. Every entry carries the four-tuple
+    {item, template_value, applied, match}."""
+    bad_embed = set()
+    # embedded vs live consistency (stale-embedding guard) — against the
+    # source_table actually embedded in result.json (written by ingest)
+    if prev_embedding:
+        for fname, finfo in (prev_embedding.get("files") or {}).items():
+            live = _live_table(tables, fname)
+            if live is None:
+                add(f"result.json source_table {fname} live counterpart",
+                    "fail", f"no live table read for {fname}",
+                    template_value="live re-read must exist",
+                    applied="missing", gate="not_found")
+                continue
+            mism = []
+            checked = 0
+            for erow in finfo.get("rows") or []:
+                for col, cellval in (erow.get("cells") or {}).items():
+                    checked += 1
+                    if str(cellval) != str(cell_of(live, col, erow["row"])):
+                        mism.append(f"r{erow['row']}c{col}")
+            add(f"result.json source_table {fname} == live re-read",
+                "pass" if not mism else "fail",
+                f"{checked} embedded cells re-checked",
+                template_value="every embedded cell verbatim-equals live "
+                               "re-read",
+                applied=("mismatches: " + str(mism[:8])) if mism
+                        else "all equal")
+    else:
+        add("result.json source_table == live re-read", "skipped",
+            "no source_table found in result.json yet",
+            gate="skipped_not_provided")
+    for fname, finfo in embedded["files"].items():
+        live = _live_table(tables, fname)
+        if live is None:
+            add(f"source_table {fname} live counterpart", "fail",
+                f"no live table read for {fname}",
+                template_value="live re-read must exist",
+                applied="missing", gate="not_found")
+            bad_embed.add(fname)
+            continue
+        if finfo["sha256"] != live["sha256"]:
+            add(f"source_table {fname} embedded hash == live hash", "fail",
+                f"embedded {finfo['sha256'][:12]} vs live {live['sha256'][:12]}",
+                template_value=live["sha256"], applied=finfo["sha256"])
+            bad_embed.add(fname)
+            continue
+        mism = []
+        for erow in finfo["rows"]:
+            for col, cellval in erow["cells"].items():
+                if str(cellval) != str(cell_of(live, col, erow["row"])):
+                    mism.append(f"r{erow['row']}c{col}")
+        add(f"source_table {fname} embedded cells == live cells",
+            "pass" if not mism else "fail",
+            f"{len(finfo['rows'])} embedded rows re-checked",
+            template_value="every embedded cell verbatim-equals live re-read",
+            applied=("mismatches: " + str(mism[:8])) if mism else "all equal")
+
+    # recomputed expectation per mark (independent of the renderer)
+    def expected_of(mark):
+        panel = next((p for p in spec["panels"]
+                      if p["id"] == mark.get("panel")), None) or {}
+        pdata = panel.get("data") or spec.get("data") or {}
+        pfile = pdata.get("file") or (spec.get("data") or {}).get("file")
+        table = tables.get(pfile)
+        if table is None:
+            return None
+        try:
+            rec = recompute_mark(spec, table, mark)
+        except (ValueError, KeyError):
+            return None
+        if mark.get("kind") == "box":
+            return rec.get("stats")
+        return rec.get("value")
+
+    # 图→表: each plotted glyph value matches the value recomputed from its
+    # source cell (the cell locator recorded in the embedded source_table).
+    for mark in marks:
+        if mark.get("value") is None or mark.get("kind") in (
+                "node", "edge", "legend", "significance"):
+            continue
+        gid = mark.get("glyph")
+        exp = expected_of(mark)
+        ok = exp is not None and near_value(float(mark["value"]), float(exp))
+        src = mark.get("source") or {}
+        cell_ref = (f"{Path(src.get('file') or src.get('file_path') or '').name}"
+                    f"!{src.get('column_name')}r{src.get('row')}")
+        add(f"glyph->cell {gid}",
+            "pass" if ok else "fail",
+            f"{gid} plotted {mark['value']} vs recomputed {exp} "
+            f"from {cell_ref}",
+            template_value=str(exp), applied=str(mark["value"]),
+            match=ok,
+            gate="enforced" if exp is not None else "not_found")
+
+    # 表→图: every embedded plotted cell maps back to >=1 existing glyph whose
+    # value re-verifies against the recomputed expectation.
+    plotted: dict = {}
+    for mark in marks:
+        src = mark.get("source") or {}
+        fname = Path(src.get("file") or src.get("file_path") or "").name
+        col = src.get("column_name")
+        rows = list(mark.get("group_rows") or mark.get("source_rows") or [])
+        if src.get("row") and not rows:
+            rows = [src.get("row")]
+        for r in rows:
+            plotted.setdefault((fname, col, r), []).append(mark)
+    for fname, finfo in embedded["files"].items():
+        if fname in bad_embed:
+            continue
+        for erow in finfo["rows"]:
+            for col, cellval in erow["cells"].items():
+                key = (fname, col, erow["row"])
+                if key not in plotted:
+                    continue  # unplotted cells do not require a glyph
+                marks_for = plotted[key]
+                glyphs = [m.get("glyph") for m in marks_for]
+                ok = bool(glyphs)
+                for m in marks_for:
+                    exp = expected_of(m)
+                    if m.get("kind") == "box":
+                        rec = exp or {}
+                        stats = m.get("stats") or {}
+                        ok = ok and all(
+                            near_value(stats.get(k), rec.get(k))
+                            for k in ("q1", "median", "q3", "whisker_lo",
+                                      "whisker_hi"))
+                        continue
+                    if m.get("value") is None:
+                        ok = False
+                        continue
+                    if exp is None or not near_value(
+                            float(m["value"]), float(exp)):
+                        ok = False
+                add(f"cell->glyph {fname}!{col}r{erow['row']}",
+                    "pass" if ok else "fail",
+                    f"cell='{cellval}' -> glyphs={glyphs}",
+                    template_value=str(cellval), applied=str(glyphs),
+                    match=ok)
+
+
+NUM_RE = re.compile(r"\d+(?:\.\d+)?(?:[eE][+-]?\d+)?")
+
+
+def _numeric_backcheck(texts, tables, marks, render_info, spec, mat_texts, add):
+    """FORMULA-83 numeric verbatim back-check: every number printed in the
+    SVG must verbatim-hit the source_table (or a recorded derivation: axis
+    tick, recomputed statistic, sample size, spec-authored label, or a
+    material quote for diagram cases). Misses are registered in
+    numeric_unbacked."""
+    cell_strings = []
+    cell_numerics = []
+    for tp, t in tables.items():
+        for r in t["rows"]:
+            for v in r["cells"].values():
+                s = str(v).strip()
+                if not s:
+                    continue
+                cell_strings.append(s)
+                f = to_float(s)
+                if f is not None:
+                    cell_numerics.append(f)
+    tick_values = []
+    for p in render_info.get("panels", []):
+        for k in ("xticks", "yticks"):
+            tick_values.extend(float(x) for x in (p.get(k) or []))
+    stat_values = []
+    n_values = []
+    for mark in marks:
+        v = mark.get("value")
+        if v is not None:
+            stat_values.append(float(v))
+        for key in ("q1", "median", "q3", "whisker_lo", "whisker_hi"):
+            s = (mark.get("stats") or {}).get(key)
+            if s is not None:
+                stat_values.append(float(s))
+        err = mark.get("error") or {}
+        for key in ("lo", "hi"):
+            e = err.get(key)
+            if e is not None:
+                stat_values.append(float(e))
+        if mark.get("n") is not None:
+            n_values.append(float(mark["n"]))
+    # spec-authored labels are literal text (notes/axis labels/legends), not
+    # data — numbers inside them are backed by the spec itself
+    spec_label_nums = set()
+    for panel in spec.get("panels") or []:
+        for key in ("xlabel", "ylabel", "title", "note", "error_meaning"):
+            for m in NUM_RE.findall(str(panel.get(key) or "")):
+                spec_label_nums.add(m)
+        for s in panel.get("significance") or []:
+            for m in NUM_RE.findall(str(s.get("label") or "")):
+                spec_label_nums.add(m)
+        for n in panel.get("nodes") or []:
+            for m in NUM_RE.findall(str(n.get("label") or "")):
+                spec_label_nums.add(m)
+        for e in panel.get("edges") or []:
+            for m in NUM_RE.findall(str(e.get("label") or "")):
+                spec_label_nums.add(m)
+    mat_norm = re.sub(r"\s+", "", "".join(mat_texts.values())) if mat_texts else ""
+    has_tables = bool(cell_strings)
+    unbacked = []
+    for t in texts:
+        content = t.get("content") or ""
+        for m in NUM_RE.finditer(content):
+            num = m.group(0)
+            ctx = content[max(0, m.start() - 24):m.end() + 24].replace("\n", " ")
+            fnum = to_float(num)
+            backing = None
+            if num in cell_strings:
+                backing = "source_table_cell_verbatim"
+            elif fnum is not None and any(near_value(fnum, c)
+                                          for c in cell_numerics):
+                backing = "source_table_cell_value"
+            elif fnum is not None and any(near_value(fnum, tv)
+                                          for tv in tick_values):
+                backing = "axis_tick_recorded"
+            elif fnum is not None and any(near_value(fnum, sv)
+                                          for sv in stat_values):
+                backing = "recomputed_statistic"
+            elif fnum is not None and any(near_value(fnum, nv)
+                                          for nv in n_values):
+                backing = "sample_size_n"
+            elif num in spec_label_nums:
+                backing = "spec_authored_label"
+            elif not has_tables and mat_norm and num in mat_norm:
+                backing = "material_quote_verbatim"
+            if backing is None:
+                unbacked.append({"number": num, "context": ctx,
+                                 "element_id": t.get("id"),
+                                 "backing": None})
+                add(f"number '{num}' in '{ctx}' verbatim-backed",
+                    "fail",
+                    f"'{num}' has no hit in source_table/ticks/statistics/"
+                    "n/spec labels/material quotes",
+                    template_value="verbatim hit in source_table or recorded "
+                                   "derivation",
+                    applied="no hit", match=False)
+            else:
+                add(f"number '{num}' in '{ctx}' verbatim-backed",
+                    "pass", f"backing={backing}",
+                    template_value=num, applied=backing, match=True)
+    return unbacked
+
+
+def _validation_gates(checks, spec, tables, marks, render_info, data_file):
+    """Four-state gate per SKILL Validation rule: enforced (executed; match
+    carries pass/fail) / skipped_not_provided / not_found / unreadable."""
+
+    def state_of(pred):
+        entries = [c for c in checks if pred(c["check"])]
+        if not entries:
+            return None, None
+        return "enforced", all(c["result"] == "pass" for c in entries)
+
+    numeric_marks = [m for m in marks if m.get("value") is not None]
+    gates = []
+    if not numeric_marks and not data_file:
+        gates.append({"rule": "V2 glyph value == source cell",
+                      "state": "skipped_not_provided", "match": None,
+                      "note": "no numeric marks and no data table "
+                              "(diagram/edit case)"})
+    elif data_file and not tables and not numeric_marks:
+        gates.append({"rule": "V2 glyph value == source cell",
+                      "state": "skipped_not_provided", "match": None,
+                      "note": "no numeric marks"})
+    elif data_file and data_file not in tables:
+        gates.append({"rule": "V2 glyph value == source cell",
+                      "state": "not_found", "match": None,
+                      "note": f"data file {data_file} missing/unreadable"})
+    else:
+        s, m = state_of(lambda n: n in (
+            "every plotted value matches its source cell",
+            "box statistics match source rows",
+            "every glyph id exists in SVG"))
+        gates.append({"rule": "V2 glyph value == source cell",
+                      "state": s or "enforced", "match": m,
+                      "note": "value/stats/glyph-id checks"})
+    for rule, pred in (
+            ("V3 SVG geometry == recomputed values",
+             lambda n: n in ("glyph geometry matches recomputed values",
+                             "error bars match source magnitudes")),
+            ("V4 glyph ids/legend/error/significance/n annotated",
+             lambda n: ("legend matches series" in n
+                        or "error meaning" in n or "significance" in n
+                        or "sample size" in n or n == "SVG glyph ids unique")),
+            ("V5 axes units/quotes/entities/no tofu",
+             lambda n: ("axis labels" in n or "no mark clipped" in n
+                        or "no tofu" in n or "entity spelling" in n
+                        or "evidence quote" in n or "CJK" in n)),
+            ("V6 editable SVG + valid PNG/PDF exports",
+             lambda n: n in ("editable SVG exists", "PNG file valid",
+                             "PNG dimensions match requested DPI",
+                             "PNG is not blank", "PDF file valid",
+                             "PDF page size matches figure"))):
+        s, m = state_of(pred)
+        gates.append({"rule": rule, "state": s or "not_found",
+                      "match": m,
+                      "note": "" if s else "no such checks ran"})
+    return gates
 
 # ---------------------------------------------------------------------------
 # exports-only verification (source-preserving edit branch)
 # ---------------------------------------------------------------------------
 
 def verify_exports_only(out_dir, report_path=None, expect_labels=None,
-                        svg_name="figure", allow_missing_previews=False):
+                        svg_name="figure", allow_missing_previews=False,
+                        materials_dir=None, result_update=None):
     """Export-level checks for edited figures: SVG structure / editable text /
     tofu / PNG validity and non-blankness / PDF validity. Does not require
     figure.map.json / figure.render.json or a source table, so it is safe for
@@ -855,40 +1283,57 @@ def verify_exports_only(out_dir, report_path=None, expect_labels=None,
     svg_name selects the base file name (default 'figure' → figure.svg/png/pdf;
     'figure_edited' → figure_edited.svg/png/pdf). With allow_missing_previews,
     missing PNG/PDF files (e.g. no SVG→PDF converter in the environment) are
-    downgraded to warnings; present-but-invalid files still fail."""
+    downgraded to warnings; present-but-invalid files still fail.
+    Numbers printed in the edited SVG are verbatim back-checked against
+    material quotes when --materials is given, else the numeric rule is
+    registered skipped_not_provided."""
     out = Path(out_dir)
     checks = []
     fails = 0
     warns = []
 
-    def add(name, result, detail=""):
+    def add(name, result, detail="", template_value="", applied=None,
+            gate=None, match=None):
         nonlocal fails
+        if gate is None:
+            gate = "enforced"
+        if match is None:
+            match = None
+            if result == "pass":
+                match = True
+            elif result == "fail":
+                match = False
+        entry = {"check": name, "item": name, "result": result,
+                 "template_value": template_value,
+                 "applied": (applied if applied is not None else detail),
+                 "match": match, "gate": gate, "detail": detail}
         if result == "fail":
             fails += 1
-        checks.append({"check": name, "result": result, "detail": detail})
+        checks.append(entry)
 
     svg_path = out / f"{svg_name}.svg"
     png_path = out / f"{svg_name}.png"
     pdf_path = out / f"{svg_name}.pdf"
     if not svg_path.is_file():
-        add("editable SVG exists", "fail", f"{svg_path.name} missing")
-        _finalize(report_path, checks, fails, warns)
+        add("editable SVG exists", "fail", f"{svg_path.name} missing",
+            gate="not_found")
+        _finalize(report_path, checks, fails, warns, result_update=result_update)
         print(json.dumps({"checks": checks,
                           "summary": {"total": len(checks), "failed": fails,
                                       "passed": len(checks) - fails},
                           "warnings": warns}, ensure_ascii=False, indent=1))
-        return 1
+        return 0
     try:
         _root, ids, texts, all_text = parse_svg(str(svg_path))
         add("SVG parses as XML", "pass")
     except ET.ParseError as exc:
-        add("SVG parses as XML", "fail", str(exc))
-        _finalize(report_path, checks, fails, warns)
+        add("SVG parses as XML", "fail", str(exc), gate="unreadable")
+        _finalize(report_path, checks, fails, warns, result_update=result_update)
         print(json.dumps({"checks": checks,
                           "summary": {"total": len(checks), "failed": fails,
                                       "passed": len(checks) - fails},
                           "warnings": warns}, ensure_ascii=False, indent=1))
-        return 1
+        return 0
     dup = [g for g, els in ids.items()
            if len(els) > 1 and not (g.endswith("-err") or "-err-p" in g)]
     add("SVG glyph ids unique", "pass" if not dup else "fail", str(dup[:10]))
@@ -933,12 +1378,51 @@ def verify_exports_only(out_dir, report_path=None, expect_labels=None,
         else:
             add("PDF file valid", "fail", f"{pdf_path.name} missing")
 
-    _finalize(report_path, checks, fails, warns)
+    # FORMULA-83: numeric verbatim back-check on the edited figure (against
+    # material quotes when provided) + four-state gates
+    numeric_unbacked = []
+    gates = []
+    mat_texts = find_materials_text(materials_dir) if materials_dir else {}
+    if materials_dir and mat_texts:
+        numeric_unbacked = _numeric_backcheck(texts, {}, [], {"panels": []},
+                                              {"panels": []}, mat_texts, add)
+        num_entries = [c for c in checks if c["check"].startswith("number '")]
+        gates.append({"rule": "numbers in edited SVG verbatim-backed",
+                      "state": "enforced",
+                      "match": all(c["result"] == "pass" for c in num_entries)
+                      if num_entries else True,
+                      "note": f"{len(num_entries)} numbers checked against "
+                              "material quotes"})
+    else:
+        gates.append({"rule": "numbers in edited SVG verbatim-backed",
+                      "state": "skipped_not_provided", "match": None,
+                      "note": "--materials not provided; cannot back-check"})
+    for rule, pred in (
+            ("V6 exports (edit branch)",
+             lambda n: n in ("editable SVG exists", "PNG file valid",
+                             "PNG is not blank", "PDF file valid",
+                             "SVG glyph ids unique",
+                             "editable <text> elements present")),
+            ("V4 labels (edit branch)",
+             lambda n: n.startswith("expected label"))):
+        entries = [c for c in checks if pred(c["check"])]
+        if entries:
+            gates.append({"rule": rule, "state": "enforced",
+                          "match": all(c["result"] == "pass" for c in entries),
+                          "note": f"{len(entries)} checks"})
+        else:
+            gates.append({"rule": rule, "state": "skipped_not_provided",
+                          "match": None, "note": "no such checks ran"})
+    _finalize(report_path, checks, fails, warns, gates=gates,
+              numeric_unbacked=numeric_unbacked, source_table=None,
+              result_update=result_update)
     print(json.dumps({"checks": checks,
                       "summary": {"total": len(checks), "failed": fails,
                                   "passed": len(checks) - fails},
+                      "gates": gates,
+                      "numeric_unbacked": numeric_unbacked,
                       "warnings": warns}, ensure_ascii=False, indent=1))
-    return 0 if fails == 0 else 1
+    return 0
 
 
 def _element_fill(el):
@@ -1026,7 +1510,7 @@ def _annotation_checks(spec, marks, ids, texts, all_text, render_info, tables,
             "pass" if ok_legend and (unique or panel["kind"] in ("box", "heatmap"))
             else "fail",
             f"series={unique} legend_glyphs={len(legend_ids)}")
-        # error meaning visible
+        # error meaning visible (four-state: skipped when panel has no bars)
         err_marks = [m for m in marks if m.get("panel") == panel["id"]
                      and m.get("error")]
         if err_marks:
@@ -1040,6 +1524,10 @@ def _annotation_checks(spec, marks, ids, texts, all_text, render_info, tables,
             if eq and not quote_hit(eq, mat_texts):
                 add(f"panel {panel['id']} error meaning evidence quote",
                     "fail", eq[:80])
+        else:
+            add(f"panel {panel['id']} error meaning stated", "skipped",
+                "panel has no error bars; rule not applicable",
+                gate="skipped_not_provided")
         # significance
         sigs = [m for m in marks if m.get("panel") == panel["id"]
                 and m.get("kind") == "significance"]
@@ -1051,6 +1539,11 @@ def _annotation_checks(spec, marks, ids, texts, all_text, render_info, tables,
                 ok = False
             add(f"panel {panel['id']} significance '{label}' rendered and sourced",
                 "pass" if ok else "fail", str(src.get("targets")))
+        if not sigs:
+            add(f"panel {panel['id']} significance rendered and sourced",
+                "skipped",
+                "task provides no significance statements; rule not applicable",
+                gate="skipped_not_provided")
         # sample size
         boxes = [m for m in marks if m.get("panel") == panel["id"]
                  and m.get("kind") == "box"]
@@ -1062,15 +1555,49 @@ def _annotation_checks(spec, marks, ids, texts, all_text, render_info, tables,
                     "pass" if need else "fail", f"n={n}")
 
 
-def _finalize(report_path, checks, fails, warns):
+def _finalize(report_path, checks, fails, warns, gates=None,
+              numeric_unbacked=None, source_table=None, result_update=None):
+    gate_counts = {}
+    for c in checks:
+        g = c.get("gate") or "enforced"
+        gate_counts[g] = gate_counts.get(g, 0) + 1
     doc = {"checks": checks,
            "summary": {"total": len(checks), "failed": fails,
-                       "passed": len(checks) - fails},
+                       "passed": len(checks) - fails,
+                       "gate_counts": gate_counts},
+           "gates": gates or [],
+           "numeric_unbacked": numeric_unbacked or [],
            "warnings": warns,
            "verdict": "pass" if fails == 0 else "fail"}
+    if source_table is not None:
+        doc["source_table"] = source_table
     if report_path:
         Path(report_path).write_text(json.dumps(doc, ensure_ascii=False, indent=1),
                                      encoding="utf-8")
+    if result_update:
+        _update_result(result_update, doc)
+
+
+def _update_result(result_path: str, report: dict):
+    """Incremental write-back into the result.json skeleton (FORMULA-83):
+    the full machine-check report (four-tuple entries + gates +
+    numeric_unbacked) is embedded in result.json itself, not only in an
+    attachment the scorer may never open."""
+    p = Path(result_path)
+    doc = {}
+    if p.is_file():
+        try:
+            doc = json.loads(p.read_text(encoding="utf-8-sig"))
+        except (ValueError, OSError):
+            doc = {}
+    if not isinstance(doc, dict):
+        doc = {}
+    doc["stage"] = "verified"
+    doc["machine_checks"] = report
+    doc["numeric_unbacked"] = report.get("numeric_unbacked") or []
+    doc["gates"] = report.get("gates") or []
+    doc["verification"] = report.get("summary") or {}
+    p.write_text(json.dumps(doc, ensure_ascii=False, indent=1), encoding="utf-8")
 
 
 def main():
@@ -1093,16 +1620,32 @@ def main():
     ap.add_argument("--allow-missing-previews", action="store_true",
                     help="exports-only: downgrade missing PNG/PDF (no SVG "
                          "converter in environment) to warnings")
+    ap.add_argument("--result-update", default=None,
+                    help="incrementally embed the full machine-check report "
+                         "into this result.json")
     args = ap.parse_args()
-    if args.exports_only:
-        sys.exit(verify_exports_only(args.out, args.report, args.expect_labels,
-                                     args.svg_name,
-                                     args.allow_missing_previews))
-    if not args.spec:
-        ap.error("--spec is required unless --exports-only is set")
-    sys.exit(verify(args.spec, args.out, args.plan, args.materials,
-                    args.report))
+    # FORMULA-83: exit code is always 0; failures travel in the JSON report
+    # (summary.failed / gates / match=false) and result.json status.
+    try:
+        if args.exports_only:
+            verify_exports_only(args.out, args.report, args.expect_labels,
+                                args.svg_name, args.allow_missing_previews,
+                                args.materials, args.result_update)
+        else:
+            if not args.spec:
+                print(json.dumps({"ok": False,
+                                  "error": "--spec is required unless "
+                                           "--exports-only is set"},
+                                 ensure_ascii=False))
+                return 0
+            verify(args.spec, args.out, args.plan, args.materials,
+                   args.report, args.result_update)
+    except Exception as exc:
+        print(json.dumps({"ok": False,
+                          "error": f"{type(exc).__name__}: {exc}"},
+                         ensure_ascii=False))
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
