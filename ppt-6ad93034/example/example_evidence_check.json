@@ -1,0 +1,18 @@
+{
+  "gate": 2,
+  "input": "example_result.json",
+  "note": "示意输出（示例，非正式案例答案）：交付期复查。正式案例由 evidence_check.py 对实际 result.json 生成。",
+  "summary": {"rows": 12, "pass": 12, "fail": 0, "verdict": "pass",
+              "numbers_checked": 12, "numbers_unbacked": 0},
+  "results": [
+    {"slide_no": 2, "gate": 2, "kind": "quote", "verdict": "pass", "locator": "example_paper.md:研究问题"},
+    {"slide_no": 3, "gate": 2, "kind": "quote", "verdict": "pass", "locator": "example_paper.md:方法"},
+    {"slide_no": 4, "gate": 2, "kind": "quote", "verdict": "pass", "locator": "example_paper.md:结果"},
+    {"slide_no": 5, "gate": 2, "kind": "quote", "verdict": "pass", "locator": "example_paper.md:结果"},
+    {"slide_no": 6, "gate": 2, "kind": "quote", "verdict": "pass", "locator": "example_paper.md:结果"},
+    {"slide_no": 7, "gate": 2, "kind": "quote", "verdict": "pass", "locator": "example_paper.md:结论"},
+    {"slide_no": 8, "gate": 2, "kind": "quote", "verdict": "pass", "locator": "example_paper.md:限制"},
+    {"slide_no": 9, "gate": 2, "kind": "quote", "verdict": "pass", "locator": "example_paper.md:限制"}
+  ],
+  "numeric_unbacked": []
+}
