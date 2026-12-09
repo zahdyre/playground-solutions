@@ -1,6 +1,7 @@
-# 校验清单（六类检查点）
+# 校验清单（六类检查点 + FORMULA-83 机检结构）
 
-每次 `build` 都会对导出件运行以下检查，结果写入 `checks.json` 并汇总到 `result.json`。`fail` 必须修正；`warn` 需判断并在 `uncertainty` 中说明。
+每次渲染都会对导出件运行以下检查，结果写入 `checks.json` 并汇总到
+`result.json`。`fail` 必须修正；`warn` 需判断并在 `uncertainty` 中说明。
 
 | # | 检查点 | 校验项（checks.json 中的 id） | 做法 |
 |-|-|-|-|
@@ -12,6 +13,18 @@
 | 6 | 导出格式 | `font_coverage`、导出件信息 | 所有绘制的字符都有可用字体覆盖；PDF 字体已嵌入、尺寸正确；PNG/TIFF 分辨率与色彩模式写入 `export_files` |
 
 另有两项来源检查：`source_available`（源文件可重新读取）和 `source_version`（源文件 sha256 与渲染时一致）。它们保证校验对照的是同一版本的数据。
+
+## FORMULA-83 机检结构（写入 result.json）
+
+- **三组机检三元组**（`machine_checks`，每条 `{item, template_value, applied, match}`）：
+  - `svg_geometry_checks`：边方向与箭头/T 杠语义、区室包含、图元反算值 vs 重读源行；
+  - `svg_text_checks`：每个实体名/标签在 SVG 中逐字命中且实体名在其 source.quote 中逐字命中；
+  - `legend_checks`：图例条目 == 系列列表（顺序一致）。
+- **gate 四态**：每组带 `gate` ∈ `enforced / skipped_not_provided / not_found / unreadable`；非 `enforced` 必带 `warn:true` + `gate_note:"下游不得宣称已核对"`。**没跑 ≠ 通过。**
+- **render_evidence**：导出件逐字回读——`PNG OK ...` / `CHECK OK ...` / `PDF OK ...` 逐行嵌入，每个导出件带尺寸/bytes/sha256。
+- **numeric_unbacked**：每个渲染数字必须在数据单元格或证据 quote 里逐字命中，未命中逐条登记（含 gate_note）。
+- **registry_evidence**：本跑实测指标（覆盖率、错误数、人工核对削减量、基线对照）内嵌 gain_evidence；同目录重跑时附 `double_run` 双跑对比（关键指标 identical_metrics）。
+- **verification**：七项（契约/实体溯源/关系语义/数据一致/图例标注/可编辑与导出/诚实状态），每项 `status ∈ pass/fail/skipped`（gate 非 enforced 时该项为 `skipped`，**绝不 pass**——没跑 ≠ 通过）+ gate 四态。
 
 ## 容差说明
 
