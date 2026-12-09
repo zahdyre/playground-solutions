@@ -7,19 +7,18 @@ Usage:
       [--template-report <report.json>] [--build-report <report.json>]
       [--contract <case.json>] [--report <verify_report.json>]
 
-Checks (each pass/warn/fail):
-  IR structure, verbatim quote tracing into the extracted source text, figure
-  caption tracing, strength tags, hard slide cap, timing vs the fixed
-  audience/time budget, narrative order, one-claim-per-slide with narrative
-  role, notes completeness + non-duplication, figure binding (referenced ids
-  exist, captions verbatim, kind present), unused-figure tradeoffs, deck
-  integrity (opens, slide count, notes coverage), template compliance (same
-  master count, layouts from template only, theme part unchanged), start-deck
-  preservation, per-slide edit diff honesty (edit mode), version records
-  (numbered snapshots + change log entries), overflow honesty, CJK font
-  coverage, PDF/PNG exports, result.json contract completeness and honest
-  status.
-Exit code: 0 = pass (no failures), 1 = warn, 2 = fail.
+Checks (each pass/warn/fail). Two tiers:
+  HARD FAIL (must fix, status can never be success while one is open):
+    page cap exceeded, claim without evidence, structural diff anomalies
+    (deck slide count vs plan, missing per-slide diff / before-after in edit
+    mode, narrative order regression, contract fields missing, dishonest
+    status).
+  DEGRADABLE WARN (environment/quality; recorded in limits, does not block):
+    converter missing (PDF/PNG export), CJK font gaps, notes/bullet/strength
+    minor non-compliance, speak_seconds gaps, QA skeleton gaps.
+Exit code: 0 = pass (no hard failures), 1 = only warns, 2 = hard failure.
+The report JSON splits them as hard_failures / degradable_warnings (plus
+legacy failures/warnings keys).
 """
 import argparse
 import hashlib
@@ -40,7 +39,7 @@ CJK_RE = re.compile(r"[\u2e80-\u9fff\uf900-\ufaff\uff00-\uffef]")
 
 
 def load(p):
-    with open(p, encoding="utf-8") as f:
+    with open(p, encoding="utf-8-sig") as f:
         return json.load(f)
 
 
@@ -209,9 +208,18 @@ class Verifier:
             self.check("narrative order", True, detail="->".join(order))
         for s in slides:
             if s.get("section") != "title":
-                self.check("claim per slide", bool(s.get("claim")), "warn", detail=s.get("title"))
+                self.check("claim per slide", bool(s.get("claim")), detail=s.get("title"))
+                # hard: a claim without any backing evidence or figure is
+                # unsupported content (never allowed on the final deck).
+                has_ev = bool(s.get("evidence_refs")) or bool(s.get("figure_refs"))
+                self.check("claim has evidence", has_ev,
+                           detail="%s: claim without evidence_refs/figure_refs" % s.get("title"))
                 n = s.get("speaker_notes") or {}
                 self.check("notes per slide", bool(n.get("takeaway") and (n.get("tell") or n.get("transition"))),
+                           "warn", detail=s.get("title"))
+                # what-to-say: tell must be speakable prose, not a bullet replay
+                tell = n.get("tell", "")
+                self.check("tell is spoken word", bool(tell and len(tell.strip()) >= 8),
                            "warn", detail=s.get("title"))
                 st = s.get("claim_strength", "")
                 self.check("strength enum", st in STRENGTHS, "warn",
@@ -225,11 +233,29 @@ class Verifier:
             role = s.get("role", "")
             self.check("narrative role per slide", bool(role), "warn",
                        detail="%s: %r" % (s.get("title"), role))
-            # per-slide time allocation inside the fixed audience/time budget
-            secs = s.get("minutes") or s.get("seconds")
-            if secs is not None:
-                self.check("slide time within budget", float(secs) <= 5.0, "warn",
-                           detail="%s: %s min" % (s.get("title"), secs))
+            # time rehearsal: speak_seconds present per slide; hard fail only
+            # when the spoken total provably exceeds the fixed time budget
+            ss = s.get("speak_seconds")
+            self.check("speak_seconds per slide", isinstance(ss, (int, float)) and ss > 0,
+                       "warn", detail="%s: %r" % (s.get("title"), ss))
+        # fixed time budget: sum of speak_seconds <= time_minutes * 60
+        ttl = sum(s.get("speak_seconds", 0) or 0 for s in slides)
+        have_all = all(isinstance(s.get("speak_seconds"), (int, float)) and s.get("speak_seconds", 0) > 0
+                       for s in slides)
+        budget = float(p.get("time_minutes", 0) or 0) * 60
+        if have_all and budget > 0:
+            self.check("spoken time fits budget", ttl <= budget * 1.02,
+                       detail="total %d s vs budget %d s" % (ttl, budget))
+        else:
+            self.check("spoken time fits budget", False, "warn",
+                       detail="total %d s vs budget %d s (speak_seconds incomplete)" % (ttl, budget))
+        # Q&A skeleton: at least 3 entries, each with direct/evidence_page/limit
+        qa = p.get("qa") or []
+        self.check("qa count >= 3", len(qa) >= 3, "warn", detail="%d qa" % len(qa))
+        missing_skel = [q.get("q", "?") for q in qa
+                        if not (q.get("direct") and q.get("evidence_page") and q.get("limit"))]
+        self.check("qa 30s skeleton", not missing_skel, "warn",
+                   detail=("missing direct/evidence_page/limit: %s" % ", ".join(missing_skel)) if missing_skel else "ok")
 
     def _notes_not_duplicate(self, s):
         n = s.get("speaker_notes") or {}
@@ -275,7 +301,8 @@ class Verifier:
         self.check("deck opens", True)
         got = len(list(prs.slides))
         want = len(self.plan.get("slides") or [])
-        self.check("deck slide count", got >= want, "warn",
+        # structural diff anomaly = hard fail: the deck must match the plan
+        self.check("deck slide count", got >= want,
                    detail="got %d, plan %d (+backup %d)" % (got, want, len(self.plan.get("backup_slides") or [])))
         notes = 0
         for s in prs.slides:
@@ -351,7 +378,7 @@ class Verifier:
             kept = len(list(prs.slides))
             orig = len(base["slides"])
             self.check("edit mode slide delta", abs(kept - orig) <= max(2, orig),
-                       "warn", detail="deck %d -> %d slides" % (orig, kept))
+                       detail="deck %d -> %d slides" % (orig, kept))
             lost = 0
             for i, base_s in enumerate(base["slides"]):
                 if i >= kept:
@@ -419,7 +446,7 @@ class Verifier:
             self.check("edit mode changed slides have before/after",
                        all(d.get("title_before") is not None and d.get("title_after")
                            for d in changed) if changed else True,
-                       "warn", detail="%d rewrites" % len(changed))
+                       detail="%d rewrites" % len(changed))
             # version records: numbered snapshots must exist on disk
             snap = br.get("version_snapshot")
             entry = br.get("version_entry")
@@ -479,6 +506,28 @@ class Verifier:
         ver = r.get("verification") or []
         n = len(ver) if isinstance(ver, (list, dict)) else -1
         self.check("verification list", n >= 5, "warn", detail="%d entries" % n)
+        # edit mode: the per-page before/after comparison table is a MAIN-FLOW
+        # deliverable of result.json change_records (page number, what changed,
+        # what was kept) - its absence is a hard fail.
+        if r.get("mode") == "edit":
+            cr = r.get("change_records") or []
+            pp = []
+            for c in cr:
+                if isinstance(c, dict) and isinstance(c.get("per_page"), list):
+                    pp.extend([x for x in c["per_page"] if isinstance(x, dict)])
+            br = self.build_report
+            diffs = br.get("per_slide_diff") or []
+            rewrites = sum((d.get("count") or 1) if d.get("action") == "delete_tail" else 1
+                           for d in diffs if d.get("action") in ("rewrite", "add_slide", "delete_tail"))
+            self.check("change_records per-page table (edit)", bool(pp),
+                       detail="%d per_page rows in result.json" % len(pp))
+            ok_rows = all(x.get("slide") is not None and (x.get("changed") or x.get("kept"))
+                          for x in pp)
+            self.check("per-page rows carry slide/changed/kept", ok_rows, "warn",
+                       detail="%d rows" % len(pp))
+            if pp:
+                self.check("per-page table covers edited slides", len(pp) >= rewrites,
+                           "warn", detail="%d rows vs %d diffs" % (len(pp), rewrites))
         # output_contract fields from case.json
         if self.contract:
             oc = self.contract.get("output_contract") or self.contract.get("outputs") or {}
@@ -522,20 +571,27 @@ def main():
     v = Verifier(a)
     v.run()
     report = {"checks": v.checks, "warnings": v.warnings, "failures": v.failures,
-              "passed": len(v.checks), "warned": len(v.warnings), "failed": len(v.failures)}
+              "hard_failures": v.failures, "degradable_warnings": v.warnings,
+              "passed": len(v.checks), "warned": len(v.warnings), "failed": len(v.failures),
+              "tier": "hard fail" if v.failures else ("warn-only" if v.warnings else "pass")}
     if a.report:
         with open(a.report, "w", encoding="utf-8") as f:
             json.dump(report, f, ensure_ascii=False, indent=2)
         md = a.report.rsplit(".", 1)[0] + ".md"
         with open(md, "w", encoding="utf-8") as f:
-            f.write("# verify_report\n\n- pass: %d  warn: %d  fail: %d\n\n"
-                    % (len(v.checks), len(v.warnings), len(v.failures)))
+            f.write("# verify_report\n\n- tier: %s（hard fail = 必须修复；warn = 可降级，记入 limits）\n\n"
+                    "- pass: %d  warn: %d  fail: %d\n\n"
+                    % (report["tier"], len(v.checks), len(v.warnings), len(v.failures)))
             for x in v.checks:
                 f.write("- [pass] %s\n" % x["check"])
-            for x in v.warnings:
-                f.write("- [warn] %s — %s\n" % (x["check"], x.get("detail", "")))
-            for x in v.failures:
-                f.write("- [fail] %s — %s\n" % (x["check"], x.get("detail", "")))
+            if v.failures:
+                f.write("\n## 硬伤项（fail，status 不得 success）\n\n")
+                for x in v.failures:
+                    f.write("- [fail] %s — %s\n" % (x["check"], x.get("detail", "")))
+            if v.warnings:
+                f.write("\n## 可降级项（warn，记录进 limits 即可）\n\n")
+                for x in v.warnings:
+                    f.write("- [warn] %s — %s\n" % (x["check"], x.get("detail", "")))
     print(json.dumps(report, ensure_ascii=False, indent=2))
     if v.failures:
         return 2
