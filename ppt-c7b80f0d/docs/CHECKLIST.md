@@ -10,18 +10,31 @@
 - [ ] README.md 含「评分维度 → 对应产出」对照表。
 - [ ] 无任何账号凭证 / API Key 写入提交文件。
 
-## 功能自测（example 全链路）
+## 功能自测（example 全链路，正例 + 负例）
 
 - [ ] pdf_extract.py：文本 + 页图 + 图裁切 + 题注扫描，meta 诚实记录工具链。
-- [ ] template_inspect.py：母版/版式/占位符/主题哈希报告完整。
-- [ ] plan_deck.py：页数 ≤ max_slides（硬上限）；一页一主张；备注与页面文字
-      不重复；取舍记录完整。
-- [ ] build_pptx.py：模板模式不改母版/主题；edit 模式原位改写并保留非文本
-      形状；图有文件则插图+图注，无文件则占位注明；溢出全部记录。
+- [ ] template_inspect.py：母版/版式/占位符几何/主题哈希 + 主题字体（major/
+      minor latin+ea）/accent 配色报告完整；无 python-pptx 时仍输出主题部分
+      （ok:false）且退出码 0。
+- [ ] plan_deck.py：页数 ≤ max_slides（硬上限）；限制页在主线（不在备用）；
+      一页一主张；备注与页面文字不重复；取舍记录完整。
+- [ ] verify.py PLAN 闸门：quote 逐字回证（改一个 quote → quote_not_found_in_paper
+      fail）；数字回证（删 quote → numeric_unbacked 登记）；证据覆盖（内容页无
+      证据 → coverage_fail）；缺 --paper → skipped_not_provided；缺 plan →
+      inputs.plan=not_found；**所有情形退出码恒 0**。
+- [ ] build_pptx.py：模板模式不改母版/主题；edit 模式原位改写并保留非文本形状；
+      图有文件则插图+图注，无文件则占位注明；溢出全部记录；font_mode 记录
+      theme_inherit / cjk_explicit；python-pptx 缺失/模板缺失 → ok:false 报告 +
+      退出码 0。
 - [ ] render_preview.py：PDF/PNG 存在或如实告警（无转换器时）。
-- [ ] verify.py：0 fail（warn 逐条可解释）。
-- [ ] compose_result.py：output_contract 字段全部镜像；status 与 verify 一致；
-      coverage 六要素在 coverage 与结果根各一份；answer 块可取到主交付物。
+- [ ] verify.py 构建后：0 fail（warn 逐条可解释）；template_fit 三元组 match_all。
+- [ ] SKILL.md 内嵌最小 pptx 代码直抄运行成功（产出可打开 pptx、备注齐全）。
+- [ ] compose_result.py：deliverable.slides 全量内嵌（每页 title/claim/bullets/
+      figures/notes/evidence）；gates 四态；numeric_unbacked；template_fit；
+      registry_evidence（基线 vs Skill 双跑指标+削减率）；degrade_chain；
+      output_contract 字段全部镜像；status 与 verify 一致；coverage 六要素在
+      coverage 与结果根各一份；answer 块可取到主交付物。
+- [ ] gain_evidence.py：--baseline 与 --write 双跑均可执行、退出码 0。
 
 ## 每案例运行前的核对
 
@@ -30,4 +43,5 @@
 - [ ] 论文 PDF 用实际提取文本（无预解析层）；扫描件才 OCR。
 - [ ] 每个引用数字在 quote 里出现；图/表题注逐字；示意图标 kind=schematic。
 - [ ] 听众/时长/页数约束写进 config.json；模板或起始 deck 路径写对。
-- [ ] 运行超时/预算不足：交付已完成 partial，写明 limits，绝不标 success。
+- [ ] 熔断：48 次模型请求 / 700 秒即定稿交付；status 由自检证据决定，绝不
+      乐观标 success；运行超时/预算不足交付 partial 并写明 limits。
