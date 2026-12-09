@@ -1,4 +1,4 @@
-# Schema：内容 IR / 配置 / 规划 / 结果（v1.0）
+# Schema：内容 IR / 配置 / 规划 / 结果（v2.0）
 
 全部为 UTF-8 JSON。字段中凡涉及材料内容的（quote、claim、数字）必须逐字来自
 输入材料；`evidence.quote` 是材料原文片段，`evidence.source_loc` 形如
@@ -102,53 +102,118 @@ conclusion→qa→backup、tradeoffs、qa≥3）。`speaker_notes.tell` 写本�
 }
 ```
 
-## 4. 案例结果（result.json）
+## 4. 案例结果（result.json，骨架先行 + 全量内嵌）
+
+第 1 步先写骨架（output_contract 全字段 + `status:"in_progress"` + 空
+verification/machine_check/numeric_unbacked/registry_evidence），之后每步增量
+写回。**主产物全量内嵌本文件**：评审只读 result.json 就能完整复核，附件只作
+副本。最终形态：
 
 ```json
 {
   "case_id": "<case_id>",
-  "status": "success|partial|failed",
+  "status": "success|partial|failed（由 machine_check 决定，success 只在此刻写）",
   "goal": "...",
   "audience": {"type": "...", "prior": "...", "concerns": ["..."]},
-  "narrative": ["title", "intro", "method", "results", "conclusion", "qa"],
-  "slides": [{"index": 1, "title": "...", "claim": "...", "strength": "direct",
-              "evidence_refs": ["r1"], "figure_refs": ["fig1"],
-              "notes_file": "deck.pptx#notes"}],
   "coverage": {
     "thread": {"status": "ok", "file": "ir.json"},
     "page_structure": {"status": "ok", "file": "plan.json"},
-    "figure_binding": {"status": "ok", "file": "evidence_map.json"},
-    "narrative_logic": {"status": "ok", "file": "plan.md"},
+    "figure_binding": {"status": "ok", "file": "plan.json"},
+    "narrative_logic": {"status": "ok", "file": "plan.json"},
     "template_compliance": {"status": "ok", "file": "deck.pptx"},
-    "export_rendering": {"status": "ok", "file": "preview/render_report.json"}
+    "export_rendering": {"status": "ok|pdf_only_no_png|no_renderer", "file": "preview/render_report.json"}
   },
   "thread": "<论文主线一句话>",
-  "page_structure": "ir.json",
-  "figure_binding": "evidence_map.json",
-  "narrative_logic": "plan.md",
-  "template_compliance": "deck.pptx",
+  "page_structure": "plan.json", "figure_binding": "plan.json",
+  "narrative_logic": "plan.json", "template_compliance": "deck.pptx",
   "export_rendering": "preview/render_report.json",
-  "evidence_map": "<path>",
+  "deliverable": {
+    "goal": "...",
+    "audience": {"type": "...", "prior": "...", "concerns": ["..."]},
+    "adaptation": [{"decision": "...", "because": "...", "from": "audience|duration|evidence", "moved_to": "backup"}],
+    "slides": [
+      {"index": 3, "section": "results", "title": "...", "claim": "...",
+       "strength": "direct", "bullets": ["..."],
+       "evidence": [{"id": "r1", "quote": "...", "source_loc": "paper.pdf:第4页"}],
+       "figures": [{"id": "fig1", "caption": "...", "source_loc": "..."}],
+       "notes": {"takeaway": "...", "tell": "<30秒口语>", "expect_question": "...",
+                 "speak_seconds": 81},
+       "is_title": false, "is_backup": false}
+    ],
+    "qa": [
+      {"question": "...", "answer": "...",
+       "pointer": {"page_ref": 5, "evidence_page": 5},
+       "backup": {"limit": "<一句边界>", "backup_slide": null},
+       "skeleton": {"direct": "...", "evidence_page": 5, "limit": "..."}}
+    ]
+  },
+  "evidence_map": {"schema": "evidence_map/1.0", "pages": [
+    {"slide": 3, "title": "...", "claim": "...", "strength": "direct",
+     "evidence": [{"id": "r1", "quote": "...", "source_loc": "..."}],
+     "figures": [{"id": "fig1", "caption": "...", "source_loc": "..."}]}
+  ]},
+  "talkplan": {
+    "duration_min": 10, "budget_seconds": 600,
+    "main_slides": 8, "backup_slides": 2, "title_seconds": 30,
+    "section_sum_seconds": {"intro": 81, "method": 162, "...": "..."},
+    "slide_sum_seconds": 597, "declared_total_seconds": 597,
+    "per_slide_mean_seconds": 74.6, "qa_count": 5, "checks_target": 19,
+    "machine_status": "pass"
+  },
+  "machine_check": {
+    "summary": {"total": 19, "enforced": 19, "passed": 19, "failed": 0,
+                "skipped_not_provided": 0, "not_found": 0, "unreadable": 0,
+                "status": "pass"},
+    "checks": [
+      {"item": "C13 numbers_verbatim_in_quotes",
+       "template_value": "页内每个数字（claim+bullets）必须在该页 evidence quote 中逐字出现",
+       "applied": "页内数字全部在 quote 中逐字命中",
+       "state": "enforced", "match": true, "result": "pass"}
+    ],
+    "numeric_unbacked": [],
+    "status": "pass"
+  },
+  "numeric_unbacked": [],
+  "registry_evidence": {
+    "baseline": {"label": "...", "pages_main": 9, "pages_compliant": false,
+                 "evidence_coverage": "0/11 页带逐字证据", "self_check_passes": "9/15",
+                 "requests": 1},
+    "skill": {"label": "...", "pages_main": 7, "pages_compliant": true,
+              "evidence_coverage": "8/10 页带逐字证据", "self_check_passes": "18/19",
+              "requests": 8},
+    "delta": {"pages_compliant_gain": true, "evidence_coverage_gain": "0→8 页带证据",
+              "self_check_passes_gain": "+9（9/15 → 18/19）", "requests_skill": 8},
+    "method": "基线=同案例同 IR 朴素铺排过同一套 19 门；Skill=交付 plan 过同一套门..."
+  },
   "sources": [{"path": "...", "version": "...", "status": "read"}],
   "uncertainty": ["<不确定点与处置>"],
   "change_records": [{"step": "...", "change": "...", "reason": "...", "basis": "..."}],
-  "verification": [{"check": "...", "result": "pass|warn|fail", "detail": "..."}],
+  "verification": [{"check": "C13 ...", "result": "pass|fail|<四态>", "detail": "..."}],
   "limits": ["<未完成/降级项>"],
   "outputs": {"pptx": "...", "pdf": "...", "pngs": ["..."], "plan": "...", "ir": "..."}
 }
 ```
 
-coverage 六要素同时镜像在结果根（thread/page_structure/figure_binding/
-narrative_logic/template_compliance/export_rendering），评委按根字段取值即可。
+- 机检三元组：每项 `{item, template_value, applied, match}` + 闸门四态
+  `enforced`（跑了，match=true 通过 / false 失败）/
+  `skipped_not_provided` / `not_found` / `unreadable`。**没跑的规则登记状态，
+  绝不默认通过。**
+- 数字逐字回证：页内每个数字必须在 quote 里逐字命中；未命中的进
+  `numeric_unbacked`（含 slide/token/in_quote/in_source）。
+- coverage 六要素同时镜像在结果根（thread/page_structure/figure_binding/
+  narrative_logic/template_compliance/export_rendering），评委按根字段取值即可。
+- `status` 由 machine_check 决定：verify.py --embed-result 自动把 in_progress
+  定稿（19/19 enforced pass → success；有 fail → partial/failed；success 配
+  fail 自动降 partial）。verify.py 退出码恒 0，结论只在 JSON 里。
 
-## 5. 页级证据映射（evidence_map.json）
+## 5. 页级证据映射（evidence_map.json，已内嵌 result.json.evidence_map）
 
 ```json
 {
   "schema": "evidence_map/1.0",
   "pages": [
     {"slide": 3, "title": "...", "claim": "...", "strength": "direct",
-     "evidence": [{"quote": "...", "source_loc": "paper.pdf:第4页"}],
+     "evidence": [{"id": "r1", "quote": "...", "source_loc": "paper.pdf:第4页"}],
      "figures": [{"id": "fig1", "caption": "...", "source_loc": "..."}]}
   ]
 }
