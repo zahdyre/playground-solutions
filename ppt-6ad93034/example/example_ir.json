@@ -1,0 +1,45 @@
+{
+  "schema": "academic_slides_ir/1.0",
+  "case_id": "example_case",
+  "objective": {
+    "text": "温度如何影响宽带隙钙钛矿太阳能电池的开路电压损失",
+    "evidence": {"quote": "温度如何影响宽带隙钙钛矿太阳能电池的开路电压损失", "source_loc": "example_paper.md:研究问题"}
+  },
+  "methods": [
+    {"label": "双温度点测量", "detail": "在 298 K 与 240 K 测量开路电压损失，并提取 R_rec 与 R_series",
+     "evidence": {"quote": "在 298 K 与 240 K 两个温度点测量开路电压损失，并提取复合电阻 R_rec 与串联电阻 R_series", "source_loc": "example_paper.md:方法"}}
+  ],
+  "results": [
+    {"id": "r1", "claim": "240 K 时开路电压损失 0.32 V，高于 298 K 时的 0.23 V",
+     "value": "0.32 V vs 0.23 V", "figures": ["fig1"], "strength": "direct",
+     "evidence": {"quote": "298 K 时开路电压损失为 0.23 V；240 K 时开路电压损失为 0.32 V", "source_loc": "example_paper.md:结果"}},
+    {"id": "r2", "claim": "复合电阻 R_rec 从 298 K 的 1.0 相对值下降到 240 K 的 0.5 相对值",
+     "value": "1.0 -> 0.5", "figures": ["fig2"], "strength": "direct",
+     "evidence": {"quote": "复合电阻 R_rec 从 298 K 的 1.0 相对值下降到 240 K 的 0.5 相对值", "source_loc": "example_paper.md:结果"}},
+    {"id": "r3", "claim": "串联电阻 R_series 在降温过程中保持接近 1.0 相对值",
+     "value": "约 1.0", "figures": ["fig2"], "strength": "direct",
+     "evidence": {"quote": "串联电阻 R_series 在降温过程中保持接近 1.0 相对值", "source_loc": "example_paper.md:结果"}}
+  ],
+  "limits": [
+    {"label": "温度点有限", "detail": "仅 298 K 与 240 K 两点，中间温度趋势未测量",
+     "evidence": {"quote": "仅覆盖 298 K 与 240 K 两个温度点，中间温度的趋势未测量", "source_loc": "example_paper.md:限制"}}
+  ],
+  "conclusions": [
+    {"id": "c1", "claim": "开路电压损失随温度下降而增大，与 R_rec 下降一致；R_series 不是主因",
+     "strength": "direct",
+     "evidence": {"quote": "开路电压损失随温度下降而增大，与复合电阻 R_rec 的下降一致；串联电阻 R_series 的变化不是主要原因", "source_loc": "example_paper.md:结论"}}
+  ],
+  "figures": [
+    {"id": "fig1", "caption": "图 1 两个温度点（298 K 与 240 K）的开路电压损失箱线图", "kind": "data", "source_loc": "example_paper.md:图 1 题注"},
+    {"id": "fig2", "caption": "图 2 复合电阻 R_rec 与串联电阻 R_series 随温度的变化", "kind": "data", "source_loc": "example_paper.md:图 2 题注"}
+  ],
+  "tables": [
+    {"id": "tab1", "caption": "表 1 各温度点的开路电压损失、复合电阻与串联电阻数值", "source_loc": "example_paper.md:表 1 题注"}
+  ],
+  "terms": [
+    {"term": "开路电压损失", "evidence": {"quote": "开路电压损失随温度下降而增大", "source_loc": "example_paper.md:结论"}}
+  ],
+  "uncertainty": [
+    {"item": "中间温度趋势", "handling": "材料未给出；页面不写中间温度数值，问答备用页说明两点限制"}
+  ]
+}
