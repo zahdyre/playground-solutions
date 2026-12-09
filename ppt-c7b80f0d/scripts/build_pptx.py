@@ -4,7 +4,7 @@
 Usage:
   python3 build_pptx.py --plan <plan.json> --out <deck.pptx>
       [--template <t.pptx> | --start-deck <s.pptx>]
-      [--images <dir>] [--font <name|auto>] [--report <build_report.json>]
+      [--images <dir>] [--font auto|theme|<name>] [--report <build_report.json>]
 
 Modes:
   --template   : open the template and add slides using ONLY its existing
@@ -15,6 +15,17 @@ Modes:
                  are rewritten (title/body/notes), non-text shapes (pictures,
                  logos, decorations) are kept, slides are added/deleted to
                  match the plan length. Layouts/masters are untouched.
+
+Font policy (real theme inheritance):
+  --font auto   : with a template/start-deck whose theme fontScheme has an
+                 East-Asian (ea) typeface -> font_mode="theme_inherit", NO
+                 explicit typeface is written anywhere (change the theme and
+                 the whole deck changes font/color). If the theme has no ea
+                 font -> font_mode="cjk_explicit" with a detected CJK font.
+  --font theme  : force theme inheritance (no explicit typefaces).
+  --font <name> : force an explicit font everywhere.
+  The chosen mode is recorded in the build report; verify.py template_fit
+  checks the triplet {item, template_value, applied, match}.
 
 Per-slide content: title, claim (first, bold), <=5 bullets, per-figure
 caption line + source loc, figure images when available under --images
@@ -28,28 +39,33 @@ line x lines at the used font size); overflowing bullets are truncated with
 title 20pt, body 14pt - if a box cannot hold the content even at that size,
 the overflow is reported instead of shrinking further.
 
-CJK: --font auto picks the first available of Microsoft YaHei / Noto Sans
-CJK SC / Source Han Sans SC / SimHei / WenQuanYi Zen Hei / Arial Unicode MS
-(fc-list on POSIX, C:\\Windows\\Fonts on Windows); latin + east-asian
-typefaces are both set so the deck survives a machine switch.
+Exit code is ALWAYS 0 (FORMULA-83): a missing python-pptx or missing
+template is reported in the build report / stdout JSON, never crashes the
+harness session; the SKILL degradation chain (embedded code -> HTML ->
+text outline) takes over.
 """
 import argparse
+import hashlib
 import json
 import os
 import re
 import subprocess
 import sys
+import zipfile
+from xml.etree import ElementTree as ET
+
+A_NS = "http://schemas.openxmlformats.org/drawingml/2006/main"
 
 try:
     from pptx import Presentation
     from pptx.util import Emu, Inches, Pt
     from pptx.dml.color import RGBColor
     from pptx.enum.shapes import MSO_SHAPE, PP_PLACEHOLDER
-    from pptx.enum.text import MSO_AUTO_SIZE, PP_ALIGN
+    from pptx.enum.text import MSO_AUTO_SIZE
     from pptx.oxml.ns import qn
+    HAS_PPTX = True
 except ImportError:
-    sys.stderr.write("python-pptx not installed; run: python3 -m pip install python-pptx\n")
-    sys.exit(2)
+    HAS_PPTX = False
 
 CJK_RE = re.compile(r"[\u2e80-\u9fff\uf900-\ufaff\uff00-\uffef]")
 EMU_IN = 914400.0
@@ -73,6 +89,8 @@ def has_cjk(s):
 
 
 def set_font(run, name):
+    if not name:
+        return  # theme_inherit: no explicit typeface anywhere
     f = run.font
     f.name = name
     rPr = run._r.get_or_add_rPr()
@@ -86,6 +104,25 @@ def set_font(run, name):
         cs = rPr.makeelement(qn("a:cs"), {})
         rPr.append(cs)
     cs.set("typeface", name)
+
+
+def theme_ea_font(pptx_path):
+    """stdlib: East-Asian typeface from the file's theme fontScheme, or None."""
+    try:
+        with zipfile.ZipFile(pptx_path) as z:
+            names = [n for n in z.namelist() if n.endswith("theme1.xml") and "theme/" in n]
+            if not names:
+                return None
+            root = ET.fromstring(z.read(names[0]))
+            fs = root.find(".//{%s}fontScheme" % A_NS)
+            if fs is None:
+                return None
+            minor = fs.find("{%s}minorFont" % A_NS)
+            el = minor if minor is not None else fs.find("{%s}majorFont" % A_NS)
+            ea = el.find("{%s}ea" % A_NS) if el is not None else None
+            return ea.get("typeface") if ea is not None else None
+    except Exception:
+        return None
 
 
 def detect_font():
@@ -503,26 +540,55 @@ def main():
     ap.add_argument("--report", default="")
     a = ap.parse_args()
     plan = load_json(a.plan)
-    font = detect_font() if a.font == "auto" else a.font
     images_dir = a.images or os.path.join(os.path.dirname(os.path.abspath(a.out)), "figures")
 
-    if a.template:
-        if not os.path.exists(a.template):
-            print("ERROR: template not found: %s" % a.template, file=sys.stderr)
-            return 1
-        prs = Presentation(a.template)
-        mode = "template"
-    elif a.start_deck:
-        if not os.path.exists(a.start_deck):
-            print("ERROR: start deck not found: %s" % a.start_deck, file=sys.stderr)
-            return 1
-        prs = Presentation(a.start_deck)
-        mode = "edit"
+    if not HAS_PPTX:
+        msg = {"ok": False, "error": "python-pptx unavailable",
+               "action": "degrade: use the embedded minimal builder in SKILL.md, or HTML / text-outline levels",
+               "mode": "unavailable"}
+        if a.report:
+            with open(a.report, "w", encoding="utf-8") as f:
+                json.dump(msg, f, ensure_ascii=False, indent=2)
+        print(json.dumps(msg, ensure_ascii=False))
+        return 0  # exit always 0: degradation is driven by SKILL.md, not exit codes
+
+    src = a.template or a.start_deck
+    mode = "template" if a.template else ("edit" if a.start_deck else "blank")
+    if src:
+        if not os.path.exists(src):
+            msg = {"ok": False, "error": "template_not_found", "file": src,
+                   "action": "degrade to standalone blank deck or HTML/outline (see SKILL.md)"}
+            if a.report:
+                with open(a.report, "w", encoding="utf-8") as f:
+                    json.dump(msg, f, ensure_ascii=False, indent=2)
+            print(json.dumps(msg, ensure_ascii=False))
+            return 0
+        prs = Presentation(src)
     else:
         prs = Presentation()
-        mode = "blank"
 
-    report = {"mode": mode, "font": font, "slides": [], "overflows": [], "warnings": [],
+    # font policy: theme inheritance first (probe -> theme_inherit chain)
+    font = None
+    font_mode = "theme_inherit"
+    if a.font == "theme":
+        font_mode = "theme_inherit"
+    elif a.font != "auto":
+        font = a.font
+        font_mode = "cjk_explicit"
+    elif src:
+        ea = theme_ea_font(src)
+        if ea:
+            font = None
+            font_mode = "theme_inherit"
+        else:
+            font = detect_font()
+            font_mode = "cjk_explicit"
+    else:
+        font = detect_font()
+        font_mode = "cjk_explicit"
+
+    report = {"mode": mode, "font": font, "font_mode": font_mode, "slides": [],
+              "overflows": [], "warnings": [],
               "template": a.template, "start_deck": a.start_deck}
     if mode == "edit":
         build_edit_mode(prs, plan, font, images_dir, report)
@@ -533,11 +599,23 @@ def main():
     prs.save(a.out)
     report["saved_slides"] = len(list(prs.slides))
     report["layouts_used"] = sorted(set(s.get("layout", "") for s in report["slides"]))
+    # machine baseline for template_fit triplets (verify.py)
+    try:
+        with zipfile.ZipFile(a.out) as z:
+            masters = [n for n in z.namelist()
+                       if re.match(r"ppt/slideMasters/slideMaster\d+\.xml$", n)]
+            themes = [n for n in z.namelist() if n.endswith("theme1.xml") and "theme/" in n]
+            report["n_masters_applied"] = len(masters)
+            if themes:
+                report["theme_sha256"] = hashlib.sha256(z.read(themes[0])).hexdigest()
+    except Exception:
+        pass
     if a.report:
         with open(a.report, "w", encoding="utf-8") as f:
             json.dump(report, f, ensure_ascii=False, indent=2)
-    print(json.dumps({"saved": a.out, "mode": mode, "slides": report["saved_slides"],
-                      "font": font, "pictures": sum(len(s["pictures"]) for s in report["slides"]),
+    print(json.dumps({"ok": True, "saved": a.out, "mode": mode, "slides": report["saved_slides"],
+                      "font": font, "font_mode": font_mode,
+                      "pictures": sum(len(s["pictures"]) for s in report["slides"]),
                       "overflows": len(report["overflows"]), "warnings": len(report["warnings"])},
                      ensure_ascii=False))
     return 0
