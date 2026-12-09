@@ -1,0 +1,19 @@
+{
+  "case_id": "example_case",
+  "task": "把示例合成材料组织成 12 分钟组会汇报，改写给定的起始演示文稿（原位编辑），保留证据映射",
+  "materials": ["example_paper.md"],
+  "template": null,
+  "start_deck": "start_deck_demo.pptx",
+  "audience": "group_meeting",
+  "time_minutes": 12,
+  "max_slides": 10,
+  "output_contract": {
+    "deck": "可编辑演示文件 pptx 路径（页级结构、主张、图表、讲稿/备注、模板结果）",
+    "evidence_map": "页级证据映射文件路径（每页内容对应材料图/表/章节，引用准确）",
+    "preview_pdf": "导出渲染 PDF 预览路径（缺失时写明原因）",
+    "preview_png": "导出渲染 PNG 预览路径列表（缺失时写明原因）",
+    "slides": "逐页结构（title/claim/role/strength/evidence_refs/figure_refs/notes）",
+    "coverage": "六要素覆盖：thread/page_structure/figure_binding/narrative_logic/template_compliance/export_rendering",
+    "change_records": "修改记录（版本快照、逐页 diff、回退方式）"
+  }
+}
