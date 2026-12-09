@@ -484,7 +484,8 @@ def _line_kind(edge: dict) -> tuple:
 
 class PanelRenderer:
     def __init__(self, spec: dict, table: Table | None, style: dict,
-                 marks: list, render_info: dict, fonts: list[str]):
+                 marks: list, render_info: dict, fonts: list[str],
+                 seed: int = 83):
         self.spec = spec
         self.table = table
         self.style = style
@@ -494,6 +495,7 @@ class PanelRenderer:
         self.warnings: list[str] = fonts[1]
         self.case_id = spec.get("case_id", "unknown")
         self.panel_id = "?"
+        self.seed = seed  # deterministic RNG seed recorded in reproducibility
 
     def render(self, ax, panel: dict):
         self.panel_id = panel["id"]
@@ -737,7 +739,7 @@ class PanelRenderer:
                     m["color"] = color
                     m["y_column"] = panel["y"]
             if show_obs:
-                jitter = (np.random.default_rng(42).uniform(-0.08, 0.08, len(vals))
+                jitter = (np.random.default_rng(self.seed).uniform(-0.08, 0.08, len(vals))
                           if len(vals) > 1 else np.zeros(len(vals)))
                 obs = ax.scatter([float(xi) + j for j in jitter], vals, s=7,
                                  color="#111111", alpha=0.6, linewidths=0)
@@ -988,12 +990,14 @@ def attach_data_attrs(svg_path: str, marks: list) -> None:
 # render command
 # --------------------------------------------------------------------------
 
-def render(spec_path: str, out_dir: str) -> dict:
+def render(spec_path: str, out_dir: str, repro: bool = False,
+           result_update: str | None = None) -> dict:
     spec = json.loads(Path(spec_path).read_text(encoding="utf-8-sig"))
     spec_dir = str(Path(spec_path).resolve().parent)
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
     case_id = spec.get("case_id", "unknown")
+    seed = int((spec.get("exports") or {}).get("seed") or 83)
     style = merge_style(spec.get("style") or {})
     labels = []
     for p in spec.get("panels", []):
@@ -1060,7 +1064,7 @@ def render(spec_path: str, out_dir: str) -> dict:
                                     header_row=pdata.get("header_row") or 1)
             table = tables[key]
         pr = PanelRenderer(spec, table, style, marks, render_info,
-                           [family, font_warnings])
+                           [family, font_warnings], seed=seed)
         pr.render(ax, panel)
         if kind == "diagram":
             render_info["panels"].append({"id": panel["id"], "kind": "diagram"})
@@ -1098,6 +1102,10 @@ def render(spec_path: str, out_dir: str) -> dict:
                                     float(bbox.y1) * pt_scale]
             info["transform_matrix"] = [[float(matrix[i, j]) * pt_scale
                                          for j in range(3)] for i in range(3)]
+            # record actual tick values so verification can back-trace every
+            # printed number on the axes (numeric verbatim back-check)
+            info["xticks"] = [float(t) for t in ax.get_xticks()]
+            info["yticks"] = [float(t) for t in ax.get_yticks()]
 
     svg_path = out / "figure.svg"
     png_path = out / "figure.png"
@@ -1127,15 +1135,124 @@ def render(spec_path: str, out_dir: str) -> dict:
     render_info["pdf_path"] = "figure.pdf"
     render_info["dpi"] = dpi
     render_info["marks_count"] = len(marks)
+    render_info["random_seed"] = seed
     (out / "figure.render.json").write_text(
         json.dumps(render_info, ensure_ascii=False, indent=1), encoding="utf-8")
     print(json.dumps({"case_id": case_id, "marks": len(marks),
                       "panels": len(panels), "font": family,
+                      "random_seed": seed,
                       "outputs": ["figure.svg", "figure.png", "figure.pdf",
                                   "figure.map.json", "figure.render.json"],
                       "font_warnings": font_warnings},
                      ensure_ascii=False, indent=1))
+    if repro:
+        _reproducibility(spec_path, out_dir, seed)
+    if result_update:
+        _update_result(result_update, out_dir, case_id)
     return render_info
+
+
+# --------------------------------------------------------------------------
+# reproducibility: rerun with identical parameters and compare hashes
+# --------------------------------------------------------------------------
+
+def _sha256_bytes(b: bytes) -> str:
+    return hashlib.sha256(b).hexdigest()
+
+
+def _pdf_norm(b: bytes) -> bytes:
+    # PDF CreationDate/ModDate timestamps legitimately differ across reruns
+    return re.sub(rb"/(CreationDate|ModDate)\s*\([^)]*\)", b"", b)
+
+
+def _svg_norm(b: bytes) -> bytes:
+    # matplotlib SVG output embeds a dc:date timestamp and random hex ids for
+    # clip paths / markers (p<hash>, m<hash>) that legitimately differ across
+    # reruns; everything else must be byte-identical
+    b = re.sub(rb"<dc:date>[^<]*</dc:date>", b"<dc:date/>", b)
+    b = re.sub(rb"(?<![0-9a-fA-F])[pm][0-9a-f]{8,}(?![0-9a-fA-F])", b"idX", b)
+    return b
+
+
+def _reproducibility(spec_path: str, out_dir: str, seed: int) -> dict:
+    """Rerun the exact same render into a scratch dir and compare artifact
+    SHA-256 hashes. Records the seed and library versions. This is the
+    machine evidence that an independent rerun reproduces the same figure."""
+    import tempfile
+    out = Path(out_dir)
+    tmp = Path(tempfile.mkdtemp(prefix="scichart-repro-"))
+    try:
+        render(spec_path, str(tmp))  # second run, identical parameters
+        entries = {}
+        for name in ("figure.svg", "figure.png", "figure.pdf"):
+            a = (out / name).read_bytes()
+            b = (tmp / name).read_bytes()
+            raw = _sha256_bytes(a) == _sha256_bytes(b)
+            norm = raw
+            if name.endswith(".pdf"):
+                norm = _sha256_bytes(_pdf_norm(a)) == _sha256_bytes(_pdf_norm(b))
+            elif name.endswith(".svg"):
+                norm = _sha256_bytes(_svg_norm(a)) == _sha256_bytes(_svg_norm(b))
+            entries[name] = {"sha256_first_run": _sha256_bytes(a),
+                             "sha256_second_run": _sha256_bytes(b),
+                             "raw_identical": raw,
+                             "normalized_identical": norm}
+        spec_doc = json.loads(Path(spec_path).read_text(encoding="utf-8-sig"))
+        seed_used = int((spec_doc.get("exports") or {}).get("seed") or seed)
+        map_path = out / "figure.map.json"
+        data_sha = None
+        if map_path.is_file():
+            data_sha = json.loads(map_path.read_text(encoding="utf-8-sig")
+                                   ).get("data_sha256")
+        import numpy as _np
+        import matplotlib as _mpl
+        doc = {
+            "rerun_command": ("python sc_render.py render --spec " + spec_path
+                              + " --out " + out_dir),
+            "spec_sha256": _sha256_bytes(Path(spec_path).read_bytes()),
+            "data_sha256": data_sha,
+            "random_seed": seed_used,
+            "versions": {"python": sys.version.split()[0],
+                         "numpy": _np.__version__,
+                         "matplotlib": _mpl.__version__},
+            "artifacts": entries,
+            "normalization": "svg dc:date timestamp and matplotlib random "
+                             "hex clip/marker ids, and pdf CreationDate/"
+                             "ModDate timestamps, removed before normalized "
+                             "hash; png compared byte-for-byte",
+            "conclusion": ("identical" if all(e["normalized_identical"]
+                                               for e in entries.values())
+                           else "differs"),
+        }
+        (out / "reproducibility.json").write_text(
+            json.dumps(doc, ensure_ascii=False, indent=1), encoding="utf-8")
+        return doc
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def _update_result(result_path: str, out_dir: str, case_id: str):
+    """Incremental write-back into the result.json skeleton (FORMULA-83:
+    every pipeline stage updates result.json instead of only the final step)."""
+    p = Path(result_path)
+    doc = {}
+    if p.is_file():
+        try:
+            doc = json.loads(p.read_text(encoding="utf-8-sig"))
+        except (ValueError, OSError):
+            doc = {}
+    if not isinstance(doc, dict):
+        doc = {}
+    doc["stage"] = "rendered"
+    doc.setdefault("case_id", case_id)
+    artifacts = sorted(str(f.relative_to(out_dir)).replace("\\", "/")
+                       for f in Path(out_dir).rglob("*") if f.is_file())
+    doc["artifacts"] = artifacts
+    rep_path = Path(out_dir) / "reproducibility.json"
+    if rep_path.is_file():
+        doc["reproducibility"] = json.loads(
+            rep_path.read_text(encoding="utf-8-sig"))
+    p.write_text(json.dumps(doc, ensure_ascii=False, indent=1), encoding="utf-8")
 
 
 # --------------------------------------------------------------------------
@@ -1265,18 +1382,35 @@ def main():
     p2 = sub.add_parser("render")
     p2.add_argument("--spec", required=True)
     p2.add_argument("--out", required=True)
+    p2.add_argument("--repro", action="store_true",
+                    help="rerun with identical parameters into a scratch dir "
+                         "and record SHA-256 consistency in reproducibility.json")
+    p2.add_argument("--result-update", default=None,
+                    help="incrementally update this result.json with the "
+                         "rendered stage and reproducibility block")
     p3 = sub.add_parser("export-svg")
     p3.add_argument("svg")
     p3.add_argument("--out", required=True)
     p3.add_argument("--dpi", type=int, default=300)
     args = ap.parse_args()
-    if args.cmd == "skeleton":
-        skeleton(args.out)
-    elif args.cmd == "render":
-        render(args.spec, args.out)
-    elif args.cmd == "export-svg":
-        export_svg(args.svg, args.out, args.dpi)
+    # FORMULA-83: every script always exits 0 — failures travel inside the
+    # printed JSON (ok=false) and result.json status, never as a crash that
+    # could abort the harness run.
+    try:
+        if args.cmd == "skeleton":
+            skeleton(args.out)
+        elif args.cmd == "render":
+            render(args.spec, args.out,
+                   repro=getattr(args, "repro", False),
+                   result_update=getattr(args, "result_update", None))
+        elif args.cmd == "export-svg":
+            export_svg(args.svg, args.out, args.dpi)
+    except Exception as exc:
+        print(json.dumps({"ok": False,
+                          "error": f"{type(exc).__name__}: {exc}"},
+                         ensure_ascii=False))
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
