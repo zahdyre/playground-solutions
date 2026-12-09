@@ -67,7 +67,10 @@ inferred=基于材料合理推断；unreported=材料未报告（此时 claim �
 }
 ```
 
-## 3. 页级规划（plan.json，plan_deck.py 输出）
+## 3. 页级规划（plan.json，plan_deck.py 输出，或模型按本 schema 直接写出）
+
+模型直出时须遵守 SKILL.md 步骤 2 的规则（页数≈(time−1)/1.4、节比重按听众、
+叙事顺序 title→intro→method→results→conclusion→qa→backup、tradeoffs、qa≥3）。
 
 ```json
 {
