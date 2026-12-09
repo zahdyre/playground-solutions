@@ -17,12 +17,16 @@
       成功；用 python-pptx 重开检查页数与备注。
 - [ ] `python3 scripts/render_preview.py /tmp/deck.pptx --out-dir /tmp/prev/`
       记录转换器与告警（无转换器时如实记录即可）。
-- [ ] `python3 scripts/verify.py --ir ... --plan ... --result ... --deck ...
-      --sources example/` 结果 fail=0（warn 逐个确认合理）。
+- [ ] `python3 scripts/verify.py --ir example/example_meeting_ir.json
+      --plan <plan.json> --result example/example_meeting_result.json
+      --deck <deck.pptx> --sources example/ --artifacts <preview/>`
+      结果 fail=0（warn 逐个确认合理）。
 
 ## 案例运行时（按 SKILL.md Workflow 逐条执行）
 
 - [ ] 先读 output_contract，抠出确切文件名与字段。
+- [ ] IR/plan/result 由模型直接产出（脚本为可选加速器）；任何脚本失败按
+      阶段 3–5 降级链手工完成，绝不阻塞交付。
 - [ ] 每条 claim/数字有逐字 evidence 与 source_loc；quote 能在源文本命中。
 - [ ] 页数 ≤ 上限；时长合计 ≤ 时限；叙事顺序不回跳。
 - [ ] 每页一个 claim + 讲解备注；强度标签如实。
