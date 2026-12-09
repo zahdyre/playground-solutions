@@ -37,7 +37,8 @@
         "takeaway": "让课题组认可低温损失归因于界面复合，并同意下一步做变温表征",
         "strength": "direct",
         "tell": "开场 30 秒：一句话目标 + 听众相关性",
-        "expect_question": ""
+        "expect_question": "",
+        "speak_seconds": 30
       }
     },
     {
@@ -64,7 +65,8 @@
         "takeaway": "分离界面缺陷与体相离子迁移两类因素对开路电压损失的贡献",
         "strength": "direct",
         "tell": "为什么这个问题值得在座听众关心",
-        "expect_question": "为什么重要 / 与既有工作差别"
+        "expect_question": "为什么重要 / 与既有工作差别",
+        "speak_seconds": 81
       }
     },
     {
@@ -105,7 +107,8 @@
         "takeaway": "两步旋涂法制备 n-i-p 结构钙钛矿电池，共 24 片有效器件",
         "strength": "direct",
         "tell": "讲清'怎么做的'和'为什么这么做'，技术细节留给备用页",
-        "expect_question": "方法选择的依据"
+        "expect_question": "方法选择的依据",
+        "speak_seconds": 81
       }
     },
     {
@@ -135,7 +138,8 @@
         "takeaway": "用等效电路拟合阻抗谱，分离串联电阻、复合电阻与电容",
         "strength": "direct",
         "tell": "讲清'怎么做的'和'为什么这么做'，技术细节留给备用页",
-        "expect_question": "方法选择的依据"
+        "expect_question": "方法选择的依据",
+        "speak_seconds": 81
       }
     },
     {
@@ -189,7 +193,8 @@
         "takeaway": "温度从 298 K 降至 240 K 时，开路电压损失平均增加 45 mV",
         "strength": "direct",
         "tell": "先说结论，再指图表证据；数字必须来自材料",
-        "expect_question": "证据强度 / 对照组"
+        "expect_question": "证据强度 / 对照组",
+        "speak_seconds": 81
       }
     },
     {
@@ -241,7 +246,8 @@
         "takeaway": "界面复合电阻随温度下降明显减小，体相串联电阻变化小于 5%",
         "strength": "direct",
         "tell": "先说结论，再指图表证据；数字必须来自材料",
-        "expect_question": "证据强度 / 对照组"
+        "expect_question": "证据强度 / 对照组",
+        "speak_seconds": 81
       }
     },
     {
@@ -271,7 +277,8 @@
         "takeaway": "界面复合增强是低温开路电压损失的主要来源",
         "strength": "direct",
         "tell": "结论强度与证据匹配；明确说清边界",
-        "expect_question": "结论的适用范围与限制"
+        "expect_question": "结论的适用范围与限制",
+        "speak_seconds": 81
       }
     },
     {
@@ -294,7 +301,8 @@
         "takeaway": "问答口径与页面一致；被追问细节时打开备用页",
         "strength": "direct",
         "tell": "逐条过一遍答案；答不上的问题明确说'这一点材料未报告'",
-        "expect_question": ""
+        "expect_question": "",
+        "speak_seconds": 81
       }
     }
   ],
@@ -377,33 +385,60 @@
     {
       "question": "这一页引用的图如何解读？",
       "answer": "对照图 fig1（不同温度下的开路电压损失箱线图（第 3 页））与页内结论；数据细节见材料原文。",
-      "page_ref": 5
+      "page_ref": 5,
+      "skeleton": {
+        "direct": "对照图 fig1（不同温度下的开路电压损失箱线图（第 3 页））与页内结论；",
+        "evidence_page": 5,
+        "limit": "数据细节以材料原文为准"
+      }
     },
     {
       "question": "这个限制对结论有什么影响？",
       "answer": "降温速率为 0.5 K/min，未考察更快降温速率下的行为；在台上主动说明边界，不要回避。",
-      "page_ref": 7
+      "page_ref": 7,
+      "skeleton": {
+        "direct": "降温速率为 0.5 K/min，未考察更快降温速率下的行为；",
+        "evidence_page": 7,
+        "limit": "主动说明边界，不回避"
+      }
     },
     {
       "question": "为什么选用这个方法？",
-      "answer": "方法依据来自材料：采用两步旋涂法制备 n-i-p 结构钙钛矿电池，活性层组分为 FA0.85MA0.15PbI3，共制备 24 片有效器件。。",
-      "page_ref": 3
+      "answer": "方法依据来自材料：采用两步旋涂法制备 n-i-p 结构钙钛矿电池，活性层组分为 FA0.85MA0.15PbI3，共制备 24 片有效器件。",
+      "page_ref": 3,
+      "skeleton": {
+        "direct": "方法依据来自材料：采用两步旋涂法制备 n-i-p 结构钙钛矿电池，活性层组分为 FA0.85MA0.15PbI3，共制备 24 片有效器件。",
+        "evidence_page": 3,
+        "limit": "方法适用边界以材料说明为准"
+      }
     },
     {
       "question": "关于“风险”：",
       "answer": "进度风险与限制（见备用页局限）",
-      "page_ref": 2
+      "page_ref": 2,
+      "skeleton": {
+        "direct": "进度风险与限制（见备用页局限）",
+        "evidence_page": 2,
+        "limit": "如材料未报告，如实说明"
+      }
     },
     {
       "question": "低温测试为什么要测阻抗谱？",
       "answer": "阻抗谱可以分离复合电阻与串联电阻，从而区分界面与体相贡献（见方法 m2/m3）。",
-      "page_ref": "备问"
+      "page_ref": "备问",
+      "skeleton": {
+        "direct": "阻抗谱可以分离复合电阻与串联电阻，从而区分界面与体相贡献（见方法 m2/m3）。",
+        "evidence_page": "备问",
+        "limit": "以材料原文为准；材料未报告的如实说明"
+      }
     }
   ],
   "timing": {
     "title_minutes": 0.5,
     "per_content_slide": 1.36,
     "total": 10.02,
+    "total_seconds": 597,
+    "speak_seconds_per_content": 81,
     "backup_minutes": 0
   }
 }
