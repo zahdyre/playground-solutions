@@ -7,7 +7,7 @@ Usage:
 
 Writes (in place, preserving every existing field) the fully embedded main
 product so a grader reading result.json alone can audit the whole work:
-  deliverable.goal / audience / adaptation / slides[] / qa[]
+  deliverable.goal / audience / adaptation / slides[] / qa[] / opening / closing
       slides[]: per page  {index, section, title, claim, strength, bullets,
                            evidence[{id,quote,source_loc}],
                            figures[{id,caption,source_loc}],
@@ -145,6 +145,8 @@ def main():
         "adaptation": adaptation,
         "slides": pages,
         "qa": qa_embedded,
+        "opening": plan.get("opening", {}),
+        "closing": plan.get("closing", {}),
     }
 
     # talkplan: timing consistency numbers (节合计 = 页合计 = 声明合计 由 C11 机检)
