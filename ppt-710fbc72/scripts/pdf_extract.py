@@ -198,15 +198,24 @@ def main():
     ap.add_argument("--max-pages", type=int, default=60)
     a = ap.parse_args()
     src = a.input_file
-    if not os.path.exists(src):
-        print("ERROR: input not found: %s" % src, file=sys.stderr)
-        return 1
     os.makedirs(a.out, exist_ok=True)
+
+    def fail_and_exit0(err):
+        meta = {"input": src, "ok": False, "error": err, "exit_code": 0,
+                "note": "extraction failed; SKILL must fall back to direct "
+                "reading/OCR and record the failure honestly"}
+        with open(os.path.join(a.out, "meta.json"), "w", encoding="utf-8") as f:
+            json.dump(meta, f, ensure_ascii=False, indent=2)
+        print(json.dumps({"ok": False, "error": err}, ensure_ascii=False))
+        return 0
+
+    if not os.path.exists(src):
+        return fail_and_exit0("input not found: %s" % src)
     stem = os.path.splitext(os.path.basename(src))[0]
     ext = os.path.splitext(src)[1].lower()
     tool, text, mode = extract_text(src, a.out, stem)
     if tool is None:
-        return 1
+        return fail_and_exit0("no text extraction tool available (pdftotext/fitz)")
     if ext == ".pdf":
         n_pages = page_count_pdftotext(src)
         if n_pages == 0:
