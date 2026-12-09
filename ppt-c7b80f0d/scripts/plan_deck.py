@@ -118,6 +118,11 @@ def main():
         "qa": [],
         "timing": {},
     }
+    # limitation is part of the narrative thread: insert after results
+    if "limitation" not in plan["narrative"]:
+        plan["narrative"].insert(plan["narrative"].index("results") + 1
+                                 if "results" in plan["narrative"] else len(plan["narrative"]) - 1,
+                                 "limitation")
 
     def new_slide(section, title, claim, strength="direct", bullets=None, notes=None,
                   figure_refs=None, evidence_refs=None, result_ids=None):
@@ -265,6 +270,29 @@ def main():
              "emphasis": "", "transition": "", "expect_question": "", "backup": ""},
             evidence_refs=cut))
 
+    # ---- limitation (mainline: 提取研究问题、方法、结果和限制形成主线)
+    if limits:
+        plan["slides"].append(new_slide(
+            "limitation", "局限与边界",
+            "本工作的限制（材料原文）：共 %d 条，结论强度不超出这些边界" % len(limits),
+            "direct",
+            [short(l.get("text", ""), 70) for l in limits[:5]],
+            {"takeaway": "限制页不进备用：主动说明边界，结论与限制一起讲",
+             "strength": "direct",
+             "tell": "逐条念限制并说明每条对结论的影响范围；限制是主线的一部分",
+             "emphasis": "限制与结论页口径一致，不夸大",
+             "transition": "%s → 先交代边界，再给结论，口径才立得住" % prev_title,
+             "expect_question": "某条限制对结论的影响程度", "backup": ""},
+            evidence_refs=limits))
+        prev_title = "局限与边界"
+    for l in limits[5:]:
+        plan["backup_slides"].append(new_slide(
+            "backup", "其余限制（备用）", short(l.get("text", ""), 60), "direct",
+            [short(l.get("text", ""), 70)],
+            {"takeaway": "备用页：其余限制细节", "strength": "direct", "tell": "",
+             "emphasis": "", "transition": "", "expect_question": "", "backup": ""},
+            evidence_refs=[l]))
+
     # ---- conclusion
     n_concl = max(1, int(round(content_budget * weights.get("conclusion", 0.25))))
     top_concl = best_first(conclusions, key=lambda r: 0)[:max(1, n_concl)]
@@ -311,17 +339,6 @@ def main():
              "emphasis": "问题来自听众关切：%s" % "、".join(concerns[:3]) if concerns else "问题来自页面证据强度",
              "transition": "%s → 预判问题，收尾" % prev_title,
              "expect_question": "", "backup": ""}))
-    # ---- limits always in backup
-    if limits:
-        plan["backup_slides"].append(new_slide(
-            "backup", "局限与边界（备用）",
-            "本工作的限制：共 %d 条" % len(limits),
-            "direct",
-            [short(l.get("text", ""), 70) for l in limits[:6]],
-            {"takeaway": "备用页：主动说明限制是加分项", "strength": "direct", "tell": "",
-             "emphasis": "", "transition": "", "expect_question": "", "backup": ""},
-            evidence_refs=limits))
-
     # ---- figures never referenced -> tradeoff note
     used_figs = set()
     for s in plan["slides"]:
@@ -365,8 +382,7 @@ def _conclusion_bullets(c, audience_type, limits, goal):
         b.append("创新点与边界：相对已有工作的差别（依据材料）")
     if audience_type == "review":
         b.append("证据强度：" + STRENGTH_LABEL.get(strength_of(c), strength_of(c)))
-    if limits:
-        b.append("主要限制：" + short(limits[0].get("text", ""), 60))
+    # 限制已有主线页（limitation），结论页不复述限制细节（避免数字脱离本页 quote）
     return [x for x in b if x][:4]
 
 
