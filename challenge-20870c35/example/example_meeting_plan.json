@@ -270,6 +270,14 @@
             "quote": "界面复合增强是低温开路电压损失的主要来源。",
             "source_loc": "example_meeting.md:结论 c1"
           }
+        },
+        {
+          "id": "l1",
+          "text": "降温速率为 0.5 K/min，未考察更快降温速率下的行为",
+          "evidence": {
+            "quote": "降温速率为 0.5 K/min，未考察更快降温速率下的行为。",
+            "source_loc": "example_meeting.md:局限 l1"
+          }
         }
       ],
       "result_ids": [],
@@ -284,7 +292,7 @@
     {
       "section": "qa",
       "title": "预期问答",
-      "claim": "预判 5 个问题，口径与页面证据一致",
+      "claim": "预判问答要点：口径与页面证据一致",
       "claim_strength": "direct",
       "claim_strength_label": "直接证据",
       "bullets": [
@@ -310,7 +318,7 @@
     {
       "section": "backup",
       "title": "其余结论（备用）",
-      "claim": "其余 1 条结论备用，与主结论口径一致",
+      "claim": "其余结论备用，与主结论口径一致",
       "claim_strength": "direct",
       "claim_strength_label": "直接证据",
       "bullets": [
@@ -339,7 +347,7 @@
     {
       "section": "backup",
       "title": "局限与边界（备用）",
-      "claim": "本工作的限制：共 2 条",
+      "claim": "本工作的限制（主动说明边界）",
       "claim_strength": "direct",
       "claim_strength_label": "直接证据",
       "bullets": [
@@ -425,10 +433,10 @@
     {
       "question": "低温测试为什么要测阻抗谱？",
       "answer": "阻抗谱可以分离复合电阻与串联电阻，从而区分界面与体相贡献（见方法 m2/m3）。",
-      "page_ref": "备问",
+      "page_ref": 4,
       "skeleton": {
         "direct": "阻抗谱可以分离复合电阻与串联电阻，从而区分界面与体相贡献（见方法 m2/m3）。",
-        "evidence_page": "备问",
+        "evidence_page": 4,
         "limit": "以材料原文为准；材料未报告的如实说明"
       }
     }
