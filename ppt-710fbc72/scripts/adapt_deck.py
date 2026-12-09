@@ -754,14 +754,14 @@ def main():
         (Presentation, Emu, Inches, Pt, RGBColor, MSO_SHAPE, PP_PLACEHOLDER,
          MSO_AUTO_SIZE, qn) = _import_pptx()
     except Exception as e:
-        # zero-dependency delivery chain rung 2: stdlib minimal_pptx.py, then
+        # zero-dependency delivery chain rung 2: stdlib pptx_minimal.py, then
         # HTML/plain text; the report tells the agent exactly what to run next
         return fail_and_exit0(
             "python-pptx unavailable: %s: %s" % (type(e).__name__, e),
-            "run: python3 -m pip install python-pptx; if that fails run "
-            "python3 minimal_pptx.py --plan <plan.json> --out <deck.pptx> "
-            "--report minimal_report.json; if that fails hand-write an HTML "
-            "deck. result.json must be delivered in every case.")
+            "run: python3 pptx_minimal.py --plan <plan.json> --out <deck.pptx> "
+            "--report minimal_report.json (pure stdlib, no pptx import; the eval "
+            "sandbox has NO pip - do NOT pip install); if that fails hand-write "
+            "an HTML deck. result.json must be delivered in every case.")
 
     plan = load_json(a.plan)
     font = detect_font() if a.font == "auto" else a.font
@@ -772,7 +772,7 @@ def main():
     if not os.path.exists(a.template):
         return fail_and_exit0(
             "template not found: %s" % a.template,
-            "use academic default layout (minimal_pptx.py) and record "
+            "use academic default layout (pptx_minimal.py) and record "
             "inheritance=standalone_minimal_fallback honestly")
 
     deck_manifest = export_deck_pictures(a.start_deck, images_dir, report)
@@ -812,7 +812,7 @@ def main():
         return fail_and_exit0(
             "build failed at page %d: %s: %s" % (len(report["pages"]) + 1,
                                                  type(e).__name__, e),
-            "run minimal_pptx.py fallback or hand-write HTML; result.json "
+            "run pptx_minimal.py fallback or hand-write HTML; result.json "
             "must still be delivered")
 
     os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
@@ -821,7 +821,7 @@ def main():
     except Exception as e:
         return fail_and_exit0(
             "save failed: %s: %s" % (type(e).__name__, e),
-            "run minimal_pptx.py fallback; result.json must still be delivered")
+            "run pptx_minimal.py fallback; result.json must still be delivered")
     report["ok"] = True
     report["saved_slides"] = len(report["pages"])
     report["layouts_used"] = sorted(set(report["layouts_used"]))
