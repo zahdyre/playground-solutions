@@ -28,7 +28,8 @@
       退出码 0。
 - [ ] render_preview.py：PDF/PNG 存在或如实告警（无转换器时）。
 - [ ] verify.py 构建后：0 fail（warn 逐条可解释）；template_fit 三元组 match_all。
-- [ ] SKILL.md 内嵌最小 pptx 代码直抄运行成功（产出可打开 pptx、备注齐全）。
+- [ ] pptx_minimal.py：--plan/--outline 生成 pptx 可被 python-pptx 重新打开
+      （页数/标题/备注齐全）；无参数自检跑通（12 页示例）。
 - [ ] compose_result.py：deliverable.slides 全量内嵌（每页 title/claim/bullets/
       figures/notes/evidence）；gates 四态；numeric_unbacked；template_fit；
       registry_evidence（基线 vs Skill 双跑指标+削减率）；degrade_chain；
