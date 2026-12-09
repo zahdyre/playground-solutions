@@ -39,11 +39,12 @@
   "verification": [
     {"check": "IR 结构完整", "result": "pass", "detail": "objective/methods/results/limits/conclusions 齐全，每条有 evidence"},
     {"check": "引用溯源", "result": "pass", "detail": "17/17 quotes 在源文本逐字命中"},
-    {"check": "页数/时长/顺序", "result": "pass", "detail": "7 内容页 ≤ 8；合计 10.0 ≤ 10；顺序不回跳"},
+    {"check": "页数/时长/顺序/时间演练", "result": "pass", "detail": "7 内容页 ≤ 8；每页 speak_seconds 有值、正页合计 597 秒 ≤ 600 秒；顺序不回跳"},
     {"check": "一页一主张", "result": "pass", "detail": "8 页各有唯一 claim + 备注，强度四档合法"},
+    {"check": "备注是口语（what-to-say）", "result": "pass", "detail": "每页 tell 为可念出口的 30 秒口语，与 bullets 不复述；takeaway 与 claim 一致"},
     {"check": "图绑定", "result": "pass", "detail": "fig1/fig2 有题注与来源；tab1 用于 r3"},
-    {"check": "问答", "result": "pass", "detail": "5 条问答，有问有据有页号"},
-    {"check": "导出与契约", "result": "pass", "detail": "deck.pptx 可打开、10 页、备注 10/10；PDF/PNG 预览存在；result.json 字段齐全且 status 与自检一致"}
+    {"check": "问答", "result": "pass", "detail": "5 条问答，有问有据有页号，每条带 30 秒应答骨架（直接答→证据页号→局限边界）"},
+    {"check": "导出与契约", "result": "pass", "detail": "deck.pptx 可打开、10 页、备注 10/10（含讲时演练）；PDF/PNG 预览存在或如实告警；result.json 字段齐全且 status 与自检一致"}
   ],
   "limits": [],
   "outputs": {
