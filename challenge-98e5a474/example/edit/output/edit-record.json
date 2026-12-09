@@ -1,0 +1,25 @@
+{
+ "status": "applied",
+ "original": "C:\\Users\\22519\\.bohrium\\desktop\\prod\\sessions\\a1b51fdb-aa67-4c0e-b5f9-4c00aeb0a039\\challenge-98e5a474-submission\\example\\edit\\original.svg",
+ "edited": "C:\\Users\\22519\\.bohrium\\desktop\\prod\\sessions\\a1b51fdb-aa67-4c0e-b5f9-4c00aeb0a039\\challenge-98e5a474-submission\\example\\edit\\output\\edited.svg",
+ "original_sha256": "fddf15422f181c84aea1bd3d4ee41d742831ca12f0ddce33805bb8ce55991aa4",
+ "edited_sha256": "d4e79e76cdd8cd991961e458a3beb40ef41027fb64ed1254feb97a6579ffb215",
+ "ops": [
+  {
+   "id": "label-b",
+   "attribute": "text",
+   "before": "蛋白B",
+   "after": "蛋白 B2",
+   "source": "示例：来源材料第 2 节用名「蛋白 B2」"
+  },
+  {
+   "id": "box-b",
+   "attribute": "fill",
+   "before": "#eef4fb",
+   "after": "#e6f6e6",
+   "elements_changed": 1,
+   "source": "示例：按色规将第二实体改为绿色系"
+  }
+ ],
+ "structural_diffs_outside_edits": []
+}
