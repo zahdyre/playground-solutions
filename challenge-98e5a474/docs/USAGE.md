@@ -17,7 +17,9 @@ pip install pymupdf                     # 可选：PDF 字体嵌入检查与 PDF
 ```
 SKILL.md            Skill 本体
 presets/styles.json 期刊样式预设
-scripts/            scifig_build.py（inspect/build/audit）、svg_edit.py、
+scripts/            render_svg.py（渲染主路径：一条命令 = 出图 + 三组机检 +
+                    回证 + 增益 + result 装配，退出码恒 0）、
+                    scifig_build.py（inspect/build/audit）、svg_edit.py、
                     pdf_extract.py（全部为可选加速器）
 docs/               SCHEMA.md（spec 字段）、STYLE_PRESETS.md、CHECKLIST.md
 example/            最小示例（合成虚构数据，标明「示例，非正式案例答案」）
@@ -29,13 +31,20 @@ example/            最小示例（合成虚构数据，标明「示例，非正
 S=/skills/weekly-skill; W=/app/work/sc; OUT=/app/output
 # 1. 勘察输入：contract 字段、表格 profile、PDF 页数、可用中文字体
 python3 $S/scripts/scifig_build.py inspect --input /input --out $W/inspect.json
-# 2. 写 spec.json（唯一模型判断步骤；字段见 docs/SCHEMA.md）
-# 3. 一键出图 + 独立自检 + result.json 装配
-python3 $S/scripts/scifig_build.py build --spec $W/spec.json \
-    --case /input/case.json --out $OUT --work $W
-# 4. 打开 $OUT/<figure_id>.png 目检；有 fail 改 spec 重跑（≤3 轮）
-# 5. 核对 $OUT/result.json 的 output_contract 字段全部有值
+# 2. 写 result.json 骨架（output_contract 全部字段 + case_id + status partial）
+# 3. 写 spec.json（唯一模型判断步骤；字段见 docs/SCHEMA.md）
+# 4. 一条命令：出图 + 独立自检 + 机检三元组 + 回证 + 增益 + result.json 装配
+python3 $S/scripts/render_svg.py $W/spec.json -o $OUT/<figure_id>.svg \
+    --case /input/case.json --outdir $OUT
+# 5. 打开 $OUT/<figure_id>.png 目检；有 fail 改 spec 重跑（≤3 轮）
+# 6. 核对 $OUT/result.json：output_contract 全字段、machine_checks 三组三元组、
+#    render_evidence 逐字导出证据、numeric_unbacked、registry_evidence
 ```
+
+`render_svg.py` 单入口单出口、**退出码恒 0**：任何失败都写进 result.json 的
+status/stage/traceback，绝不以非零码中断会话。result.json 每步增量写盘
+（骨架 → 渲染 → 机检 → 证据 → 数字回证 → 增益 → 终稿），任意时刻中断盘内
+都是可评分状态。
 
 ## 三种案例类型的用法要点
 
@@ -57,8 +66,10 @@ python3 $S/scripts/scifig_build.py build --spec $W/spec.json \
 2. 误差含义（`error_type`）与任务口径一致；`n` 列画样本量；轴标签带单位。
 3. verify 从 SVG 几何反算每个图元的数值，与重读的源表行列比对（容差 0.6%
    量程）——柱高/点位/误差端点/箱四分位/热图色值逐项核对。
-4. 数值只存在于正文/图注时用 `data.inline` + `_row` 位置，并在 uncertainty
-   说明人工转录。
+4. 数值只存在于正文/图注时用 `data.inline` + `_row` 位置，并且**必须附
+   行级 `_quote`（该行数值所在原文的逐字引文）让数字逐字命中**；回证不上的
+   数字会被机检登记进 `result.json.numeric_unbacked`，需在 uncertainty 说明
+   处置。
 
 ### C. 既有图编辑（保源编辑）
 
@@ -74,11 +85,14 @@ python3 $S/scripts/scifig_build.py build --spec $W/spec.json \
 | 步骤 | 主路径 | 降级 |
 |-|-|-|
 | 提取 | pdf_extract.py / inspect | pdftotext -layout；扫描件 pdftoppm+OCR |
-| 出图 | scifig_build.py build | 模型直写分层 SVG（layer-* 分组、真文字、
-  metadata 内嵌溯源）→ cairosvg/chromium/inkscape/rsvg-convert/matplotlib
-  逐个试导出 PNG/PDF → 全失败只交付 SVG + limits |
-| 自检 | build 内置 verify | 手工按 SKILL.md Validation 七项核对并写进
-  result.json verification |
+| 出图+机检 | render_svg.py（一条命令） | 模型直写分层 SVG（layer-* 分组、
+  真文字、metadata 内嵌溯源）→ cairosvg/chromium/inkscape/rsvg-convert/
+  matplotlib 逐个试导出 PNG/PDF → 全失败只交付 SVG + limits |
+| 自检 | render_svg 内置 verify + 三组机检三元组 | 手工按 SKILL.md Validation
+  七项核对，逐项 pass/fail + gate 四态写进 result.json verification 与
+  machine_checks |
+| 数字回证 | render_svg 内置 numeric_unbacked | 手工逐个数对回材料，未回证的
+  写进 numeric_unbacked + uncertainty |
 | 定点编辑 | svg_edit.py | 模型手工改 SVG 文本 + diff 核对 + change_log |
 
 ## 适用范围与限制
@@ -93,7 +107,9 @@ python3 $S/scripts/scifig_build.py build --spec $W/spec.json \
 
 ## 可复现性
 
-同一 spec 重复 build 得到逐字节一致的 SVG（build 会验证同一运行内两次导出
-一致）；源文件 sha256 记录在 provenance，校验器对照同一版本数据。示例见
+同一 spec 重复渲染得到逐字节一致的 SVG（build 会验证同一运行内两次导出
+一致）；源文件 sha256 记录在 provenance，校验器对照同一版本数据。渲染与机检
+证据全部内嵌 result.json（machine_checks 三元组 + gate 四态、render_evidence
+逐字、numeric_unbacked、registry_evidence），评分器不开附件即可核对。示例见
 `example/`（bar_line、schematic、edit 三组，全部为合成虚构数据，已标注
 「示例，非正式案例答案」）。
