@@ -1,0 +1,314 @@
+#!/usr/bin/env python3
+"""
+sci-diagram verifier: independent self-check of IR against source materials
+and of exported artifacts. Writes verify_report.json / verify_report.md.
+Exit 0 when no FAIL, 1 when any FAIL.
+
+Usage:
+  python3 verify.py --ir ir.json --sources DIR --artifacts DIR [--out DIR]
+"""
+import argparse
+import difflib
+import json
+import os
+import re
+import subprocess
+import sys
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+TEXT_EXTS = {".txt", ".md", ".csv", ".tsv", ".json", ".tex", ".xml", ".html", ".rst"}
+PDF_EXTS = {".pdf"}
+
+KINDS = {"material_flow", "energy_flow", "signal_flow", "sequence",
+         "dependency", "loop_back", "containment"}
+
+
+def norm(s):
+    s = s.lower()
+    s = re.sub(r"[\s\u3000]+", "", s)
+    s = re.sub(r"[()（）\[\]【】{}<>«».,，。;；:：!！?？\"'‘’“”\-–—_/\\|*×xX~`@#$%^&+=·℃°μ‰]", "", s)
+    return s
+
+
+def collect_text(sources):
+    """Return {relative_path: text} for all readable material files."""
+    texts = {}
+    root = Path(sources)
+    for p in sorted(root.rglob("*")):
+        if not p.is_file():
+            continue
+        if p.suffix.lower() in PDF_EXTS:
+            txt = pdf_text(p)
+            if txt:
+                texts[str(p.relative_to(root))] = txt
+            continue
+        if p.suffix.lower() in TEXT_EXTS or p.stat().st_size < 2_000_000:
+            try:
+                texts[str(p.relative_to(root))] = p.read_text(encoding="utf-8", errors="ignore")
+            except Exception:
+                continue
+    return texts
+
+
+def pdf_text(path):
+    exe = None
+    for name in ("pdftotext",):
+        import shutil
+        exe = shutil.which(name)
+    if not exe:
+        return ""
+    try:
+        out = subprocess.run([exe, "-layout", str(path), "-"], capture_output=True,
+                             timeout=120)
+        return out.stdout.decode("utf-8", errors="ignore")
+    except Exception:
+        return ""
+
+
+def tokenize(s):
+    return [t for t in re.findall(r"[\u4e00-\u9fff]|[a-z0-9]+", norm(s))]
+
+
+def label_found(label, texts):
+    """True if the label is traceable to any source text."""
+    nl = norm(label)
+    if not nl:
+        return True, "empty label"
+    hay = norm("\n".join(texts.values()))
+    if nl in hay:
+        return True, "exact"
+    if len(nl) >= 6 and difflib.SequenceMatcher(None, nl, hay).ratio() >= 0.92:
+        return True, "fuzzy"
+    toks = [t for t in tokenize(label) if len(t) >= 2]
+    if toks:
+        found = sum(1 for t in toks if t in hay)
+        if found / len(toks) >= 0.75:
+            return True, "tokens %d/%d" % (found, len(toks))
+    return False, "not found"
+
+
+def check(checks, cid, name, ok, detail="", level=None):
+    # level: when the check fails, report "warn" instead of "fail" for
+    # non-blocking items. Passing checks are always "pass".
+    status = "pass" if ok else ("warn" if level == "warn" else "fail")
+    checks.append({"id": cid, "name": name, "status": status, "detail": detail})
+    return status != "fail"
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--ir", required=True)
+    ap.add_argument("--sources", required=True)
+    ap.add_argument("--artifacts", required=True)
+    ap.add_argument("--out", default=None)
+    args = ap.parse_args()
+
+    checks = []
+    ir = json.load(open(args.ir, encoding="utf-8"))
+    texts = collect_text(args.sources)
+    hay = norm("\n".join(texts.values()))
+    has_sources = bool(texts)
+
+    # ---- structure
+    has_entities = isinstance(ir.get("entities"), list) and bool(ir["entities"])
+    has_series = bool(ir.get("data", {}).get("series"))
+    ok = isinstance(ir, dict) and (has_entities or has_series)
+    check(checks, "S01", "IR structure", ok,
+          "entities=%d series=%d" % (len(ir.get("entities", [])), len(ir.get("data", {}).get("series", []))))
+    ids = [e.get("id") for e in ir.get("entities", [])]
+    ok = len(ids) == len(set(ids)) and all(isinstance(i, str) and i for i in ids)
+    check(checks, "S02", "entity ids unique/nonempty", ok, "%d entities" % len(ids))
+    ok = ir.get("meta", {}).get("figure_kind") in \
+        {"apparatus", "process", "route", "chart", "redraw"}
+    check(checks, "S03", "figure_kind valid", ok, str(ir.get("meta", {}).get("figure_kind")))
+
+    # ---- traceability
+    ents = {e["id"]: e for e in ir.get("entities", [])}
+    miss = []
+    for e in ir.get("entities", []):
+        found, how = label_found(e.get("label", ""), texts) if has_sources else (False, "no sources")
+        if not found:
+            miss.append("%s(%s)" % (e.get("label", e["id"]), how))
+    ok = not miss
+    check(checks, "T01", "entity label traceable to sources", ok,
+          "; ".join(miss[:12]) if miss else "all labels found", level="fail")
+    noev = [e["id"] for e in ir.get("entities", []) if not e.get("evidence")]
+    check(checks, "T02", "every entity has evidence", not noev,
+          "; ".join(noev[:10]) if noev else "ok", level="fail")
+    nosrc = [e["id"] for e in ir.get("entities", []) if not e.get("source_loc")]
+    check(checks, "T03", "every entity has source_loc", not nosrc,
+          "; ".join(nosrc[:10]) if nosrc else "ok", level="warn")
+    noev = [r.get("id", i) for i, r in enumerate(ir.get("relations", []))
+            if not r.get("evidence")]
+    check(checks, "T04", "every relation has evidence", not noev,
+          "; ".join(str(x) for x in noev[:10]) if noev else "ok", level="warn")
+    noev = [s.get("no", i) for i, s in enumerate(ir.get("steps", [])) if not s.get("evidence")]
+    check(checks, "T05", "every step has evidence", not noev,
+          "; ".join(str(x) for x in noev[:10]) if noev else "ok", level="warn")
+
+    # ---- relation integrity
+    bad = []
+    for r in ir.get("relations", []):
+        if r.get("from") not in ents or r.get("to") not in ents:
+            bad.append("endpoint %s->%s" % (r.get("from"), r.get("to")))
+        elif r.get("kind") not in KINDS:
+            bad.append("kind %s" % r.get("kind"))
+    check(checks, "R01", "relation endpoints and kinds valid", not bad,
+          "; ".join(bad[:10]) if bad else "ok", level="fail")
+    rev = []
+    for r in ir.get("relations", []):
+        if r.get("kind") == "loop_back" and r.get("from") == r.get("to"):
+            rev.append(r.get("id", "?"))
+        if r.get("kind") in ("material_flow", "energy_flow", "signal_flow", "sequence",
+                             "dependency") and r.get("to") == r.get("from"):
+            rev.append(r.get("id", "?"))
+    check(checks, "R02", "no self-loop on directed edges", not rev,
+          "; ".join(rev[:10]) if rev else "ok", level="fail")
+
+    # ---- step ordering
+    steps = sorted(ir.get("steps", []), key=lambda s: s.get("no", 0))
+    nums = [s.get("no") for s in steps]
+    if not steps:
+        check(checks, "P01", "step numbers are 1..N in order", True, "no steps")
+    else:
+        ok = nums and nums == list(range(1, len(nums) + 1))
+        check(checks, "P01", "step numbers are 1..N in order", ok, str(nums), level="fail")
+    bad = []
+    byno = {s.get("no"): s for s in steps}
+    for s in steps:
+        if s.get("loop_to") is not None:
+            if s["loop_to"] not in byno or s["loop_to"] >= s.get("no", 0):
+                bad.append("step %s loop_to %s" % (s.get("no"), s.get("loop_to")))
+        if s.get("parallel_with") is not None and s["parallel_with"] not in byno:
+            bad.append("step %s parallel_with %s" % (s.get("no"), s.get("parallel_with")))
+    check(checks, "P02", "loop/parallel references valid", not bad,
+          "; ".join(bad[:10]) if bad else "ok", level="fail")
+
+    # ---- legend consistency
+    legend = ir.get("legend") or []
+    used_colors = set()
+    for e in ir.get("entities", []):
+        if e.get("style", {}).get("fill"):
+            used_colors.add(e["style"]["fill"])
+    for r in ir.get("relations", []):
+        if r.get("style", {}).get("color"):
+            used_colors.add(r["style"]["color"])
+    for s in ir.get("data", {}).get("series", []):
+        if s.get("style", {}).get("color"):
+            used_colors.add(s["style"]["color"])
+    used_kinds = {r.get("kind") for r in ir.get("relations", [])}
+    legend_colors = {lg.get("style", {}).get("color") for lg in legend}
+    legend_kinds = {lg.get("kind") for lg in legend}
+    unkeyed = sorted(used_colors - legend_colors)
+    orphan = [lg.get("key") for lg in legend
+              if lg.get("kind") not in used_kinds and
+              lg.get("style", {}).get("color") not in used_colors]
+    check(checks, "L01", "legend entries match styles used on canvas", not orphan,
+          "; ".join(str(x) for x in orphan[:8]) if orphan else "ok", level="warn")
+    check(checks, "L02", "canvas colors all keyed in legend", not unkeyed,
+          "; ".join(unkeyed[:8]) if unkeyed else "ok", level="warn")
+
+    # ---- data integrity
+    series = ir.get("data", {}).get("series", [])
+    if series:
+        bad = []
+        for s in series:
+            if len(s.get("x", [])) != len(s.get("y", [])):
+                bad.append(s.get("name", s.get("id", "?")))
+            try:
+                [float(v) for v in s.get("x", [])]
+                [float(v) for v in s.get("y", [])]
+            except (TypeError, ValueError):
+                bad.append(s.get("name", s.get("id", "?")) + "(non-numeric)")
+            if s.get("yerr") and len(s["yerr"]) != len(s.get("y", [])):
+                bad.append(s.get("name", s.get("id", "?")) + "(yerr)")
+        check(checks, "D01", "chart series x/y/yerr consistent & numeric", not bad,
+              "; ".join(bad[:8]) if bad else "ok", level="fail")
+        nosrc = [s.get("name", s.get("id", "?")) for s in series if not s.get("source_loc")]
+        check(checks, "D02", "chart series has source_loc", not nosrc,
+              "; ".join(str(x) for x in nosrc[:8]) if nosrc else "ok", level="warn")
+    else:
+        check(checks, "D01", "chart series consistent (no data)", True, "no chart data")
+
+    # ---- artifacts
+    art = Path(args.artifacts)
+    svg_path = art / "diagram.svg"
+    png_path = art / "diagram.png"
+    pdf_path = art / "diagram.pdf"
+    rep_path = art / "render_report.json"
+
+    svg_ok = svg_path.exists()
+    detail = ""
+    is_chart = ir.get("meta", {}).get("figure_kind") == "chart"
+    if svg_ok:
+        try:
+            tree = ET.parse(str(svg_path))
+            root = tree.getroot()
+            layers = {g.get("id") for g in root.iter() if g.tag.endswith("g")}
+            meta = root.find(".//{http://www.w3.org/2000/svg}metadata")
+            meta = meta is not None
+            want = {"layer-chart-frame", "layer-chart-series", "layer-chart-legend"} \
+                if is_chart else {"layer-entities", "layer-relations", "layer-legend"}
+            has_layers = want.issubset(layers)
+            ir_json = ""
+            if meta:
+                m = root.find(".//{http://www.w3.org/2000/svg}metadata")
+                ir_json = (m.text or "").strip()
+            ir_ok = False
+            try:
+                json.loads(ir_json)
+                ir_ok = True
+            except Exception:
+                pass
+            svg_ok = svg_ok and meta and has_layers and ir_ok
+            detail = "layers=%s metadata=%s ir=%s" % (sorted(want & layers), meta, ir_ok)
+        except Exception as e:
+            svg_ok = False
+            detail = "xml error: %s" % e
+    check(checks, "A01", "diagram.svg valid, layered, IR in metadata", svg_ok, detail,
+          level="fail")
+
+    png_ok = png_path.exists() and png_path.stat().st_size > 1000
+    png_detail = ""
+    if png_ok:
+        with open(png_path, "rb") as f:
+            head = f.read(24)
+        if head[:8] == b"\x89PNG\r\n\x1a\n":
+            w = int.from_bytes(head[16:20], "big")
+            h = int.from_bytes(head[20:24], "big")
+            png_detail = "%dx%d px" % (w, h)
+        else:
+            png_ok = False
+    check(checks, "A02", "diagram.png present & readable", png_ok, png_detail, level="fail")
+
+    pdf_ok = pdf_path.exists() and pdf_path.stat().st_size > 500
+    if pdf_ok:
+        with open(pdf_path, "rb") as f:
+            pdf_ok = f.read(5) == b"%PDF-"
+    check(checks, "A03", "diagram.pdf present & valid header", pdf_ok, "", level="fail")
+    check(checks, "A04", "render_report.json present", rep_path.exists(), "", level="warn")
+
+    fails = [c for c in checks if c["status"] == "fail"]
+    warns = [c for c in checks if c["status"] == "warn"]
+    report = {
+        "status": "fail" if fails else ("warn" if warns else "pass"),
+        "sources_loaded": sorted(texts.keys()),
+        "checks": checks,
+        "summary": "%d checks: %d pass, %d warn, %d fail" %
+                   (len(checks), len(checks) - len(fails) - len(warns), len(warns), len(fails)),
+    }
+    out_dir = Path(args.out) if args.out else art
+    out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / "verify_report.json").write_text(
+        json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+    lines = ["# verify_report", "", report["summary"], ""]
+    for c in checks:
+        lines.append("- [%s] %s: %s" % (c["status"].upper(), c["name"], c["detail"] or "ok"))
+    (out_dir / "verify_report.md").write_text("\n".join(lines), encoding="utf-8")
+    print(json.dumps(report, ensure_ascii=False, indent=2))
+    sys.exit(1 if fails else 0)
+
+
+if __name__ == "__main__":
+    main()
