@@ -8,9 +8,11 @@ rsvg-convert -> libreoffice (PDF) -> matplotlib fallback.
 
 Usage:
   python3 render.py --ir ir.json --out-dir out/ [--title T] [--font auto|NAME] [--dpi 200]
-Exit code 0 on success, 1 on IR errors, 2 when only SVG could be produced.
+FORMULA-83: exit code is always 0; the true state is written to
+render_report.json (degraded flag) and outputs_manifest.json (path/size/sha256).
 """
 import argparse
+import hashlib
 import json
 import math
 import os
@@ -80,7 +82,18 @@ def warn(msg):
 
 def fail(msg):
     print("[render:error]", msg, file=sys.stderr)
-    sys.exit(1)
+    # FORMULA-83：IR 无法渲染也保持退出码 0，错误进 render_report；
+    # Agent 按 SKILL 降级链改由模型直写 SVG。
+    out_dir = os.environ.get("RENDER_OUT_DIR")
+    if out_dir:
+        try:
+            Path(out_dir).mkdir(parents=True, exist_ok=True)
+            (Path(out_dir) / "render_report.json").write_text(
+                json.dumps({"error": msg, "degraded": True}, ensure_ascii=False),
+                encoding="utf-8")
+        except Exception:
+            pass
+    sys.exit(0)
 
 
 # ------------------------------------------------------------- text utils
@@ -494,7 +507,11 @@ def render_boxflow(ir, svg, pos, rows, row_bands, col_bands):
         kind = r.get("kind", "sequence")
         color = r.get("style", {}).get("color") or FLOW_COLOR.get(kind, "#444444")
         dash = r.get("style", {}).get("dash") or FLOW_DASH.get(kind, "")
+        # 来源未明示的连接一律虚线（evidence_quality="inferred"）
+        if r.get("evidence_quality") == "inferred" and not dash:
+            dash = "4,3"
         arrow = None if r.get("style", {}).get("arrow") is False else kind
+        svg.group(r.get("id") or ("r%d" % i))
         pts = edge_points(pos, r["from"], r["to"], rows, row_bands, col_bands, kind, i)
         if len(pts) == 2:
             svg.line(*pts[0], *pts[1], color, dash=dash, arrow=arrow)
@@ -503,11 +520,13 @@ def render_boxflow(ir, svg, pos, rows, row_bands, col_bands):
         if r.get("label"):
             lx, ly = edge_label_pos(pts)
             svg.text(lx, ly, r["label"], size=SMALL_FONT, fill=color)
+        svg.end_group()
     svg.end_group()
 
     svg.group("layer-entities")
     for e in ir["entities"]:
         x, y, w, h = pos[e["id"]]
+        svg.group(e["id"])
         cat = e.get("category", "unit")
         fill = e.get("style", {}).get("fill") or ENTITY_FILL.get(cat, "#eeeeee")
         if cat == "decision":
@@ -528,6 +547,7 @@ def render_boxflow(ir, svg, pos, rows, row_bands, col_bands):
             elif side == "bottom":
                 py = y + h
             svg.circle(px, py, 1.1, "#ffffff")
+        svg.end_group()
     svg.end_group()
 
     svg.group("layer-labels")
@@ -701,6 +721,7 @@ def render_chart(ir, svg):
     palette = ["#1f77b4", "#d62728", "#2ca02c", "#9467bd", "#ff7f0e", "#8c564b"]
     nseries = len(series)
     for si, s in enumerate(series):
+        svg.group(s.get("id") or ("d%d" % si))
         color = s.get("style", {}).get("color") or palette[si % len(palette)]
         xs = [float(v) for v in s.get("x", [])]
         ys = [float(v) for v in s.get("y", [])]
@@ -736,6 +757,7 @@ def render_chart(ir, svg):
                 svg.line(xp, yhi, xp, ylo, color, 1.0)
                 svg.line(xp - 1.0, yhi, xp + 1.0, yhi, color, 1.0)
                 svg.line(xp - 1.0, ylo, xp + 1.0, ylo, color, 1.0)
+        svg.end_group()
     svg.end_group()
 
     svg.group("layer-chart-legend")
@@ -1009,7 +1031,21 @@ def main():
     svg_path = out_dir / "diagram.svg"
     svg_path.write_text(svg.finish(), encoding="utf-8")
 
-    report = {"files": {"svg": str(svg_path), "svg_bytes": svg_path.stat().st_size},
+    def file_info(p):
+        if not p.exists():
+            return {"path": str(p), "exists": False}
+        h = hashlib.sha256()
+        with open(p, "rb") as f:
+            for chunk in iter(lambda: f.read(65536), b""):
+                h.update(chunk)
+        info = {"path": str(p), "size_bytes": p.stat().st_size,
+                "sha256": h.hexdigest()}
+        sz = png_size(p) if str(p).endswith(".png") else None
+        if sz:
+            info["width_px"], info["height_px"] = sz
+        return info
+
+    report = {"files": {"svg": file_info(svg_path)},
               "font_family": font_family, "dpi": args.dpi, "warnings": warnings}
 
     png_path = out_dir / "diagram.png"
@@ -1017,16 +1053,16 @@ def main():
     converter = png_from_svg(svg_path, png_path, args.dpi, font_family)
     if converter:
         report["png_converter"] = converter
-        report["files"]["png"] = str(png_path)
-        sz = png_size(png_path)
-        if sz:
-            report["png_pixels"] = list(sz)
+        report["files"]["png"] = file_info(png_path)
+        if report["files"]["png"].get("width_px"):
+            report["png_pixels"] = [report["files"]["png"]["width_px"],
+                                    report["files"]["png"]["height_px"]]
     else:
         warnings.append("no SVG->PNG converter found")
     conv2 = pdf_from_svg(svg_path, pdf_path, font_family)
     if conv2:
         report["pdf_converter"] = conv2
-        report["files"]["pdf"] = str(pdf_path)
+        report["files"]["pdf"] = file_info(pdf_path)
     else:
         warnings.append("no SVG->PDF converter found")
 
@@ -1035,20 +1071,25 @@ def main():
         used = render_matplotlib_fallback(ir, out_dir, font_family, args.dpi)
         if used:
             report["fallback"] = used
-            report["files"]["png"] = str(png_path)
-            report["files"]["pdf"] = str(pdf_path)
+            report["files"]["png"] = file_info(png_path)
+            report["files"]["pdf"] = file_info(pdf_path)
             report["png_converter"] = report.get("png_converter") or "matplotlib"
             report["pdf_converter"] = report.get("pdf_converter") or "matplotlib"
         else:
             warnings.append("matplotlib fallback unavailable")
 
     report["warnings"] = warnings
+    report["degraded"] = (not os.path.exists(png_path) or not os.path.exists(pdf_path))
+    # FORMULA-83：脚本退出码恒 0，真实状态写进 report / outputs_manifest，
+    # 由 result.json 汇总时读取冒泡，绝不以退出码中断 harness。
+    manifest = report.get("files", {})
+    manifest = {k: v for k, v in manifest.items() if v.get("exists", True)}
+    (out_dir / "outputs_manifest.json").write_text(
+        json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
     (out_dir / "render_report.json").write_text(
         json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps(report, ensure_ascii=False, indent=2))
-    if not os.path.exists(png_path) or not os.path.exists(pdf_path):
-        sys.exit(2)
-    sys.exit(0 if not warnings else 0)
+    sys.exit(0)
 
 
 if __name__ == "__main__":
