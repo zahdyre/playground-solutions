@@ -1,0 +1,23 @@
+{
+  "note": "示意输出（示例，非正式案例答案）：gain_metrics.py 生成的 registry_evidence，正式案例按实际产物机器计算并整份内嵌 result.json。",
+  "registry_evidence": {
+    "mode": "edit",
+    "case_id": "example_case",
+    "pages_planned": 9,
+    "pages_within_cap": true,
+    "slides_with_role": 9,
+    "slides_with_role_ratio": 1.0,
+    "evidence_rows": 12,
+    "quotes_checked": 12,
+    "quotes_verbatim_ratio": 1.0,
+    "numbers_checked": 12,
+    "numbers_unbacked": 0,
+    "evidence_gate_verdict": "pass",
+    "selfcheck_hard_failures": 0,
+    "selfcheck_warnings": 2,
+    "render_pdf_ok": false,
+    "render_pngs": 0,
+    "model_requests_used": 4,
+    "wall_time_seconds": 660
+  }
+}
