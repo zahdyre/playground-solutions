@@ -17,7 +17,7 @@
 作品是一个可被 Agent 加载的 Skill（`SKILL.md` + 8 个确定性脚本）。核心流程
 六步：**读契约+骨架先行 → 建 IR → 页级规划 → 构建前 PLAN 闸门 → 模板生成/
 原位改写+渲染+校验 → result.json 定稿（主产物全量内嵌）**。零依赖 4 级交付链
-（脚本 → SKILL.md 内嵌直抄代码 → HTML → 纯文本提纲）保证任何环境下
+（脚本 → pptx_minimal.py 纯 stdlib 兜底（zipfile+OOXML 可编辑 pptx）→ HTML → 纯文本提纲）保证任何环境下
 result.json 必交付。
 
 1. **读契约+骨架**：先逐条抠 `/input/case.json` 与 task.md 的 output_contract
@@ -57,8 +57,8 @@ evidence_map.json、plan.json、ir.json、verify_report、change_log.md）。
 适用：论文/研究报告转学术汇报（组会/答辩/评审），含模板或既有 deck 改编。
 不适用：论文精读结论生产、科研绘图美化、学术写作润色。
 
-依赖：Python 3.8+、python-pptx；可选 PyMuPDF（图裁切）、poppler-utils、
-LibreOffice。脚本全部缺失/缺包时按 SKILL.md 零依赖链降级（内嵌直抄代码 →
+依赖：Python 3.8+、python-pptx（有则 L1 完整构建）；可选 PyMuPDF（图裁切）、poppler-utils、
+LibreOffice。脚本全部缺失/缺包时按 SKILL.md 零依赖链降级（pptx_minimal.py →
 HTML → 纯文本提纲），result.json 必交付；所有脚本退出码恒 0。脚本在案例
 容器 `/skills/weekly-skill/scripts/`，调用方式见 `SKILL.md` Workflow 与
 `docs/USAGE.md`。
