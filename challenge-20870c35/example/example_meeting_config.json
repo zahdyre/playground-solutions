@@ -1,0 +1,9 @@
+{
+  "audience_type": "group_meeting",
+  "audience_prior": "medium",
+  "audience_concerns": ["风险", "进度"],
+  "goal": "让课题组认可低温损失归因于界面复合，并同意下一步做变温表征",
+  "time_minutes": 10,
+  "max_slides": 8,
+  "pace_min_per_slide": 1.4
+}
