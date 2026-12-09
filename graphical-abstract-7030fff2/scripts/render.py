@@ -13,6 +13,14 @@ gap; cross-row edges between non-adjacent rows run through column-gap
 corridors, so no line ever cuts through a box. Edge congestion (>5 edges on
 one row pair) is reported as a warning.
 
+v3 (FORMULA-83): for figure_kind "graphical_abstract" each panel row is
+wrapped in a semantic zone group `<g id="zone-<role>" data-zone="<role>">`
+(question/methods/results/conclusion) and the panel points of the phase are
+rendered as editable text INSIDE that zone group, so scripts/svg_audit.py can
+machine-check that every panel point lands in its own data-zone. Unassigned
+entities get data-zone="note". The same convention is required for
+model-written SVGs (docs/SCHEMA.md).
+
 Pure-stdlib SVG generation (layered groups, embedded IR in <metadata>),
 with a converter chain for PNG/PDF: cairosvg -> chromium -> inkscape ->
 rsvg-convert -> libreoffice (PDF) -> matplotlib fallback.
@@ -337,6 +345,21 @@ def assign_positions(ir):
         rows[eid] = r
         cols[eid] = c
 
+    # v3 (FORMULA-83): panel points block height per row (graphical_abstract)
+    # so each row band reserves space for the point text rendered inside the
+    # data-zone group; points are machine-checked by svg_audit afterwards.
+    row_pt_h = {}
+    if kind == "graphical_abstract":
+        for ph in ir.get("phases", []):
+            pid = ph.get("id")
+            if pid not in rows:
+                continue
+            nlines = 0
+            for p in ph.get("points") or []:
+                nlines += len(wrap_text("• " + p, 150.0, SMALL_FONT, max_lines=999))
+            if nlines:
+                row_pt_h[rows[pid]] = 3.3 * nlines + 2.5
+
     # geometry: measure per row/col
     cell = {}   # (row, col) -> [x, y, w, h]
     row_max_h = {}
@@ -345,6 +368,8 @@ def assign_positions(ir):
         w, h = entity_size(e)
         row_max_h[rows[e["id"]]] = max(row_max_h.get(rows[e["id"]], 0), h)
         col_max_w[cols[e["id"]]] = max(col_max_w.get(cols[e["id"]], 0), w)
+    for r, ph in row_pt_h.items():
+        row_max_h[r] = row_max_h.get(r, 0) + ph
     x_cursor = {}
     y_cursor = {}
     x = MARGIN
@@ -365,7 +390,7 @@ def assign_positions(ir):
     canvas_h = y_cursor[max(rows.values())] + row_max_h[max(rows.values())] + MARGIN + 10.0
     row_bands = {r: (y_cursor[r], y_cursor[r] + row_max_h[r]) for r in row_max_h}
     col_bands = {c: (x_cursor[c], x_cursor[c] + col_max_w[c]) for c in col_max_w}
-    return pos, (canvas_w, canvas_h), rows, row_bands, col_bands
+    return pos, (canvas_w, canvas_h), rows, row_bands, col_bands, row_pt_h
 
 
 # ------------------------------------------------------------------- SVG
@@ -407,8 +432,12 @@ class SVG:
                               % (self.w / 2, 5.0 * MM2PX, tsize * MM2PX, escape(title)))
         self.parts.append('</g>')
 
-    def group(self, name):
-        self.parts.append('<g id="%s">' % name)
+    def group(self, name, attrs=None):
+        a = ""
+        if attrs:
+            a = " " + " ".join('%s="%s"' % (k, escape(str(v), {'"': '&quot;'}))
+                               for k, v in attrs.items())
+        self.parts.append('<g id="%s"%s>' % (name, a))
 
     def end_group(self):
         self.parts.append('</g>')
@@ -591,7 +620,22 @@ def edge_label_pos(pts):
     return mx + 2.4, my
 
 
-def render_boxflow(ir, svg, pos, rows, row_bands, col_bands):
+def zone_map(ir, rows):
+    """row -> data-zone role（graphical_abstract 才有；其余图型返回 {}）。
+    面板行取 phase role（question/methods/results/conclusion），无面板归属的
+    独立行标 data-zone="note"。"""
+    if ir.get("meta", {}).get("figure_kind") != "graphical_abstract":
+        return {}
+    zm = {}
+    for ph in ir.get("phases", []):
+        if ph.get("id") in rows:
+            zm[rows[ph["id"]]] = ph.get("role") or "note"
+    for r in set(rows.values()):
+        zm.setdefault(r, "note")
+    return zm
+
+
+def render_boxflow(ir, svg, pos, rows, row_bands, col_bands, row_pt_h=None):
     ents = {e["id"]: e for e in ir["entities"]}
     # congestion guard: warn when several edges share the same row pair so the
     # stagger offsets may no longer be able to separate them
@@ -624,32 +668,69 @@ def render_boxflow(ir, svg, pos, rows, row_bands, col_bands):
     svg.end_group()
 
     svg.group("layer-entities")
-    for e in ir["entities"]:
-        x, y, w, h = pos[e["id"]]
-        cat = e.get("category", "unit")
-        fill = e.get("style", {}).get("fill") or ENTITY_FILL.get(cat, "#eeeeee")
-        if cat == "decision":
-            svg.diamond(x, y, w, h, fill)
-        else:
-            svg.box(e, x, y, w, h, fill, dashed=e.get("uncertain", False))
-        # ports
-        for p in e.get("ports", []) or []:
-            side = p.get("side", "right")
-            px = x + w / 2
-            py = y + h / 2
-            if side == "right":
-                px = x + w
-            elif side == "left":
-                px = x
-            elif side == "top":
-                py = y
-            elif side == "bottom":
-                py = y + h
-            svg.circle(px, py, 1.1, "#ffffff")
+    zm = zone_map(ir, rows)
+    if zm:
+        # v3 (FORMULA-83): wrap each panel row in its own data-zone group so
+        # svg_audit can verify Q/M/R/C zone placement mechanically
+        for r in sorted(set(rows.values())):
+            svg.group("zone-" + zm[r], {"data-zone": zm[r]})
+            for e in ir["entities"]:
+                if rows[e["id"]] != r:
+                    continue
+                x, y, w, h = pos[e["id"]]
+                cat = e.get("category", "unit")
+                fill = e.get("style", {}).get("fill") or ENTITY_FILL.get(cat, "#eeeeee")
+                if cat == "decision":
+                    svg.diamond(x, y, w, h, fill)
+                else:
+                    svg.box(e, x, y, w, h, fill, dashed=e.get("uncertain", False))
+                # ports
+                for p in e.get("ports", []) or []:
+                    side = p.get("side", "right")
+                    px = x + w / 2
+                    py = y + h / 2
+                    if side == "right":
+                        px = x + w
+                    elif side == "left":
+                        px = x
+                    elif side == "top":
+                        py = y
+                    elif side == "bottom":
+                        py = y + h
+                    svg.circle(px, py, 1.1, "#ffffff")
+            svg.end_group()
+    else:
+        for e in ir["entities"]:
+            x, y, w, h = pos[e["id"]]
+            cat = e.get("category", "unit")
+            fill = e.get("style", {}).get("fill") or ENTITY_FILL.get(cat, "#eeeeee")
+            if cat == "decision":
+                svg.diamond(x, y, w, h, fill)
+            else:
+                svg.box(e, x, y, w, h, fill, dashed=e.get("uncertain", False))
+            # ports
+            for p in e.get("ports", []) or []:
+                side = p.get("side", "right")
+                px = x + w / 2
+                py = y + h / 2
+                if side == "right":
+                    px = x + w
+                elif side == "left":
+                    px = x
+                elif side == "top":
+                    py = y
+                elif side == "bottom":
+                    py = y + h
+                svg.circle(px, py, 1.1, "#ffffff")
     svg.end_group()
 
-    svg.group("layer-labels")
-    for e in ir["entities"]:
+    phases_by_row = {}
+    for ph in ir.get("phases", []):
+        if ph.get("id") in rows:
+            phases_by_row[rows[ph["id"]]] = ph
+    row_pt_h = row_pt_h or {}
+
+    def draw_label(e):
         x, y, w, h = pos[e["id"]]
         label = e.get("label", e["id"])
         detail = e.get("detail")
@@ -670,6 +751,37 @@ def render_boxflow(ir, svg, pos, rows, row_bands, col_bands):
                      fill="#333333", weight=700)
         if e.get("uncertain"):
             svg.text(x + w - 1.8, y + 3.2, "?", size=SMALL_FONT, anchor="end", fill="#c0392b")
+
+    svg.group("layer-labels")
+    if zm:
+        # v3 (FORMULA-83): labels and the panel points block are rendered
+        # INSIDE the matching data-zone group, so every panel point is
+        # machine-checkable as "landing in its zone"
+        for r in sorted(set(rows.values())):
+            svg.group("zone-" + zm[r], {"data-zone": zm[r]})
+            for e in ir["entities"]:
+                if rows[e["id"]] == r:
+                    draw_label(e)
+            ph = phases_by_row.get(r)
+            pts = (ph.get("points") or []) if ph else []
+            if pts:
+                ents_r = [e for e in ir["entities"] if rows[e["id"]] == r]
+                if ents_r:
+                    x0 = min(pos[e["id"]][0] for e in ents_r)
+                    x1 = max(pos[e["id"]][0] + pos[e["id"]][2] for e in ents_r)
+                else:
+                    x0, x1 = MARGIN, svg.w / MM2PX - MARGIN
+                lines = []
+                for p in pts:
+                    lines += wrap_text("• " + p, x1 - x0, SMALL_FONT, max_lines=999)
+                y = row_bands[r][1] - (3.3 * len(lines) + 2.5) + 1.6
+                for li, ln in enumerate(lines):
+                    svg.text(x0, y + li * 3.3, ln, size=SMALL_FONT, anchor="start",
+                             fill="#111111", halos=False)
+            svg.end_group()
+    else:
+        for e in ir["entities"]:
+            draw_label(e)
     svg.end_group()
 
     # legend and annotations live in a reserved strip below the drawing
@@ -921,7 +1033,7 @@ def render_matplotlib_fallback(ir, out_dir, font_family, dpi):
         return "matplotlib"
 
     ents = {e["id"]: e for e in ir["entities"]}
-    pos, (cw, ch), rows, row_bands, col_bands = assign_positions(ir)
+    pos, (cw, ch), rows, row_bands, col_bands, row_pt_h = assign_positions(ir)
     fig, ax = plt.subplots(figsize=(cw / 25.4, ch / 25.4))
     ax.set_xlim(0, cw)
     ax.set_ylim(ch, 0)
@@ -1118,10 +1230,10 @@ def main():
         svg = SVG(w_mm, h_mm, title, font_family)
         render_chart(ir, svg)
     else:
-        pos, (cw, ch), rows, row_bands, col_bands = assign_positions(ir)
+        pos, (cw, ch), rows, row_bands, col_bands, row_pt_h = assign_positions(ir)
         ch += strip_height(ir)
         svg = SVG(cw, ch, title, font_family)
-        render_boxflow(ir, svg, pos, rows, row_bands, col_bands)
+        render_boxflow(ir, svg, pos, rows, row_bands, col_bands, row_pt_h)
 
     svg.metadata(json.dumps(ir, ensure_ascii=False))
     svg_path = out_dir / "diagram.svg"
