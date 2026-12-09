@@ -112,6 +112,14 @@ def main():
     else:
         report["warnings"].append("PDF export failed; no previews generated")
 
+    # machine-readable status for verify.py C19 (exports_honest)
+    if report["pdf_ok"] and report["previews"]:
+        report["status"] = "ok"
+    elif report["pdf_ok"]:
+        report["status"] = "pdf_only_no_png"
+    else:
+        report["status"] = "no_renderer"
+
     with open(os.path.join(a.out_dir, "render_report.json"), "w", encoding="utf-8") as f:
         json.dump(report, f, ensure_ascii=False, indent=2)
     print(json.dumps(report, ensure_ascii=False))
