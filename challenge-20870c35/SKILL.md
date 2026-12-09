@@ -1,6 +1,6 @@
 ---
 name: academic-briefing
-description: "Organize research materials into an audience- and time-adapted academic presentation with verifiable page-level evidence mapping: extract the narrative thread (question, methods, results, limits, conclusions), plan one claim per slide with evidence strength labels, bind figures and source locations, write speaker notes and anticipated Q&A, generate an editable PPTX (template-based or by editing a starting deck), export PDF/PNG previews, and self-verify traceability, narrative order, slide/time budget and export integrity."
+description: "Organize research materials into an audience- and time-adapted academic presentation with verifiable page-level evidence mapping: extract the narrative thread (question, methods, results, limits, conclusions), plan one claim per slide with evidence strength labels and per-slide spoken-time rehearsal (speak_seconds), bind figures and source locations, write spoken-word speaker notes (what-to-say, not bullet repeats) and anticipated Q&A with 30-second answer skeletons (direct answer -> evidence page -> limit boundary), generate an editable PPTX (template-based or by editing a starting deck), export PDF/PNG previews, and self-verify traceability, narrative order, slide/time budget and export integrity."
 ---
 
 # academic-briefing — 按听众与时长组织学术汇报的 Skill
@@ -28,11 +28,26 @@ result.json。**不适用**：论文精读、学术写作成稿、绘图素材�
    indirect（间接）、inferred（推断）、unreported（未报告）；强度与证据匹配。
 3. 每页 claim 带证据：材料逐字引用（quote）+ 位置（source_loc，文件:页码/
    章节/表格行列）；数字必须出现在 quote 里。
-4. 页数与各节比重由听众（组会/答辩/评审）与时长决定，不按论文目录搬运；
-   被砍内容写入取舍记录（tradeoffs：砍了什么、为什么、去向备用页）。
+4. 页数与各节比重由听众（组会/答辩/评审）与时长决定（速查见下节），
+   不按论文目录搬运；被砍内容写入取舍记录（tradeoffs：砍了什么、为什么、
+   去向备用页）。
 5. 给定模板就沿用其版式与母版；给定起始演示文稿就原位改写、保留未涉及页。
 6. 状态由自检决定，不由乐观决定：success 只在全部必填交付物通过自检时写；
    缺导出件写 partial + limits；核心内容没做出来写 failed。绝不假装完成。
+
+## 三种听众速查表（组会/答辩/评审）
+
+同一份研究，三种听众的页级取舍不同。节比重为 content_budget 内
+intro/method/results/conclusion/qa 五节占比（与步骤 2 一致）。
+
+| 听众 | 节比重 | 第一页怎么做 | 开场与节奏 |
+|---|---|---|---|
+| 组会 group_meeting | 0.15/0.30/0.35/0.10/0.10 | 一句话研究问题 + 与组内当前工作的关系；背景铺垫按听众先验给（先验低加术语页） | 开场：「我要解决 X，方法 Y 测了 Z，先给结论再讲细节」；方法页讲进度，结果页讲数字 |
+| 答辩 defense | 0.10/0.20/0.30/0.25/0.15 | 研究问题 + 创新点前置；少铺垫，直接进方法与证据 | 开场白模板：「各位评委，我用一句话回答研究问题：『结论』。接下来 5 分钟用『证据页号』支撑它，最后 2 分钟说明创新点与边界。」；结论页讲创新点与边界 |
+| 评审 review | 0.10/0.15/0.35/0.25/0.15 | 目标 + 结论与证据强度口径前置；按证据强度展开 | 开场：「先给结论与证据强度，再按强度展开」；结论页讲证据强度，弱证据如实标出 |
+
+节奏换算：内容页数 ≈ (时间−1)/1.4 向下取整；每页写 speak_seconds（title 页
+约 30 秒），正页合计 ≤ 时限×60 秒（见步骤 2 与 Validation 第 3 条）。
 
 ## Workflow（每案例）
 
@@ -53,9 +68,15 @@ quote 逐字来自材料。
 - 节比重按听众：组会 method 0.30/results 0.35；答辩 conclusion 0.25（创新点
   与边界）；评审 conclusion 0.25（证据强度）。
 - 每页：{section,title,claim,claim_strength,bullets≤5,figure_refs,
-  evidence_refs,speaker_notes{takeaway,tell,expect_question}}。
+  evidence_refs,speaker_notes{takeaway,tell,expect_question,speak_seconds}}。
+  tell 写这页的 30 秒口语（what-to-say：开口怎么说，逐句可念出口），
+  不是把 bullets 复述一遍；takeaway 才是一句话要点（可与 claim 一致）。
+  speak_seconds 是这页预估讲解秒数：title 页约 30 秒，其余页按
+  （时限−0.5 分钟）/内容页数折算，正页合计 ≤ 时限×60 秒。
 - tradeoffs 记录被砍内容与原因；qa 至少 3 条（弱证据结论怎么答/图怎么读/
-  每个局限的影响/方法选用依据/听众关切），每条带页号与证据。
+  每个局限的影响/方法选用依据/听众关切），每条带页号与证据，并给 30 秒
+  应答骨架 {direct,evidence_page,limit}：直接答（一句话结论）→ 证据页号 →
+  一句局限边界。
 
 ### 3. 生成可编辑演示文稿（脚本优先，失败即降级）
 ```bash
@@ -86,7 +107,7 @@ python3 /skills/weekly-skill/scripts/verify.py --ir ir.json --plan plan.json \
   --result result.json --deck out.pptx --sources <材料目录> --artifacts preview/ \
   --report verify_report.json
 ```
-脚本不可用就手动核对下面 Validation 七项并把逐项 pass/fail 写进 result.json
+脚本不可用就手动核对下面 Validation 八项并把逐项 pass/fail 写进 result.json
 的 verification 字段。然后写 /app/output/result.json，必含：
 case_id、status、goal、audience、narrative、slides（逐页 title/claim/strength/
 evidence_refs/figure_refs/notes）、coverage 六要素（thread/page_structure/
@@ -97,17 +118,21 @@ png/plan/ir 路径清单）。output_contract 的其他字段全部带上，答�
 missing_information 并说明。交付目录 /app/output/<case_id>/，根上放带
 case_id 前缀的主文件副本。多案例时根 result.json 含 cases 汇总。
 
-## Validation（每案例七项，逐项给 pass/fail）
+## Validation（每案例八项，逐项给 pass/fail）
 
 1. IR 结构：objective/methods/results/limits/conclusions 齐全，每条有
    evidence{quote,source_loc}。
 2. 引用溯源：每条 quote 在提取的源文本中逐字命中；数字出现在 quote 里。
-3. 页数/时长/顺序：内容页 ≤ 上限；每页时长合计 ≤ 时限；顺序 title→intro→
-   method→results→conclusion→qa→backup 不回跳。
+3. 页数/时长/顺序：内容页 ≤ 上限；每页 speak_seconds 有值且正页合计 ≤
+   时限×60 秒；顺序 title→intro→method→results→conclusion→qa→backup
+   不回跳。
 4. 一页一主张：每页有唯一 claim + 备注；强度四档合法且与证据匹配。
-5. 图绑定：引用的图存在于材料且有题注；未用图进取舍记录。
-6. 问答：≥3 条，有问、有据、有页号。
-7. 导出与契约：pptx 可打开、页数与规划一致、≥80% 内容页有备注；PDF/PNG
+5. 备注是口语（what-to-say）：每页 tell 是本页 30 秒的口语表达（读出来
+   成句），不与 bullets 逐字复述（takeaway 可与 claim 一致）。
+6. 图绑定：引用的图存在于材料且有题注；未用图进取舍记录。
+7. 问答：≥3 条，有问、有据、有页号、有 30 秒应答骨架（直接答→证据页号→
+   局限边界）。
+8. 导出与契约：pptx 可打开、页数与规划一致、≥80% 内容页有备注；PDF/PNG
    存在或如实告警；result.json 字段齐全且 status 与自检一致。
 
 ## Failure modes（症状 → 动作）
