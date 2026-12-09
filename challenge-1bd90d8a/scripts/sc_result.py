@@ -106,6 +106,11 @@ def main():
     if checks_doc:
         for w in checks_doc.get("warnings") or []:
             uncertainty.append({"kind": "tooling", "detail": w})
+        for c in checks_doc.get("checks") or []:
+            if c.get("result") == "warn":
+                uncertainty.append({"kind": "check-warning",
+                                    "detail": f"{c.get('check')}: "
+                                              f"{c.get('detail')}"})
     render_info = {}
     if (outdir / "figure.render.json").is_file():
         render_info = json.loads((outdir / "figure.render.json")
