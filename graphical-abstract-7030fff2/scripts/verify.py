@@ -2,7 +2,17 @@
 """
 sci-graphical-abstract / sci-diagram verifier: independent self-check of IR
 against source materials and of exported artifacts. Writes
-verify_report.json / verify_report.md. Exit 0 when no FAIL, 1 when any FAIL.
+verify_report.json / verify_report.md. **Exit code is always 0** — the
+conclusion lives in the report (status fail/warn/pass) and must bubble into
+result.json status; a non-zero exit must never abort the platform session.
+
+Every check carries a gate (FORMULA-83 four states):
+  enforced             = the check actually ran and produced a verdict
+  skipped_not_provided = input needed for the check was not provided (e.g. no
+                         source materials) — registered, NOT a pass
+  not_found            = the checked object (artifact) does not exist
+  unreadable           = the object exists but cannot be parsed
+A skipped check is reported as "skip", never counted as "pass".
 
 Structural panel entities (category "panel"/"phase") are layout scaffolding,
 not scientific claims: exempt from label-traceability and from the hard
@@ -19,6 +29,12 @@ v2 additions:
   original position -> redrawn position -> fidelity), mechanically checked for
   element counts (RI1), verbatim text (RI2), arrow direction (RI3) and
   fidelity labels (RI4).
+
+v3 additions (FORMULA-83):
+- gate four-states on every check + gates summary in the report;
+- A05: SVG data-zone groups (Q/M/R/C) present for graphical_abstract (warn;
+  svg_audit.py is the authoritative machine check);
+- exit code always 0.
 
 Usage:
   python3 verify.py --ir ir.json --sources DIR --artifacts DIR [--out DIR]
@@ -45,6 +61,7 @@ STRUCTURAL_CATS = {"panel", "phase"}
 PANEL_ROLES = {"question", "methods", "results", "conclusion"}
 STRENGTHS = {"direct", "indirect", "inferred", "unreported"}  # 4 evidence levels
 FIDELITY = {"exact", "equivalent", "changed"}  # redraw inventory fidelity
+GATES = {"enforced", "skipped_not_provided", "not_found", "unreadable"}
 
 
 def norm(s):
@@ -111,11 +128,22 @@ def label_found(label, texts):
     return False, "not found"
 
 
-def check(checks, cid, name, ok, detail="", level=None):
+def check(checks, cid, name, ok, detail="", level=None, gate="enforced"):
     # level: when the check fails, report "warn" instead of "fail" for
     # non-blocking items. Passing checks are always "pass".
-    status = "pass" if ok else ("warn" if level == "warn" else "fail")
-    checks.append({"id": cid, "name": name, "status": status, "detail": detail})
+    # ok=None means the check could not run (gate != enforced) -> "skip".
+    if gate not in GATES:
+        gate = "enforced"
+    if ok is None:
+        status = "skip"
+    elif ok:
+        status = "pass"
+    elif level == "warn":
+        status = "warn"
+    else:
+        status = "fail"
+    checks.append({"id": cid, "name": name, "status": status, "detail": detail,
+                   "gate": gate})
     return status != "fail"
 
 
@@ -166,12 +194,16 @@ def main():
         found, how = label_found(e.get("label", ""), texts) if has_sources else (False, "no sources")
         if not found:
             miss.append("%s(%s)" % (e.get("label", e["id"]), how))
-    ok = not miss
     n_struct = len(ir.get("entities", [])) - len(claims)
-    check(checks, "T01", "entity label traceable to sources (panels exempt)", ok,
-          ("; ".join(miss[:12]) if miss else "all labels found") +
-          ("; %d structural panels exempt" % n_struct if n_struct else ""),
-          level="fail")
+    if has_sources:
+        check(checks, "T01", "entity label traceable to sources (panels exempt)", not miss,
+              ("; ".join(miss[:12]) if miss else "all labels found") +
+              ("; %d structural panels exempt" % n_struct if n_struct else ""),
+              level="fail")
+    else:
+        check(checks, "T01", "entity label traceable to sources (panels exempt)", None,
+              "sources not provided — traceability NOT verified (registered, not a pass)",
+              gate="skipped_not_provided")
     noev = [e["id"] for e in claims if not e.get("evidence")]
     check(checks, "T02", "every claim entity has evidence", not noev,
           "; ".join(noev[:10]) if noev else "ok", level="fail")
@@ -272,9 +304,14 @@ def main():
                 found, how = label_found(pt, texts) if has_sources else (False, "no sources")
                 if not found:
                     uniq.append("%s: %s" % (ph.get("id"), pt[:30]))
-        check(checks, "G04", "panel points traceable to sources (verbatim/tokens)",
-              not uniq, ("; ".join(uniq[:8]) if uniq else "all points found"),
-              level="fail")
+        if has_sources:
+            check(checks, "G04", "panel points traceable to sources (verbatim/tokens)",
+                  not uniq, ("; ".join(uniq[:8]) if uniq else "all points found"),
+                  level="fail")
+        else:
+            check(checks, "G04", "panel points traceable to sources (verbatim/tokens)", None,
+                  "sources not provided — point traceability NOT verified (registered, not a pass)",
+                  gate="skipped_not_provided")
         nr = sum(1 for ph in phases for ev in (ph.get("point_evidence") or [])
                  if ev.get("strength") == "unreported")
         check(checks, "G05", "unreported points kept off-canvas (recorded)",
@@ -398,11 +435,15 @@ def main():
     svg_ok = svg_path.exists()
     detail = ""
     is_chart = ir.get("meta", {}).get("figure_kind") == "chart"
+    svg_gate = "enforced"
+    zone_ids = set()
     if svg_ok:
         try:
             tree = ET.parse(str(svg_path))
             root = tree.getroot()
             layers = {g.get("id") for g in root.iter() if g.tag.endswith("g")}
+            zone_ids = {g.get("data-zone") for g in root.iter()
+                        if g.tag.endswith("g") and g.get("data-zone")}
             meta = root.find(".//{http://www.w3.org/2000/svg}metadata")
             meta = meta is not None
             want = {"layer-chart-frame", "layer-chart-series", "layer-chart-legend"} \
@@ -422,12 +463,16 @@ def main():
             detail = "layers=%s metadata=%s ir=%s" % (sorted(want & layers), meta, ir_ok)
         except Exception as e:
             svg_ok = False
+            svg_gate = "unreadable"
             detail = "xml error: %s" % e
+    else:
+        svg_gate = "not_found"
     check(checks, "A01", "diagram.svg valid, layered, IR in metadata", svg_ok, detail,
-          level="fail")
+          level="fail", gate=svg_gate)
 
     png_ok = png_path.exists() and png_path.stat().st_size > 1000
     png_detail = ""
+    png_gate = "enforced" if png_ok else "not_found"
     if png_ok:
         with open(png_path, "rb") as f:
             head = f.read(24)
@@ -437,23 +482,45 @@ def main():
             png_detail = "%dx%d px" % (w, h)
         else:
             png_ok = False
-    check(checks, "A02", "diagram.png present & readable", png_ok, png_detail, level="fail")
+            png_gate = "unreadable"
+    check(checks, "A02", "diagram.png present & readable", png_ok, png_detail,
+          level="fail", gate=png_gate)
 
     pdf_ok = pdf_path.exists() and pdf_path.stat().st_size > 500
+    pdf_gate = "enforced" if pdf_ok else "not_found"
     if pdf_ok:
         with open(pdf_path, "rb") as f:
             pdf_ok = f.read(5) == b"%PDF-"
-    check(checks, "A03", "diagram.pdf present & valid header", pdf_ok, "", level="fail")
-    check(checks, "A04", "render_report.json present", rep_path.exists(), "", level="warn")
+        if not pdf_ok:
+            pdf_gate = "unreadable"
+    check(checks, "A03", "diagram.pdf present & valid header", pdf_ok, "",
+          level="fail", gate=pdf_gate)
+    check(checks, "A04", "render_report.json present", rep_path.exists(), "",
+          level="warn", gate="enforced" if rep_path.exists() else "not_found")
+
+    # v3 (FORMULA-83): data-zone groups presence (warn; svg_audit.py is the
+    # authoritative machine check for zone content/placement)
+    if ir.get("meta", {}).get("figure_kind") == "graphical_abstract":
+        missing_zones = sorted(PANEL_ROLES - zone_ids)
+        check(checks, "A05", "SVG data-zone groups cover Q/M/R/C",
+              not missing_zones, "missing=%s present=%s" % (missing_zones, sorted(zone_ids)),
+              level="warn", gate="enforced" if zone_ids else "not_found")
 
     fails = [c for c in checks if c["status"] == "fail"]
     warns = [c for c in checks if c["status"] == "warn"]
+    skips = [c for c in checks if c["status"] == "skip"]
+    gate_counts = {}
+    for c in checks:
+        gate_counts[c["gate"]] = gate_counts.get(c["gate"], 0) + 1
     report = {
-        "status": "fail" if fails else ("warn" if warns else "pass"),
+        "status": "fail" if fails else ("warn" if (warns or skips) else "pass"),
         "sources_loaded": sorted(texts.keys()),
         "checks": checks,
-        "summary": "%d checks: %d pass, %d warn, %d fail" %
-                   (len(checks), len(checks) - len(fails) - len(warns), len(warns), len(fails)),
+        "gates": gate_counts,
+        "summary": "%d checks: %d pass, %d warn, %d fail, %d skip (gates %s)" %
+                   (len(checks), len(checks) - len(fails) - len(warns) - len(skips),
+                    len(warns), len(fails), len(skips),
+                    json.dumps(gate_counts, ensure_ascii=False)),
     }
     out_dir = Path(args.out) if args.out else art
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -464,7 +531,8 @@ def main():
         lines.append("- [%s] %s: %s" % (c["status"].upper(), c["name"], c["detail"] or "ok"))
     (out_dir / "verify_report.md").write_text("\n".join(lines), encoding="utf-8")
     print(json.dumps(report, ensure_ascii=False, indent=2))
-    sys.exit(1 if fails else 0)
+    # FORMULA-83: fail 照实冒泡进 status/report；退出码恒 0，不中断平台会话。
+    return 0
 
 
 if __name__ == "__main__":
