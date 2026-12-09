@@ -1,0 +1,383 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="252.283465pt" height="311.811024pt" viewBox="0 0 252.283465 311.811024" xmlns="http://www.w3.org/2000/svg" version="1.1">
+<metadata id="scifig-meta">{"generator": "scifig", "figure_id": "example_schematic", "case_id": "example_schematic", "panels": {"a": {"gid": "ax-a", "type": "schematic", "panel_spec": {"id": "a", "label": "", "type": "schematic", "compartments": [{"id": "mem", "label": "细胞膜", "x": 3, "y": 15, "w": 94, "h": 20, "color": "#eef4fb"}, {"id": "cyto", "label": "细胞质", "x": 3, "y": 40, "w": 94, "h": 56, "color": "#f6f6f6"}], "nodes": [{"id": "L", "label": "配体 L", "kind": "compound", "x": 42, "y": 2, "w": 16, "h": 8, "source": {"quote": "配体 L 位于细胞外"}}, {"id": "R", "label": "受体 R", "kind": "protein", "in": "mem", "x": 42, "y": 21, "w": 16, "h": 9, "source": {"quote": "细胞膜上的受体 R 结合"}}, {"id": "A", "label": "蛋白 A", "kind": "protein", "in": "cyto", "x": 10, "y": 46, "w": 18, "h": 9, "source": {"quote": "激活胞内蛋白 A"}}, {"id": "B", "label": "激酶 B", "kind": "protein", "in": "cyto", "x": 10, "y": 61, "w": 18, "h": 9, "source": {"quote": "依次激活激酶 B 与激酶 C"}}, {"id": "C", "label": "激酶 C", "kind": "protein", "in": "cyto", "x": 10, "y": 76, "w": 18, "h": 9, "source": {"quote": "依次激活激酶 B 与激酶 C"}}, {"id": "T", "label": "转录因子 T", "kind": "protein", "in": "cyto", "x": 40, "y": 76, "w": 22, "h": 9, "source": {"quote": "激活转录因子 T"}}, {"id": "G", "label": "靶基因 G", "kind": "gene", "style": "italic", "in": "cyto", "x": 40, "y": 86, "w": 22, "h": 9, "source": {"quote": "上调靶基因 G 的表达"}}], "edges": [{"from": "L", "to": "R", "kind": "activates", "label": "结合", "label_dx": 7, "source": {"quote": "配体 L 位于细胞外，与细胞膜上的受体 R 结合"}}, {"from": "R", "to": "A", "kind": "activates", "label": "激活", "label_dx": 7, "source": {"quote": "受体 R 结合，激活胞内蛋白 A"}}, {"from": "A", "to": "B", "kind": "activates", "label": "激活", "source": {"quote": "依次激活激酶 B 与激酶 C"}}, {"from": "B", "to": "C", "kind": "activates", "label": "激活", "source": {"quote": "依次激活激酶 B 与激酶 C"}}, {"from": "C", "to": "T", "kind": "activates", "label": "磷酸化", "source": {"quote": "激酶 C 磷酸化并激活转录因子 T"}}, {"from": "T", "to": "G", "kind": "activates", "label": "上调", "source": {"quote": "上调靶基因 G 的表达"}}, {"from": "G", "to": "A", "kind": "inhibits", "label": "反馈抑制", "rad": 0.15, "label_dx": -3, "label_dy": 0, "source": {"quote": "G 的蛋白产物反馈抑制 A 的活性"}}]}, "xlim": [0.0, 100.0], "ylim": [100.0, 0.0], "xscale": "linear", "yscale": "linear", "axes_rect_pt": [31.535, 37.417, 195.52, 240.094], "categories": null, "category_labels": null, "numeric_x": false, "series": null}}, "marks": [{"gid": "cp-a-0", "panel": "a", "kind": "compartment", "node_id": "mem", "label": "细胞膜", "rect": [3, 15, 94, 20], "source": null}, {"gid": "cp-a-1", "panel": "a", "kind": "compartment", "node_id": "cyto", "label": "细胞质", "rect": [3, 40, 94, 56], "source": null}, {"gid": "nd-a-0", "panel": "a", "kind": "node", "node_id": "L", "label": "配体 L", "rect": [42, 2, 16, 8], "entity_kind": "compound", "in_compartment": null, "source": {"quote": "配体 L 位于细胞外"}, "style": null}, {"gid": "nd-a-1", "panel": "a", "kind": "node", "node_id": "R", "label": "受体 R", "rect": [42, 21, 16, 9], "entity_kind": "protein", "in_compartment": "mem", "source": {"quote": "细胞膜上的受体 R 结合"}, "style": null}, {"gid": "nd-a-2", "panel": "a", "kind": "node", "node_id": "A", "label": "蛋白 A", "rect": [10, 46, 18, 9], "entity_kind": "protein", "in_compartment": "cyto", "source": {"quote": "激活胞内蛋白 A"}, "style": null}, {"gid": "nd-a-3", "panel": "a", "kind": "node", "node_id": "B", "label": "激酶 B", "rect": [10, 61, 18, 9], "entity_kind": "protein", "in_compartment": "cyto", "source": {"quote": "依次激活激酶 B 与激酶 C"}, "style": null}, {"gid": "nd-a-4", "panel": "a", "kind": "node", "node_id": "C", "label": "激酶 C", "rect": [10, 76, 18, 9], "entity_kind": "protein", "in_compartment": "cyto", "source": {"quote": "依次激活激酶 B 与激酶 C"}, "style": null}, {"gid": "nd-a-5", "panel": "a", "kind": "node", "node_id": "T", "label": "转录因子 T", "rect": [40, 76, 22, 9], "entity_kind": "protein", "in_compartment": "cyto", "source": {"quote": "激活转录因子 T"}, "style": null}, {"gid": "nd-a-6", "panel": "a", "kind": "node", "node_id": "G", "label": "靶基因 G", "rect": [40, 86, 22, 9], "entity_kind": "gene", "in_compartment": "cyto", "source": {"quote": "上调靶基因 G 的表达"}, "style": "italic"}, {"gid": "ed-a-0", "panel": "a", "kind": "edge", "edge_from": "L", "edge_to": "R", "label": "结合", "arrow": "activates", "source": {"quote": "配体 L 位于细胞外，与细胞膜上的受体 R 结合"}}, {"gid": "ed-a-1", "panel": "a", "kind": "edge", "edge_from": "R", "edge_to": "A", "label": "激活", "arrow": "activates", "source": {"quote": "受体 R 结合，激活胞内蛋白 A"}}, {"gid": "ed-a-2", "panel": "a", "kind": "edge", "edge_from": "A", "edge_to": "B", "label": "激活", "arrow": "activates", "source": {"quote": "依次激活激酶 B 与激酶 C"}}, {"gid": "ed-a-3", "panel": "a", "kind": "edge", "edge_from": "B", "edge_to": "C", "label": "激活", "arrow": "activates", "source": {"quote": "依次激活激酶 B 与激酶 C"}}, {"gid": "ed-a-4", "panel": "a", "kind": "edge", "edge_from": "C", "edge_to": "T", "label": "磷酸化", "arrow": "activates", "source": {"quote": "激酶 C 磷酸化并激活转录因子 T"}}, {"gid": "ed-a-5", "panel": "a", "kind": "edge", "edge_from": "T", "edge_to": "G", "label": "上调", "arrow": "activates", "source": {"quote": "上调靶基因 G 的表达"}}, {"gid": "ed-a-6", "panel": "a", "kind": "edge", "edge_from": "G", "edge_to": "A", "label": "反馈抑制", "arrow": "inhibits", "source": {"quote": "G 的蛋白产物反馈抑制 A 的活性"}}], "sources": []}</metadata>
+ <title>示例：信号转导关系示意图（合成示例，非真实案例）</title>
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:title>示例：信号转导关系示意图（合成示例，非真实案例）</dc:title>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>scifig</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 311.811024 
+L 252.283465 311.811024 
+L 252.283465 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 31.535433 277.511811 
+L 227.055118 277.511811 
+L 227.055118 37.417323 
+L 31.535433 37.417323 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="cp-a-0">
+    <path d="M 41.311417 73.431496 
+L 217.279134 73.431496 
+Q 221.189528 73.431496 221.189528 78.233386 
+L 221.189528 116.648504 
+Q 221.189528 121.450394 217.279134 121.450394 
+L 41.311417 121.450394 
+Q 37.401024 121.450394 37.401024 116.648504 
+L 37.401024 78.233386 
+Q 37.401024 73.431496 41.311417 73.431496 
+z
+" clip-path="url(#p4e46f33526)" style="fill: #eef4fb; stroke: #777777; stroke-width: 0.6; stroke-linejoin: miter"/>
+   </g>
+   <g id="cp-a-1">
+    <path d="M 41.311417 133.455118 
+L 217.279134 133.455118 
+Q 221.189528 133.455118 221.189528 138.257008 
+L 221.189528 263.106142 
+Q 221.189528 267.908031 217.279134 267.908031 
+L 41.311417 267.908031 
+Q 37.401024 267.908031 37.401024 263.106142 
+L 37.401024 138.257008 
+Q 37.401024 133.455118 41.311417 133.455118 
+z
+" clip-path="url(#p4e46f33526)" style="fill: #f6f6f6; stroke: #777777; stroke-width: 0.6; stroke-linejoin: miter"/>
+   </g>
+   <g id="matplotlib.axis_1"/>
+   <g id="matplotlib.axis_2"/>
+   <g id="nd-a-0">
+    <path d="M 116.586496 42.219213 
+L 142.004055 42.219213 
+Q 144.93685 42.219213 144.93685 45.82063 
+L 144.93685 57.825354 
+Q 144.93685 61.426772 142.004055 61.426772 
+L 116.586496 61.426772 
+Q 113.653701 61.426772 113.653701 57.825354 
+L 113.653701 45.82063 
+Q 113.653701 42.219213 116.586496 42.219213 
+z
+" clip-path="url(#p4e46f33526)" style="fill: #fdd0a2; stroke: #a6561f; stroke-width: 0.7; stroke-linejoin: miter"/>
+   </g>
+   <g id="nd-a-1">
+    <path d="M 116.586496 87.837165 
+L 142.004055 87.837165 
+Q 144.93685 87.837165 144.93685 91.438583 
+L 144.93685 105.844252 
+Q 144.93685 109.445669 142.004055 109.445669 
+L 116.586496 109.445669 
+Q 113.653701 109.445669 113.653701 105.844252 
+L 113.653701 91.438583 
+Q 113.653701 87.837165 116.586496 87.837165 
+z
+" clip-path="url(#p4e46f33526)" style="fill: #bdd7e7; stroke: #2b5d8c; stroke-width: 0.7; stroke-linejoin: miter"/>
+   </g>
+   <g id="nd-a-2">
+    <path d="M 54.020197 147.860787 
+L 83.34815 147.860787 
+Q 86.280945 147.860787 86.280945 151.462205 
+L 86.280945 165.867874 
+Q 86.280945 169.469291 83.34815 169.469291 
+L 54.020197 169.469291 
+Q 51.087402 169.469291 51.087402 165.867874 
+L 51.087402 151.462205 
+Q 51.087402 147.860787 54.020197 147.860787 
+z
+" clip-path="url(#p4e46f33526)" style="fill: #bdd7e7; stroke: #2b5d8c; stroke-width: 0.7; stroke-linejoin: miter"/>
+   </g>
+   <g id="nd-a-3">
+    <path d="M 54.020197 183.874961 
+L 83.34815 183.874961 
+Q 86.280945 183.874961 86.280945 187.476378 
+L 86.280945 201.882047 
+Q 86.280945 205.483465 83.34815 205.483465 
+L 54.020197 205.483465 
+Q 51.087402 205.483465 51.087402 201.882047 
+L 51.087402 187.476378 
+Q 51.087402 183.874961 54.020197 183.874961 
+z
+" clip-path="url(#p4e46f33526)" style="fill: #bdd7e7; stroke: #2b5d8c; stroke-width: 0.7; stroke-linejoin: miter"/>
+   </g>
+   <g id="nd-a-4">
+    <path d="M 54.020197 219.889134 
+L 83.34815 219.889134 
+Q 86.280945 219.889134 86.280945 223.490551 
+L 86.280945 237.89622 
+Q 86.280945 241.497638 83.34815 241.497638 
+L 54.020197 241.497638 
+Q 51.087402 241.497638 51.087402 237.89622 
+L 51.087402 223.490551 
+Q 51.087402 219.889134 54.020197 219.889134 
+z
+" clip-path="url(#p4e46f33526)" style="fill: #bdd7e7; stroke: #2b5d8c; stroke-width: 0.7; stroke-linejoin: miter"/>
+   </g>
+   <g id="nd-a-5">
+    <path d="M 112.676102 219.889134 
+L 149.824843 219.889134 
+Q 152.757638 219.889134 152.757638 223.490551 
+L 152.757638 237.89622 
+Q 152.757638 241.497638 149.824843 241.497638 
+L 112.676102 241.497638 
+Q 109.743307 241.497638 109.743307 237.89622 
+L 109.743307 223.490551 
+Q 109.743307 219.889134 112.676102 219.889134 
+z
+" clip-path="url(#p4e46f33526)" style="fill: #bdd7e7; stroke: #2b5d8c; stroke-width: 0.7; stroke-linejoin: miter"/>
+   </g>
+   <g id="nd-a-6">
+    <path d="M 112.676102 243.898583 
+L 149.824843 243.898583 
+Q 152.757638 243.898583 152.757638 247.5 
+L 152.757638 261.905669 
+Q 152.757638 265.507087 149.824843 265.507087 
+L 112.676102 265.507087 
+Q 109.743307 265.507087 109.743307 261.905669 
+L 109.743307 247.5 
+Q 109.743307 243.898583 112.676102 243.898583 
+z
+" clip-path="url(#p4e46f33526)" style="fill: #c7e9c0; stroke: #238b45; stroke-width: 0.7; stroke-linejoin: miter"/>
+   </g>
+   <g id="ed-a-0">
+    <path d="M 129.295276 61.078661 
+Q 129.295276 74.635093 129.295276 87.297097 
+" clip-path="url(#p4e46f33526)" style="fill: none; stroke: #222222; stroke-width: 0.8; stroke-linecap: round"/>
+    <path d="M 130.495276 84.897097 
+L 129.295276 87.297097 
+L 128.095276 84.897097 
+z
+" clip-path="url(#p4e46f33526)" style="fill: #222222; stroke: #222222; stroke-width: 0.8; stroke-linecap: round"/>
+   </g>
+   <g id="ed-a-1">
+    <path d="M 118.739015 109.095361 
+Q 98.989288 128.653661 79.875089 147.582593 
+" clip-path="url(#p4e46f33526)" style="fill: none; stroke: #222222; stroke-width: 0.8; stroke-linecap: round"/>
+    <path d="M 82.424776 146.746471 
+L 79.875089 147.582593 
+L 80.736004 145.041171 
+z
+" clip-path="url(#p4e46f33526)" style="fill: #222222; stroke: #222222; stroke-width: 0.8; stroke-linecap: round"/>
+   </g>
+   <g id="ed-a-2">
+    <path d="M 68.684173 169.114953 
+Q 68.684173 176.668455 68.684173 183.32753 
+" clip-path="url(#p4e46f33526)" style="fill: none; stroke: #222222; stroke-width: 0.8; stroke-linecap: round"/>
+    <path d="M 69.884173 180.92753 
+L 68.684173 183.32753 
+L 67.484173 180.92753 
+z
+" clip-path="url(#p4e46f33526)" style="fill: #222222; stroke: #222222; stroke-width: 0.8; stroke-linecap: round"/>
+   </g>
+   <g id="ed-a-3">
+    <path d="M 68.684173 205.129126 
+Q 68.684173 212.682628 68.684173 219.341703 
+" clip-path="url(#p4e46f33526)" style="fill: none; stroke: #222222; stroke-width: 0.8; stroke-linecap: round"/>
+    <path d="M 69.884173 216.941703 
+L 68.684173 219.341703 
+L 67.484173 216.941703 
+z
+" clip-path="url(#p4e46f33526)" style="fill: #222222; stroke: #222222; stroke-width: 0.8; stroke-linecap: round"/>
+   </g>
+   <g id="ed-a-4">
+    <path d="M 85.933439 230.693386 
+Q 98.013648 230.693386 109.19943 230.693386 
+" clip-path="url(#p4e46f33526)" style="fill: none; stroke: #222222; stroke-width: 0.8; stroke-linecap: round"/>
+    <path d="M 106.79943 229.493386 
+L 109.19943 230.693386 
+L 106.79943 231.893386 
+z
+" clip-path="url(#p4e46f33526)" style="fill: #222222; stroke: #222222; stroke-width: 0.8; stroke-linecap: round"/>
+   </g>
+   <g id="ed-a-5">
+    <path d="M 131.250472 241.147695 
+Q 131.250472 242.698131 131.250472 243.354139 
+" clip-path="url(#p4e46f33526)" style="fill: none; stroke: #222222; stroke-width: 0.8; stroke-linecap: round"/>
+    <path d="M 132.450472 240.954139 
+L 131.250472 243.354139 
+L 130.050472 240.954139 
+z
+" clip-path="url(#p4e46f33526)" style="fill: #222222; stroke: #222222; stroke-width: 0.8; stroke-linecap: round"/>
+   </g>
+   <g id="ed-a-6">
+    <path d="M 127.884055 244.250655 
+Q 112.712259 201.028352 80.172234 169.121032 
+" clip-path="url(#p4e46f33526)" style="fill: none; stroke: #222222; stroke-width: 0.8; stroke-linecap: round"/>
+    <path d="M 83.516203 163.996789 
+L 84.37302 164.836946 
+L 75.971447 173.405118 
+L 75.11463 172.56496 
+" clip-path="url(#p4e46f33526)" style="fill: none; stroke: #222222; stroke-width: 0.8; stroke-linecap: round"/>
+   </g>
+   <g id="cl-a-0">
+    <text style="fill: #444444; font: italic 5px 'Microsoft YaHei', sans-serif; text-anchor: start" x="40.333819" y="79.829316" transform="rotate(-0 40.333819 79.829316)">细胞膜</text>
+   </g>
+   <g id="cl-a-1">
+    <text style="fill: #444444; font: italic 5px 'Microsoft YaHei', sans-serif; text-anchor: start" x="40.333819" y="139.852938" transform="rotate(-0 40.333819 139.852938)">细胞质</text>
+   </g>
+   <g id="nl-a-0">
+    <text style="fill: #111111; font: 5px 'Microsoft YaHei', sans-serif; text-anchor: middle" x="129.295276" y="53.199945" transform="rotate(-0 129.295276 53.199945)">配体 L</text>
+   </g>
+   <g id="nl-a-1">
+    <text style="fill: #111111; font: 5px 'Microsoft YaHei', sans-serif; text-anchor: middle" x="129.295276" y="100.01837" transform="rotate(-0 129.295276 100.01837)">受体 R</text>
+   </g>
+   <g id="nl-a-2">
+    <text style="fill: #111111; font: 5px 'Microsoft YaHei', sans-serif; text-anchor: middle" x="68.684173" y="160.041992" transform="rotate(-0 68.684173 160.041992)">蛋白 A</text>
+   </g>
+   <g id="nl-a-3">
+    <text style="fill: #111111; font: 5px 'Microsoft YaHei', sans-serif; text-anchor: middle" x="68.684173" y="196.056166" transform="rotate(-0 68.684173 196.056166)">激酶 B</text>
+   </g>
+   <g id="nl-a-4">
+    <text style="fill: #111111; font: 5px 'Microsoft YaHei', sans-serif; text-anchor: middle" x="68.684173" y="232.070339" transform="rotate(-0 68.684173 232.070339)">激酶 C</text>
+   </g>
+   <g id="nl-a-5">
+    <text style="fill: #111111; font: 5px 'Microsoft YaHei', sans-serif; text-anchor: middle" x="131.250472" y="232.070339" transform="rotate(-0 131.250472 232.070339)">转录因子 T</text>
+   </g>
+   <g id="nl-a-6">
+    <text style="fill: #111111; font: italic 5px 'Microsoft YaHei', sans-serif; text-anchor: middle" x="131.250472" y="256.079788" transform="rotate(-0 131.250472 256.079788)">靶基因 G</text>
+   </g>
+   <g id="el-a-0">
+    <g id="patch_3">
+     <path d="M 138.481654 74.528717 
+L 147.481654 74.528717 
+Q 148.021654 74.528717 148.021654 73.988717 
+L 148.021654 69.272858 
+Q 148.021654 68.732858 147.481654 68.732858 
+L 138.481654 68.732858 
+Q 137.941654 68.732858 137.941654 69.272858 
+L 137.941654 73.988717 
+Q 137.941654 74.528717 138.481654 74.528717 
+z
+" style="fill: #ffffff"/>
+    </g>
+    <text style="font: 4.5px 'Microsoft YaHei', sans-serif; text-anchor: middle" x="142.981654" y="72.870045" transform="rotate(-0 142.981654 72.870045)">结合</text>
+   </g>
+   <g id="el-a-1">
+    <g id="patch_4">
+     <path d="M 108.176102 127.949741 
+L 117.176102 127.949741 
+Q 117.716102 127.949741 117.716102 127.409741 
+L 117.716102 122.693881 
+Q 117.716102 122.153881 117.176102 122.153881 
+L 108.176102 122.153881 
+Q 107.636102 122.153881 107.636102 122.693881 
+L 107.636102 127.409741 
+Q 107.636102 127.949741 108.176102 127.949741 
+z
+" style="fill: #ffffff"/>
+    </g>
+    <text style="font: 4.5px 'Microsoft YaHei', sans-serif; text-anchor: middle" x="112.676102" y="126.291069" transform="rotate(-0 112.676102 126.291069)">激活</text>
+   </g>
+   <g id="el-a-2">
+    <g id="patch_5">
+     <path d="M 64.184173 175.968638 
+L 73.184173 175.968638 
+Q 73.724173 175.968638 73.724173 175.428638 
+L 73.724173 170.712779 
+Q 73.724173 170.172779 73.184173 170.172779 
+L 64.184173 170.172779 
+Q 63.644173 170.172779 63.644173 170.712779 
+L 63.644173 175.428638 
+Q 63.644173 175.968638 64.184173 175.968638 
+z
+" style="fill: #ffffff"/>
+    </g>
+    <text style="font: 4.5px 'Microsoft YaHei', sans-serif; text-anchor: middle" x="68.684173" y="174.309966" transform="rotate(-0 68.684173 174.309966)">激活</text>
+   </g>
+   <g id="el-a-3">
+    <g id="patch_6">
+     <path d="M 64.184173 211.982812 
+L 73.184173 211.982812 
+Q 73.724173 211.982812 73.724173 211.442812 
+L 73.724173 206.726952 
+Q 73.724173 206.186952 73.184173 206.186952 
+L 64.184173 206.186952 
+Q 63.644173 206.186952 63.644173 206.726952 
+L 63.644173 211.442812 
+Q 63.644173 211.982812 64.184173 211.982812 
+z
+" style="fill: #ffffff"/>
+    </g>
+    <text style="font: 4.5px 'Microsoft YaHei', sans-serif; text-anchor: middle" x="68.684173" y="210.32414" transform="rotate(-0 68.684173 210.32414)">激活</text>
+   </g>
+   <g id="el-a-4">
+    <g id="patch_7">
+     <path d="M 93.217323 229.989898 
+L 106.717323 229.989898 
+Q 107.257323 229.989898 107.257323 229.449898 
+L 107.257323 224.734039 
+Q 107.257323 224.194039 106.717323 224.194039 
+L 93.217323 224.194039 
+Q 92.677323 224.194039 92.677323 224.734039 
+L 92.677323 229.449898 
+Q 92.677323 229.989898 93.217323 229.989898 
+z
+" style="fill: #ffffff"/>
+    </g>
+    <text style="font: 4.5px 'Microsoft YaHei', sans-serif; text-anchor: middle" x="99.967323" y="228.331226" transform="rotate(-0 99.967323 228.331226)">磷酸化</text>
+   </g>
+   <g id="el-a-5">
+    <g id="patch_8">
+     <path d="M 126.750472 241.994623 
+L 135.750472 241.994623 
+Q 136.290472 241.994623 136.290472 241.454623 
+L 136.290472 236.738763 
+Q 136.290472 236.198763 135.750472 236.198763 
+L 126.750472 236.198763 
+Q 126.210472 236.198763 126.210472 236.738763 
+L 126.210472 241.454623 
+Q 126.210472 241.994623 126.750472 241.994623 
+z
+" style="fill: #ffffff"/>
+    </g>
+    <text style="font: 4.5px 'Microsoft YaHei', sans-serif; text-anchor: middle" x="131.250472" y="240.335951" transform="rotate(-0 131.250472 240.335951)">上调</text>
+   </g>
+   <g id="el-a-6">
+    <g id="patch_9">
+     <path d="M 85.101732 209.581867 
+L 103.101732 209.581867 
+Q 103.641732 209.581867 103.641732 209.041867 
+L 103.641732 204.326007 
+Q 103.641732 203.786007 103.101732 203.786007 
+L 85.101732 203.786007 
+Q 84.561732 203.786007 84.561732 204.326007 
+L 84.561732 209.041867 
+Q 84.561732 209.581867 85.101732 209.581867 
+z
+" style="fill: #ffffff"/>
+    </g>
+    <text style="font: 4.5px 'Microsoft YaHei', sans-serif; text-anchor: middle" x="94.101732" y="207.923195" transform="rotate(-0 94.101732 207.923195)">反馈抑制</text>
+   </g>
+  </g>
+  <g id="watermark">
+   <text style="fill: #999999; opacity: 0.9; font: 4.5px 'Microsoft YaHei', sans-serif; text-anchor: end" x="249.76063" y="307.574242" transform="rotate(-0 249.76063 307.574242)">示例 EXAMPLE</text>
+  </g>
+  <g id="text_1">
+   <text style="font: 7px 'Microsoft YaHei', sans-serif; text-anchor: middle" x="126.141732" y="11.831845" transform="rotate(-0 126.141732 11.831845)">示例：信号转导关系示意图（合成示例，非真实案例）</text>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p4e46f33526">
+   <rect x="31.535433" y="37.417323" width="195.519685" height="240.094488"/>
+  </clipPath>
+ </defs>
+</svg>
