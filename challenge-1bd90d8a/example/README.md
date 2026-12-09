@@ -46,7 +46,11 @@ EOF
 "$PY" -B scripts/sc_edit.py apply --in "$OUT/figure.svg" --ops "$W/ops.json" \
       --out "$OUT/figure_edited.svg" --ledger "$OUT/edit-record.json"
 "$PY" -B scripts/sc_render.py export-svg "$OUT/figure_edited.svg" --out "$OUT" --dpi 150
+# 编辑件导出级自检（编辑分支专用，不要求源表/数值重算）
+"$PY" -B scripts/sc_verify.py --exports-only --out "$OUT" --svg-name figure_edited \
+      --expect-labels "Reference (control)" --report "$OUT/checks_edit.json"
 ```
 
 预期：edit-record.json 的 status=applied、structural_diffs_outside_edits=[]；
-原 SVG 未被动；预览导出件与所用转换器记录在 figure.export.json。
+原 SVG 未被动；预览导出件与所用转换器记录在 figure.export.json；
+`checks_edit.json` 0 fail。
