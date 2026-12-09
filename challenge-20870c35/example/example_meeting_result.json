@@ -1,57 +1,971 @@
 {
-  "_demo": "示意输出（合成材料示例，非正式案例答案）",
   "case_id": "example_meeting",
   "status": "success",
   "goal": "让课题组认可低温损失归因于界面复合，并同意下一步做变温表征",
-  "audience": {"type": "group_meeting", "prior": "medium", "concerns": ["风险", "进度"]},
-  "narrative": ["title", "intro", "method", "results", "conclusion", "qa"],
-  "slides": [
-    {"index": 1, "title": "低温下钙钛矿电池开路电压损失的来源（组会汇报）", "claim": "让课题组认可低温损失归因于界面复合", "strength": "direct", "evidence_refs": [], "figure_refs": [], "notes_file": "deck.pptx#notes"},
-    {"index": 2, "title": "研究问题", "claim": "分离界面缺陷与体相离子迁移两类因素对开路电压损失的贡献", "strength": "direct", "evidence_refs": ["objective"], "figure_refs": [], "notes_file": "deck.pptx#notes"},
-    {"index": 3, "title": "方法 1：器件制备", "claim": "两步旋涂法制备 n-i-p 结构钙钛矿电池，共 24 片有效器件", "strength": "direct", "evidence_refs": ["m1"], "figure_refs": [], "notes_file": "deck.pptx#notes"},
-    {"index": 4, "title": "方法 2：等效电路分析", "claim": "用等效电路拟合阻抗谱，分离串联电阻、复合电阻与电容", "strength": "direct", "evidence_refs": ["m3"], "figure_refs": [], "notes_file": "deck.pptx#notes"},
-    {"index": 5, "title": "结果 1", "claim": "温度从 298 K 降至 240 K 时，开路电压损失平均增加 45 mV", "strength": "direct", "evidence_refs": ["r1", "r3"], "figure_refs": ["fig1"], "notes_file": "deck.pptx#notes"},
-    {"index": 6, "title": "结果 2", "claim": "界面复合电阻随温度下降明显减小，体相串联电阻变化小于 5%", "strength": "direct", "evidence_refs": ["r2", "r4"], "figure_refs": ["fig2"], "notes_file": "deck.pptx#notes"},
-    {"index": 7, "title": "结论 1", "claim": "界面复合增强是低温开路电压损失的主要来源", "strength": "direct", "evidence_refs": ["c1", "l1"], "figure_refs": [], "notes_file": "deck.pptx#notes"},
-    {"index": 8, "title": "预期问答", "claim": "预判 5 个问题，口径与页面证据一致", "strength": "direct", "evidence_refs": [], "figure_refs": [], "notes_file": "deck.pptx#notes"}
-  ],
-  "coverage": {
-    "thread": {"status": "ok", "file": "example/example_meeting_ir.json"},
-    "page_structure": {"status": "ok", "file": "example/example_meeting_plan.json"},
-    "figure_binding": {"status": "ok", "file": "example/example_meeting_plan.json"},
-    "narrative_logic": {"status": "ok", "file": "example/example_meeting_plan.json"},
-    "template_compliance": {"status": "ok", "file": "deck.pptx"},
-    "export_rendering": {"status": "ok", "file": "preview/render_report.json"}
+  "audience": {
+    "type": "group_meeting",
+    "prior": "medium",
+    "concerns": [
+      "风险",
+      "进度"
+    ]
   },
-  "thread": "低温开路电压损失主要来自界面复合增强，体相离子迁移贡献有限",
+  "coverage": {
+    "thread": {
+      "status": "ok",
+      "file": "example/example_meeting_ir.json"
+    },
+    "page_structure": {
+      "status": "ok",
+      "file": "example/example_meeting_plan.json"
+    },
+    "figure_binding": {
+      "status": "ok",
+      "file": "example/example_meeting_plan.json"
+    },
+    "narrative_logic": {
+      "status": "ok",
+      "file": "example/example_meeting_plan.json"
+    },
+    "template_compliance": {
+      "status": "ok",
+      "file": "deck.pptx"
+    },
+    "export_rendering": {
+      "status": "no_renderer",
+      "file": "preview/render_report.json"
+    }
+  },
+  "thread": "让课题组认可低温损失归因于界面复合，并同意下一步做变温表征",
   "page_structure": "example/example_meeting_plan.json",
   "figure_binding": "example/example_meeting_plan.json",
   "narrative_logic": "example/example_meeting_plan.json",
   "template_compliance": "deck.pptx",
   "export_rendering": "preview/render_report.json",
-  "evidence_map": "example/example_meeting_plan.json",
-  "sources": [{"path": "example/example_meeting.md", "version": "合成示例材料 v1", "status": "read"}],
-  "uncertainty": ["示例材料为合成内容，仅演示字段与流程，不构成科学结论"],
+  "deliverable": {
+    "goal": "让课题组认可低温损失归因于界面复合，并同意下一步做变温表征",
+    "audience": {
+      "type": "group_meeting",
+      "prior": "medium",
+      "concerns": [
+        "风险",
+        "进度"
+      ]
+    },
+    "adaptation": [
+      {
+        "decision": "砍掉/后置「结论: 体相离子迁移在本温度区间内对损失的贡献有限」",
+        "because": "redundant",
+        "from": "evidence",
+        "moved_to": "backup"
+      }
+    ],
+    "slides": [
+      {
+        "index": 1,
+        "section": "title",
+        "title": "低温下钙钛矿电池开路电压损失的来源（组会汇报）",
+        "claim": "让课题组认可低温损失归因于界面复合，并同意下一步做变温表征",
+        "strength": "direct",
+        "bullets": [],
+        "evidence": [],
+        "figures": [],
+        "notes": {
+          "takeaway": "让课题组认可低温损失归因于界面复合，并同意下一步做变温表征",
+          "tell": "开场 30 秒：一句话目标 + 听众相关性",
+          "expect_question": "",
+          "speak_seconds": 30
+        },
+        "is_title": true,
+        "is_backup": false
+      },
+      {
+        "index": 2,
+        "section": "intro",
+        "title": "研究问题",
+        "claim": "分离界面缺陷与体相离子迁移两类因素对开路电压损失的贡献",
+        "strength": "direct",
+        "bullets": [
+          "分离界面缺陷与体相离子迁移两类因素对开路电压损失的贡献"
+        ],
+        "evidence": [
+          {
+            "id": "分离界面缺陷与体相离子迁移两类因素对开路电压损失的贡献",
+            "quote": "目标是分离界面缺陷与体相离子迁移两类因素对开路电压损失的贡献。",
+            "source_loc": "example_meeting.md:研究目标"
+          }
+        ],
+        "figures": [],
+        "notes": {
+          "takeaway": "分离界面缺陷与体相离子迁移两类因素对开路电压损失的贡献",
+          "tell": "为什么这个问题值得在座听众关心",
+          "expect_question": "为什么重要 / 与既有工作差别",
+          "speak_seconds": 81
+        },
+        "is_title": false,
+        "is_backup": false
+      },
+      {
+        "index": 3,
+        "section": "method",
+        "title": "方法 1：器件制备",
+        "claim": "两步旋涂法制备 n-i-p 结构钙钛矿电池，共 24 片有效器件",
+        "strength": "direct",
+        "bullets": [
+          "器件制备：活性层组分为 FA0.85MA0.15PbI3",
+          "低温测试"
+        ],
+        "evidence": [
+          {
+            "id": "m1",
+            "quote": "采用两步旋涂法制备 n-i-p 结构钙钛矿电池，活性层组分为 FA0.85MA0.15PbI3，共制备 24 片有效器件。",
+            "source_loc": "example_meeting.md:方法 m1"
+          },
+          {
+            "id": "m2",
+            "quote": "将器件置于恒温箱中，从 298 K 逐步降温至 240 K，每 20 K 测量一次电流-电压曲线与电化学阻抗谱。",
+            "source_loc": "example_meeting.md:方法 m2"
+          }
+        ],
+        "figures": [],
+        "notes": {
+          "takeaway": "两步旋涂法制备 n-i-p 结构钙钛矿电池，共 24 片有效器件",
+          "tell": "讲清'怎么做的'和'为什么这么做'，技术细节留给备用页",
+          "expect_question": "方法选择的依据",
+          "speak_seconds": 81
+        },
+        "is_title": false,
+        "is_backup": false
+      },
+      {
+        "index": 4,
+        "section": "method",
+        "title": "方法 2：等效电路分析",
+        "claim": "用等效电路拟合阻抗谱，分离串联电阻、复合电阻与电容",
+        "strength": "direct",
+        "bullets": [
+          "等效电路分析"
+        ],
+        "evidence": [
+          {
+            "id": "m3",
+            "quote": "用等效电路拟合阻抗谱，分离串联电阻、复合电阻与电容三个参数。",
+            "source_loc": "example_meeting.md:方法 m3"
+          }
+        ],
+        "figures": [],
+        "notes": {
+          "takeaway": "用等效电路拟合阻抗谱，分离串联电阻、复合电阻与电容",
+          "tell": "讲清'怎么做的'和'为什么这么做'，技术细节留给备用页",
+          "expect_question": "方法选择的依据",
+          "speak_seconds": 81
+        },
+        "is_title": false,
+        "is_backup": false
+      },
+      {
+        "index": 5,
+        "section": "results",
+        "title": "结果 1：温度从 298 K 降至 240 K 时，开路电压损失…",
+        "claim": "温度从 298 K 降至 240 K 时，开路电压损失平均增加 45 mV",
+        "strength": "direct",
+        "bullets": [
+          "温度从 298 K 降至 240 K 时，开路电压损失平均增加 45 mV（45 mV）",
+          "240 K 时器件效率中位数从 21.3% 降至 18.1%（21.3%→18.1%）"
+        ],
+        "evidence": [
+          {
+            "id": "r1",
+            "quote": "温度从 298 K 降至 240 K 时，开路电压损失平均增加 45 mV。",
+            "source_loc": "example_meeting.md:结果 r1"
+          },
+          {
+            "id": "r3",
+            "quote": "240 K 时器件效率中位数从 21.3% 降至 18.1%。",
+            "source_loc": "example_meeting.md:结果 r3"
+          }
+        ],
+        "figures": [
+          {
+            "id": "fig1",
+            "caption": "不同温度下的开路电压损失箱线图（第 3 页）",
+            "source_loc": "example_meeting.md:图与表 fig1"
+          }
+        ],
+        "notes": {
+          "takeaway": "温度从 298 K 降至 240 K 时，开路电压损失平均增加 45 mV",
+          "tell": "先说结论，再指图表证据；数字必须来自材料",
+          "expect_question": "证据强度 / 对照组",
+          "speak_seconds": 81
+        },
+        "is_title": false,
+        "is_backup": false
+      },
+      {
+        "index": 6,
+        "section": "results",
+        "title": "结果 2：界面复合电阻随温度下降明显减小，体相串联电阻变化小于 …",
+        "claim": "界面复合电阻随温度下降明显减小，体相串联电阻变化小于 5%",
+        "strength": "direct",
+        "bullets": [
+          "界面复合电阻随温度下降明显减小，体相串联电阻变化小于 5%（<5%）",
+          "部分器件在低温下电流-电压曲线出现迟滞增大"
+        ],
+        "evidence": [
+          {
+            "id": "r2",
+            "quote": "阻抗谱拟合显示界面复合电阻随温度下降明显减小，而体相串联电阻变化小于 5%。",
+            "source_loc": "example_meeting.md:结果 r2"
+          },
+          {
+            "id": "r4",
+            "quote": "在部分器件中观察到低温下电流-电压曲线出现迟滞增大。",
+            "source_loc": "example_meeting.md:结果 r4"
+          }
+        ],
+        "figures": [
+          {
+            "id": "fig2",
+            "caption": "复合电阻与串联电阻随温度的变化曲线（第 4 页）",
+            "source_loc": "example_meeting.md:图与表 fig2"
+          }
+        ],
+        "notes": {
+          "takeaway": "界面复合电阻随温度下降明显减小，体相串联电阻变化小于 5%",
+          "tell": "先说结论，再指图表证据；数字必须来自材料",
+          "expect_question": "证据强度 / 对照组",
+          "speak_seconds": 81
+        },
+        "is_title": false,
+        "is_backup": false
+      },
+      {
+        "index": 7,
+        "section": "conclusion",
+        "title": "结论 1",
+        "claim": "界面复合增强是低温开路电压损失的主要来源",
+        "strength": "direct",
+        "bullets": [
+          "界面复合增强是低温开路电压损失的主要来源",
+          "主要限制：降温速率为 0.5 K/min，未考察更快降温速率下的行为"
+        ],
+        "evidence": [
+          {
+            "id": "c1",
+            "quote": "界面复合增强是低温开路电压损失的主要来源。",
+            "source_loc": "example_meeting.md:结论 c1"
+          },
+          {
+            "id": "l1",
+            "quote": "降温速率为 0.5 K/min，未考察更快降温速率下的行为。",
+            "source_loc": "example_meeting.md:局限 l1"
+          }
+        ],
+        "figures": [],
+        "notes": {
+          "takeaway": "界面复合增强是低温开路电压损失的主要来源",
+          "tell": "结论强度与证据匹配；明确说清边界",
+          "expect_question": "结论的适用范围与限制",
+          "speak_seconds": 81
+        },
+        "is_title": false,
+        "is_backup": false
+      },
+      {
+        "index": 8,
+        "section": "qa",
+        "title": "预期问答",
+        "claim": "预判问答要点：口径与页面证据一致",
+        "strength": "direct",
+        "bullets": [
+          "Q: 这一页引用的图如何解读？",
+          "Q: 这个限制对结论有什么影响？",
+          "Q: 为什么选用这个方法？",
+          "Q: 关于“风险”：",
+          "Q: 低温测试为什么要测阻抗谱？"
+        ],
+        "evidence": [],
+        "figures": [],
+        "notes": {
+          "takeaway": "问答口径与页面一致；被追问细节时打开备用页",
+          "tell": "逐条过一遍答案；答不上的问题明确说'这一点材料未报告'",
+          "expect_question": "",
+          "speak_seconds": 81
+        },
+        "is_title": false,
+        "is_backup": false
+      },
+      {
+        "index": 9,
+        "section": "backup",
+        "title": "其余结论（备用）",
+        "claim": "其余结论备用，与主结论口径一致",
+        "strength": "direct",
+        "bullets": [
+          "体相离子迁移在本温度区间内对损失的贡献有限（间接证据）"
+        ],
+        "evidence": [
+          {
+            "id": "c2",
+            "quote": "体相离子迁移在本温度区间内对损失的贡献有限。",
+            "source_loc": "example_meeting.md:结论 c2"
+          }
+        ],
+        "figures": [],
+        "notes": {
+          "takeaway": "备用页：补充结论与证据强度",
+          "tell": "",
+          "expect_question": "",
+          "speak_seconds": null
+        },
+        "is_title": false,
+        "is_backup": true
+      },
+      {
+        "index": 10,
+        "section": "backup",
+        "title": "局限与边界（备用）",
+        "claim": "本工作的限制（主动说明边界）",
+        "strength": "direct",
+        "bullets": [
+          "降温速率为 0.5 K/min，未考察更快降温速率下的行为",
+          "等效电路模型假设单一复合通道，实际界面可能包含多种缺陷态"
+        ],
+        "evidence": [
+          {
+            "id": "l1",
+            "quote": "降温速率为 0.5 K/min，未考察更快降温速率下的行为。",
+            "source_loc": "example_meeting.md:局限 l1"
+          },
+          {
+            "id": "l2",
+            "quote": "等效电路模型假设单一复合通道，实际界面可能包含多种缺陷态。",
+            "source_loc": "example_meeting.md:局限 l2"
+          }
+        ],
+        "figures": [],
+        "notes": {
+          "takeaway": "备用页：主动说明限制是加分项",
+          "tell": "",
+          "expect_question": "",
+          "speak_seconds": null
+        },
+        "is_title": false,
+        "is_backup": true
+      }
+    ],
+    "qa": [
+      {
+        "question": "这一页引用的图如何解读？",
+        "answer": "对照图 fig1（不同温度下的开路电压损失箱线图（第 3 页））与页内结论；数据细节见材料原文。",
+        "pointer": {
+          "page_ref": 5,
+          "evidence_page": 5
+        },
+        "backup": {
+          "limit": "数据细节以材料原文为准",
+          "backup_slide": null
+        },
+        "skeleton": {
+          "direct": "对照图 fig1（不同温度下的开路电压损失箱线图（第 3 页））与页内结论；",
+          "evidence_page": 5,
+          "limit": "数据细节以材料原文为准"
+        }
+      },
+      {
+        "question": "这个限制对结论有什么影响？",
+        "answer": "降温速率为 0.5 K/min，未考察更快降温速率下的行为；在台上主动说明边界，不要回避。",
+        "pointer": {
+          "page_ref": 7,
+          "evidence_page": 7
+        },
+        "backup": {
+          "limit": "主动说明边界，不回避",
+          "backup_slide": null
+        },
+        "skeleton": {
+          "direct": "降温速率为 0.5 K/min，未考察更快降温速率下的行为；",
+          "evidence_page": 7,
+          "limit": "主动说明边界，不回避"
+        }
+      },
+      {
+        "question": "为什么选用这个方法？",
+        "answer": "方法依据来自材料：采用两步旋涂法制备 n-i-p 结构钙钛矿电池，活性层组分为 FA0.85MA0.15PbI3，共制备 24 片有效器件。",
+        "pointer": {
+          "page_ref": 3,
+          "evidence_page": 3
+        },
+        "backup": {
+          "limit": "方法适用边界以材料说明为准",
+          "backup_slide": null
+        },
+        "skeleton": {
+          "direct": "方法依据来自材料：采用两步旋涂法制备 n-i-p 结构钙钛矿电池，活性层组分为 FA0.85MA0.15PbI3，共制备 24 片有效器件。",
+          "evidence_page": 3,
+          "limit": "方法适用边界以材料说明为准"
+        }
+      },
+      {
+        "question": "关于“风险”：",
+        "answer": "进度风险与限制（见备用页局限）",
+        "pointer": {
+          "page_ref": 2,
+          "evidence_page": 2
+        },
+        "backup": {
+          "limit": "如材料未报告，如实说明",
+          "backup_slide": null
+        },
+        "skeleton": {
+          "direct": "进度风险与限制（见备用页局限）",
+          "evidence_page": 2,
+          "limit": "如材料未报告，如实说明"
+        }
+      },
+      {
+        "question": "低温测试为什么要测阻抗谱？",
+        "answer": "阻抗谱可以分离复合电阻与串联电阻，从而区分界面与体相贡献（见方法 m2/m3）。",
+        "pointer": {
+          "page_ref": 4,
+          "evidence_page": 4
+        },
+        "backup": {
+          "limit": "以材料原文为准；材料未报告的如实说明",
+          "backup_slide": null
+        },
+        "skeleton": {
+          "direct": "阻抗谱可以分离复合电阻与串联电阻，从而区分界面与体相贡献（见方法 m2/m3）。",
+          "evidence_page": 4,
+          "limit": "以材料原文为准；材料未报告的如实说明"
+        }
+      }
+    ]
+  },
+  "evidence_map": {
+    "schema": "evidence_map/1.0",
+    "case_id": "example_meeting",
+    "pages": [
+      {
+        "slide": 1,
+        "section": "title",
+        "title": "低温下钙钛矿电池开路电压损失的来源（组会汇报）",
+        "claim": "让课题组认可低温损失归因于界面复合，并同意下一步做变温表征",
+        "strength": "direct",
+        "evidence": [],
+        "figures": []
+      },
+      {
+        "slide": 2,
+        "section": "intro",
+        "title": "研究问题",
+        "claim": "分离界面缺陷与体相离子迁移两类因素对开路电压损失的贡献",
+        "strength": "direct",
+        "evidence": [
+          {
+            "id": "分离界面缺陷与体相离子迁移两类因素对开路电压损失的贡献",
+            "quote": "目标是分离界面缺陷与体相离子迁移两类因素对开路电压损失的贡献。",
+            "source_loc": "example_meeting.md:研究目标"
+          }
+        ],
+        "figures": []
+      },
+      {
+        "slide": 3,
+        "section": "method",
+        "title": "方法 1：器件制备",
+        "claim": "两步旋涂法制备 n-i-p 结构钙钛矿电池，共 24 片有效器件",
+        "strength": "direct",
+        "evidence": [
+          {
+            "id": "m1",
+            "quote": "采用两步旋涂法制备 n-i-p 结构钙钛矿电池，活性层组分为 FA0.85MA0.15PbI3，共制备 24 片有效器件。",
+            "source_loc": "example_meeting.md:方法 m1"
+          },
+          {
+            "id": "m2",
+            "quote": "将器件置于恒温箱中，从 298 K 逐步降温至 240 K，每 20 K 测量一次电流-电压曲线与电化学阻抗谱。",
+            "source_loc": "example_meeting.md:方法 m2"
+          }
+        ],
+        "figures": []
+      },
+      {
+        "slide": 4,
+        "section": "method",
+        "title": "方法 2：等效电路分析",
+        "claim": "用等效电路拟合阻抗谱，分离串联电阻、复合电阻与电容",
+        "strength": "direct",
+        "evidence": [
+          {
+            "id": "m3",
+            "quote": "用等效电路拟合阻抗谱，分离串联电阻、复合电阻与电容三个参数。",
+            "source_loc": "example_meeting.md:方法 m3"
+          }
+        ],
+        "figures": []
+      },
+      {
+        "slide": 5,
+        "section": "results",
+        "title": "结果 1：温度从 298 K 降至 240 K 时，开路电压损失…",
+        "claim": "温度从 298 K 降至 240 K 时，开路电压损失平均增加 45 mV",
+        "strength": "direct",
+        "evidence": [
+          {
+            "id": "r1",
+            "quote": "温度从 298 K 降至 240 K 时，开路电压损失平均增加 45 mV。",
+            "source_loc": "example_meeting.md:结果 r1"
+          },
+          {
+            "id": "r3",
+            "quote": "240 K 时器件效率中位数从 21.3% 降至 18.1%。",
+            "source_loc": "example_meeting.md:结果 r3"
+          }
+        ],
+        "figures": [
+          {
+            "id": "fig1",
+            "caption": "不同温度下的开路电压损失箱线图（第 3 页）",
+            "source_loc": "example_meeting.md:图与表 fig1"
+          }
+        ]
+      },
+      {
+        "slide": 6,
+        "section": "results",
+        "title": "结果 2：界面复合电阻随温度下降明显减小，体相串联电阻变化小于 …",
+        "claim": "界面复合电阻随温度下降明显减小，体相串联电阻变化小于 5%",
+        "strength": "direct",
+        "evidence": [
+          {
+            "id": "r2",
+            "quote": "阻抗谱拟合显示界面复合电阻随温度下降明显减小，而体相串联电阻变化小于 5%。",
+            "source_loc": "example_meeting.md:结果 r2"
+          },
+          {
+            "id": "r4",
+            "quote": "在部分器件中观察到低温下电流-电压曲线出现迟滞增大。",
+            "source_loc": "example_meeting.md:结果 r4"
+          }
+        ],
+        "figures": [
+          {
+            "id": "fig2",
+            "caption": "复合电阻与串联电阻随温度的变化曲线（第 4 页）",
+            "source_loc": "example_meeting.md:图与表 fig2"
+          }
+        ]
+      },
+      {
+        "slide": 7,
+        "section": "conclusion",
+        "title": "结论 1",
+        "claim": "界面复合增强是低温开路电压损失的主要来源",
+        "strength": "direct",
+        "evidence": [
+          {
+            "id": "c1",
+            "quote": "界面复合增强是低温开路电压损失的主要来源。",
+            "source_loc": "example_meeting.md:结论 c1"
+          },
+          {
+            "id": "l1",
+            "quote": "降温速率为 0.5 K/min，未考察更快降温速率下的行为。",
+            "source_loc": "example_meeting.md:局限 l1"
+          }
+        ],
+        "figures": []
+      },
+      {
+        "slide": 8,
+        "section": "qa",
+        "title": "预期问答",
+        "claim": "预判问答要点：口径与页面证据一致",
+        "strength": "direct",
+        "evidence": [],
+        "figures": []
+      },
+      {
+        "slide": 9,
+        "section": "backup",
+        "title": "其余结论（备用）",
+        "claim": "其余结论备用，与主结论口径一致",
+        "strength": "direct",
+        "evidence": [
+          {
+            "id": "c2",
+            "quote": "体相离子迁移在本温度区间内对损失的贡献有限。",
+            "source_loc": "example_meeting.md:结论 c2"
+          }
+        ],
+        "figures": []
+      },
+      {
+        "slide": 10,
+        "section": "backup",
+        "title": "局限与边界（备用）",
+        "claim": "本工作的限制（主动说明边界）",
+        "strength": "direct",
+        "evidence": [
+          {
+            "id": "l1",
+            "quote": "降温速率为 0.5 K/min，未考察更快降温速率下的行为。",
+            "source_loc": "example_meeting.md:局限 l1"
+          },
+          {
+            "id": "l2",
+            "quote": "等效电路模型假设单一复合通道，实际界面可能包含多种缺陷态。",
+            "source_loc": "example_meeting.md:局限 l2"
+          }
+        ],
+        "figures": []
+      }
+    ]
+  },
+  "talkplan": {
+    "duration_min": 10.0,
+    "budget_seconds": 600,
+    "main_slides": 8,
+    "backup_slides": 2,
+    "title_seconds": 30,
+    "section_sum_seconds": {
+      "title": 30,
+      "intro": 81,
+      "method": 162,
+      "results": 162,
+      "conclusion": 81,
+      "qa": 81
+    },
+    "slide_sum_seconds": 597,
+    "declared_total_seconds": 597,
+    "per_slide_mean_seconds": 74.6,
+    "qa_count": 5,
+    "checks_target": 19,
+    "machine_status": "pending_verify"
+  },
+  "machine_check": {
+    "summary": {
+      "total": 19,
+      "enforced": 19,
+      "passed": 19,
+      "failed": 0,
+      "skipped_not_provided": 0,
+      "not_found": 0,
+      "unreadable": 0,
+      "status": "pass"
+    },
+    "checks": [
+      {
+        "item": "C01 result_contract",
+        "template_value": "result.json 含 case_id/status/goal/audience/coverage(6 keys)/evidence_map/sources/uncertainty/change_records/verification/outputs，且 deliverable.slides、machine_check、registry_evidence 全量内嵌，status∈{success,partial,failed} 且与自检一致（不诚实即 fail）",
+        "applied": "契约+内嵌齐全，status=in_progress（machine_check 由本次 --embed-result 写入）",
+        "state": "enforced",
+        "match": true,
+        "result": "pass"
+      },
+      {
+        "item": "C02 ir_schema",
+        "template_value": "ir.schema == briefing_ir/1.0",
+        "applied": "schema=briefing_ir/1.0",
+        "state": "enforced",
+        "match": true,
+        "result": "pass"
+      },
+      {
+        "item": "C03 ir_structure_evidence",
+        "template_value": "objective/methods/results/limits/conclusions 齐全；每条 quote+source_loc；figures/tables 有 caption+source_loc",
+        "applied": "14 项条目证据齐全",
+        "state": "enforced",
+        "match": true,
+        "result": "pass"
+      },
+      {
+        "item": "C04 quotes_verbatim_source",
+        "template_value": "每条 quote 在提取的源文本中逐字命中（规范空白后子串匹配）",
+        "applied": "17/17 全部逐字命中",
+        "state": "enforced",
+        "match": true,
+        "result": "pass"
+      },
+      {
+        "item": "C05 plan_schema_slides",
+        "template_value": "plan.schema == deck_plan/1.0 且 slides ≥ 2",
+        "applied": "schema=deck_plan/1.0 slides=10",
+        "state": "enforced",
+        "match": true,
+        "result": "pass"
+      },
+      {
+        "item": "C06 slide_budget",
+        "template_value": "正片（title/backup 之外）页数 ≤ max_slides",
+        "applied": "7 正片 ≤ 8",
+        "state": "enforced",
+        "match": true,
+        "result": "pass"
+      },
+      {
+        "item": "C07 narrative_order",
+        "template_value": "节序 title→intro→method→results→conclusion→qa→backup 不回跳",
+        "applied": "title->intro->method->method->results->results->conclusion->qa->backup->backup",
+        "state": "enforced",
+        "match": true,
+        "result": "pass"
+      },
+      {
+        "item": "C08 per_slide_claim_strength",
+        "template_value": "每张正片有唯一非空 claim；claim_strength ∈ 四档",
+        "applied": "7 张正片均合格",
+        "state": "enforced",
+        "match": true,
+        "result": "pass"
+      },
+      {
+        "item": "C09 spoken_notes_what_to_say",
+        "template_value": "每张正片备注含 takeaway + 口语 tell（what-to-say）；tell 不复述 bullets/claim（逐字相等即 fail）",
+        "applied": "7 张正片备注合格",
+        "state": "enforced",
+        "match": true,
+        "result": "pass"
+      },
+      {
+        "item": "C10 speak_seconds_rehearsal",
+        "template_value": "每张正片（含 title）有 speak_seconds 时间演练值",
+        "applied": "正片全部有 speak_seconds",
+        "state": "enforced",
+        "match": true,
+        "result": "pass"
+      },
+      {
+        "item": "C11 timing_three_way",
+        "template_value": "时长自洽：节合计 = 正片页合计 = plan.timing.total_seconds（±2 秒）",
+        "applied": "节合计={'title': 30, 'intro': 81, 'method': 162, 'results': 162, 'conclusion': 81, 'qa': 81} 页合计=597 声明=597",
+        "state": "enforced",
+        "match": true,
+        "result": "pass"
+      },
+      {
+        "item": "C12 timing_fits_budget",
+        "template_value": "正页讲时合计 ≤ 时限×60 秒（容差 +36 秒）",
+        "applied": "合计 597 秒 vs 预算 600 秒",
+        "state": "enforced",
+        "match": true,
+        "result": "pass"
+      },
+      {
+        "item": "C13 numbers_verbatim_in_quotes",
+        "template_value": "页内每个数字（claim+bullets）必须在该页 evidence quote 中逐字出现；未命中登记 numeric_unbacked",
+        "applied": "页内数字全部在 quote 中逐字命中",
+        "state": "enforced",
+        "match": true,
+        "result": "pass"
+      },
+      {
+        "item": "C14 figure_binding",
+        "template_value": "页引用图存在于 IR 且有题注+来源；未用图进取舍记录",
+        "applied": "图 ['fig1', 'fig2'] 全部绑定或记录",
+        "state": "enforced",
+        "match": true,
+        "result": "pass"
+      },
+      {
+        "item": "C15 qa_prep_pointer_backup",
+        "template_value": "qa ≥ 4 条；每条有 question+answer+pointer（有效页号）+backup（边界或备用页）",
+        "applied": "5 条；全部带 pointer+backup",
+        "state": "enforced",
+        "match": true,
+        "result": "pass"
+      },
+      {
+        "item": "C16 tradeoffs_logged",
+        "template_value": "被砍结果（未上任何页）必须进 tradeoffs（含其文本/ID）",
+        "applied": "取舍记录完整",
+        "state": "enforced",
+        "match": true,
+        "result": "pass"
+      },
+      {
+        "item": "C17 deck_opens",
+        "template_value": "deck.pptx 存在且可被 python-pptx 打开",
+        "applied": "可打开（python-pptx）",
+        "state": "enforced",
+        "match": true,
+        "result": "pass"
+      },
+      {
+        "item": "C18 deck_content_notes",
+        "template_value": "页数 ≥ plan 页数（含备用）且 ≥80% 内容页有备注",
+        "applied": "deck 10 页(plan 10)，备注 10/10",
+        "state": "enforced",
+        "match": true,
+        "result": "pass"
+      },
+      {
+        "item": "C19 exports_honest",
+        "template_value": "预览产物与 render_report 一致且诚实：pdf 有 %PDF 头或如实告警；无渲染器时如实记录",
+        "applied": "render=no_renderer pdf_ok=False png=0",
+        "state": "enforced",
+        "match": true,
+        "result": "pass"
+      }
+    ],
+    "numeric_unbacked": [],
+    "status": "pass"
+  },
+  "numeric_unbacked": [],
+  "registry_evidence": {
+    "baseline": {
+      "label": "同案例同 IR 的无 Skill 朴素铺排（脚本确定性模拟）",
+      "pages_main": 9,
+      "pages_all": 11,
+      "pages_compliant": false,
+      "evidence_coverage": "0/11 页带逐字证据",
+      "self_check_passes": "9/15",
+      "self_check_fails": 6,
+      "requests": 1
+    },
+    "skill": {
+      "label": "按 SKILL.md 产出的正式 plan",
+      "pages_main": 7,
+      "pages_all": 10,
+      "pages_compliant": true,
+      "evidence_coverage": "8/10 页带逐字证据",
+      "self_check_passes": "19/19",
+      "self_check_fails": 0,
+      "requests": 8
+    },
+    "delta": {
+      "pages_compliant_gain": true,
+      "evidence_coverage_gain": "0→8 页带证据",
+      "self_check_passes_gain": "+10（9/15 → 19/19）",
+      "requests_skill": 8
+    },
+    "method": "基线=同案例同 IR 按朴素规则铺排（本脚本确定性生成）并过同一套 verify.py 19 门；Skill=交付 plan 过同一套门。requests：基线取朴素单遍=1（脚本假设），Skill 取本次运行实际模型请求数（--requests，未记录则如实标 not_recorded）。"
+  },
+  "sources": [
+    {
+      "path": "example/example_meeting.md",
+      "version": "合成示例材料 v1",
+      "status": "read"
+    }
+  ],
+  "uncertainty": [
+    "示例材料为合成内容，仅演示字段与流程，不构成科学结论"
+  ],
   "change_records": [
-    {"step": "plan", "change": "结论 c2（体相离子迁移贡献有限）移入备用页", "reason": "redundant", "basis": "plan.json tradeoffs"},
-    {"step": "build", "change": "plan.json → deck.pptx（10 页，备注全写）", "reason": "生成交付物", "basis": "build_pptx.py"}
+    {
+      "step": "verify",
+      "change": "status 骨架(in_progress)→success（机检 pass，enforced=19/19）",
+      "reason": "状态由校验决定",
+      "basis": "verify.py machine_check"
+    }
   ],
   "verification": [
-    {"check": "IR 结构完整", "result": "pass", "detail": "objective/methods/results/limits/conclusions 齐全，每条有 evidence"},
-    {"check": "引用溯源", "result": "pass", "detail": "17/17 quotes 在源文本逐字命中"},
-    {"check": "页数/时长/顺序/时间演练", "result": "pass", "detail": "7 内容页 ≤ 8；每页 speak_seconds 有值、正页合计 597 秒 ≤ 600 秒；顺序不回跳"},
-    {"check": "一页一主张", "result": "pass", "detail": "8 页各有唯一 claim + 备注，强度四档合法"},
-    {"check": "备注是口语（what-to-say）", "result": "pass", "detail": "每页 tell 为可念出口的 30 秒口语，与 bullets 不复述；takeaway 与 claim 一致"},
-    {"check": "图绑定", "result": "pass", "detail": "fig1/fig2 有题注与来源；tab1 用于 r3"},
-    {"check": "问答", "result": "pass", "detail": "5 条问答，有问有据有页号，每条带 30 秒应答骨架（直接答→证据页号→局限边界）"},
-    {"check": "导出与契约", "result": "pass", "detail": "deck.pptx 可打开、10 页、备注 10/10（含讲时演练）；PDF/PNG 预览存在或如实告警；result.json 字段齐全且 status 与自检一致"}
+    {
+      "check": "C01 result_contract",
+      "result": "pass",
+      "detail": "契约+内嵌齐全，status=in_progress（machine_check 由本次 --embed-result 写入）"
+    },
+    {
+      "check": "C02 ir_schema",
+      "result": "pass",
+      "detail": "schema=briefing_ir/1.0"
+    },
+    {
+      "check": "C03 ir_structure_evidence",
+      "result": "pass",
+      "detail": "14 项条目证据齐全"
+    },
+    {
+      "check": "C04 quotes_verbatim_source",
+      "result": "pass",
+      "detail": "17/17 全部逐字命中"
+    },
+    {
+      "check": "C05 plan_schema_slides",
+      "result": "pass",
+      "detail": "schema=deck_plan/1.0 slides=10"
+    },
+    {
+      "check": "C06 slide_budget",
+      "result": "pass",
+      "detail": "7 正片 ≤ 8"
+    },
+    {
+      "check": "C07 narrative_order",
+      "result": "pass",
+      "detail": "title->intro->method->method->results->results->conclusion->qa->backup->backup"
+    },
+    {
+      "check": "C08 per_slide_claim_strength",
+      "result": "pass",
+      "detail": "7 张正片均合格"
+    },
+    {
+      "check": "C09 spoken_notes_what_to_say",
+      "result": "pass",
+      "detail": "7 张正片备注合格"
+    },
+    {
+      "check": "C10 speak_seconds_rehearsal",
+      "result": "pass",
+      "detail": "正片全部有 speak_seconds"
+    },
+    {
+      "check": "C11 timing_three_way",
+      "result": "pass",
+      "detail": "节合计={'title': 30, 'intro': 81, 'method': 162, 'results': 162, 'conclusion': 81, 'qa': 81} 页合计=597 声明=597"
+    },
+    {
+      "check": "C12 timing_fits_budget",
+      "result": "pass",
+      "detail": "合计 597 秒 vs 预算 600 秒"
+    },
+    {
+      "check": "C13 numbers_verbatim_in_quotes",
+      "result": "pass",
+      "detail": "页内数字全部在 quote 中逐字命中"
+    },
+    {
+      "check": "C14 figure_binding",
+      "result": "pass",
+      "detail": "图 ['fig1', 'fig2'] 全部绑定或记录"
+    },
+    {
+      "check": "C15 qa_prep_pointer_backup",
+      "result": "pass",
+      "detail": "5 条；全部带 pointer+backup"
+    },
+    {
+      "check": "C16 tradeoffs_logged",
+      "result": "pass",
+      "detail": "取舍记录完整"
+    },
+    {
+      "check": "C17 deck_opens",
+      "result": "pass",
+      "detail": "可打开（python-pptx）"
+    },
+    {
+      "check": "C18 deck_content_notes",
+      "result": "pass",
+      "detail": "deck 10 页(plan 10)，备注 10/10"
+    },
+    {
+      "check": "C19 exports_honest",
+      "result": "pass",
+      "detail": "render=no_renderer pdf_ok=False png=0"
+    }
   ],
-  "limits": [],
+  "limits": [
+    "本机无 PPTX→PDF 转换器：只交付 deck.pptx，preview 未生成（render_report 如实记 no_renderer）"
+  ],
   "outputs": {
-    "pptx": "deck.pptx",
-    "pdf": "preview/deck.pdf",
-    "pngs": ["preview/preview/page-01.png", "preview/preview/page-02.png", "preview/preview/page-03.png", "preview/preview/page-04.png", "preview/preview/page-05.png", "preview/preview/page-06.png"],
     "plan": "example/example_meeting_plan.json",
-    "ir": "example/example_meeting_ir.json"
-  }
+    "ir": "example/example_meeting_ir.json",
+    "pptx": "deck.pptx",
+    "pdf": null,
+    "pngs": []
+  },
+  "_demo": "示意输出（合成材料示例，非正式案例答案）；骨架先行+全量内嵌+19门机检三元组+四态+数字回证+registry_evidence 的字段演示"
 }
