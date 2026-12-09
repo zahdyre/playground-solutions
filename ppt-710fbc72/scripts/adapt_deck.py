@@ -43,16 +43,20 @@ import struct
 import subprocess
 import sys
 
-try:
+
+def _import_pptx():
     from pptx import Presentation
     from pptx.util import Emu, Inches, Pt
     from pptx.dml.color import RGBColor
     from pptx.enum.shapes import MSO_SHAPE, PP_PLACEHOLDER
     from pptx.enum.text import MSO_AUTO_SIZE
     from pptx.oxml.ns import qn
-except ImportError:
-    sys.stderr.write("python-pptx not installed; run: python3 -m pip install python-pptx\n")
-    sys.exit(2)
+    return (Presentation, Emu, Inches, Pt, RGBColor, MSO_SHAPE, PP_PLACEHOLDER,
+            MSO_AUTO_SIZE, qn)
+
+
+Presentation = Emu = Inches = Pt = RGBColor = MSO_SHAPE = PP_PLACEHOLDER = \
+    MSO_AUTO_SIZE = qn = None
 
 CJK_RE = re.compile(r"[\u2e80-\u9fff\uf900-\ufaff\uff00-\uffef]")
 EMU_IN = 914400.0
@@ -716,6 +720,8 @@ def apply_slide(slide, s, font, images_dir, report, page_rec, footer_text):
 
 
 def main():
+    global Presentation, Emu, Inches, Pt, RGBColor, MSO_SHAPE, PP_PLACEHOLDER, \
+        MSO_AUTO_SIZE, qn
     ap = argparse.ArgumentParser()
     ap.add_argument("--plan", required=True)
     ap.add_argument("--template", required=True)
@@ -726,60 +732,104 @@ def main():
     ap.add_argument("--footer-text", default="")
     ap.add_argument("--report", default="")
     a = ap.parse_args()
+
+    report = {"mode": "template_adapt", "font": None, "template": a.template,
+              "start_deck": a.start_deck, "pages": [], "overflows": [],
+              "warnings": [], "layouts_used": [], "exit_code": 0,
+              "note": "script always exits 0; failures are written here and "
+              "bubble into result.json status"}
+
+    def fail_and_exit0(error, degrade_to):
+        report["ok"] = False
+        report["error"] = error
+        report["degrade_to"] = degrade_to
+        if a.report:
+            with open(a.report, "w", encoding="utf-8") as f:
+                json.dump(report, f, ensure_ascii=False, indent=2)
+        print(json.dumps({"ok": False, "error": error, "degrade_to": degrade_to},
+                         ensure_ascii=False))
+        return 0
+
+    try:
+        (Presentation, Emu, Inches, Pt, RGBColor, MSO_SHAPE, PP_PLACEHOLDER,
+         MSO_AUTO_SIZE, qn) = _import_pptx()
+    except Exception as e:
+        # zero-dependency delivery chain rung 2: stdlib minimal_pptx.py, then
+        # HTML/plain text; the report tells the agent exactly what to run next
+        return fail_and_exit0(
+            "python-pptx unavailable: %s: %s" % (type(e).__name__, e),
+            "run: python3 -m pip install python-pptx; if that fails run "
+            "python3 minimal_pptx.py --plan <plan.json> --out <deck.pptx> "
+            "--report minimal_report.json; if that fails hand-write an HTML "
+            "deck. result.json must be delivered in every case.")
+
     plan = load_json(a.plan)
     font = detect_font() if a.font == "auto" else a.font
     images_dir = a.images or os.path.join(os.path.dirname(os.path.abspath(a.out)), "figures")
     os.makedirs(images_dir, exist_ok=True)
+    report["font"] = font
 
     if not os.path.exists(a.template):
-        print("ERROR: template not found: %s" % a.template, file=sys.stderr)
-        return 1
+        return fail_and_exit0(
+            "template not found: %s" % a.template,
+            "use academic default layout (minimal_pptx.py) and record "
+            "inheritance=standalone_minimal_fallback honestly")
 
-    report = {"mode": "template_adapt", "font": font, "template": a.template,
-              "start_deck": a.start_deck, "pages": [], "overflows": [],
-              "warnings": [], "layouts_used": []}
     deck_manifest = export_deck_pictures(a.start_deck, images_dir, report)
 
-    prs = Presentation(a.template)   # output IS the template: real inheritance
-    footer_text = a.footer_text or (plan.get("config") or {}).get("footer_text", "") \
-        or plan.get("footer_text", "")
+    try:
+        prs = Presentation(a.template)   # output IS the template: real inheritance
+        footer_text = a.footer_text or (plan.get("config") or {}).get("footer_text", "") \
+            or plan.get("footer_text", "")
 
-    slides = plan.get("slides") or []
-    for idx, s in enumerate(slides, start=1):
-        want_pics = bool(s.get("figure_refs"))
-        layout = pick_layout(prs, s.get("section"), want_pics)
-        slide = prs.slides.add_slide(layout)
-        footers = inherit_footer_placeholders(slide, layout)
-        page_rec = {"page": idx, "section": s.get("section"), "title": s.get("title", ""),
-                    "layout": layout.name, "figures": [],
-                    "footer_placeholders_inherited": footers}
-        pics, placed = apply_slide(slide, s, font, images_dir, report, page_rec, footer_text)
-        page_rec["pictures"] = pics
-        page_rec["figure_placeholders"] = placed
-        report["pages"].append(page_rec)
-        report["layouts_used"].append(layout.name)
-    for idx, s in enumerate(plan.get("backup_slides") or [], start=len(slides) + 1):
-        layout = pick_layout(prs, "backup", False)
-        slide = prs.slides.add_slide(layout)
-        footers = inherit_footer_placeholders(slide, layout)
-        page_rec = {"page": idx, "section": "backup", "title": s.get("title", ""),
-                    "layout": layout.name, "figures": [],
-                    "footer_placeholders_inherited": footers}
-        pics, placed = apply_slide(slide, s, font, images_dir, report, page_rec, footer_text)
-        page_rec["pictures"] = pics
-        page_rec["figure_placeholders"] = placed
-        report["pages"].append(page_rec)
-        report["layouts_used"].append(layout.name)
+        slides = plan.get("slides") or []
+        for idx, s in enumerate(slides, start=1):
+            want_pics = bool(s.get("figure_refs"))
+            layout = pick_layout(prs, s.get("section"), want_pics)
+            slide = prs.slides.add_slide(layout)
+            footers = inherit_footer_placeholders(slide, layout)
+            page_rec = {"page": idx, "section": s.get("section"), "title": s.get("title", ""),
+                        "layout": layout.name, "figures": [],
+                        "footer_placeholders_inherited": footers}
+            pics, placed = apply_slide(slide, s, font, images_dir, report, page_rec, footer_text)
+            page_rec["pictures"] = pics
+            page_rec["figure_placeholders"] = placed
+            report["pages"].append(page_rec)
+            report["layouts_used"].append(layout.name)
+        for idx, s in enumerate(plan.get("backup_slides") or [], start=len(slides) + 1):
+            layout = pick_layout(prs, "backup", False)
+            slide = prs.slides.add_slide(layout)
+            footers = inherit_footer_placeholders(slide, layout)
+            page_rec = {"page": idx, "section": "backup", "title": s.get("title", ""),
+                        "layout": layout.name, "figures": [],
+                        "footer_placeholders_inherited": footers}
+            pics, placed = apply_slide(slide, s, font, images_dir, report, page_rec, footer_text)
+            page_rec["pictures"] = pics
+            page_rec["figure_placeholders"] = placed
+            report["pages"].append(page_rec)
+            report["layouts_used"].append(layout.name)
+    except Exception as e:
+        return fail_and_exit0(
+            "build failed at page %d: %s: %s" % (len(report["pages"]) + 1,
+                                                 type(e).__name__, e),
+            "run minimal_pptx.py fallback or hand-write HTML; result.json "
+            "must still be delivered")
 
     os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
-    prs.save(a.out)
+    try:
+        prs.save(a.out)
+    except Exception as e:
+        return fail_and_exit0(
+            "save failed: %s: %s" % (type(e).__name__, e),
+            "run minimal_pptx.py fallback; result.json must still be delivered")
+    report["ok"] = True
     report["saved_slides"] = len(report["pages"])
     report["layouts_used"] = sorted(set(report["layouts_used"]))
     report["deck_pictures_migrated"] = list(deck_manifest.keys())
     if a.report:
         with open(a.report, "w", encoding="utf-8") as f:
             json.dump(report, f, ensure_ascii=False, indent=2)
-    print(json.dumps({"saved": a.out, "mode": "template_adapt",
+    print(json.dumps({"ok": True, "saved": a.out, "mode": "template_adapt",
                       "slides": report["saved_slides"], "font": font,
                       "layouts": report["layouts_used"],
                       "pictures": sum(len(p["pictures"]) for p in report["pages"]),
