@@ -312,6 +312,35 @@ def main():
                       "speak_seconds_per_content": per_s,
                       "backup_minutes": 0}
 
+    # ---- opening 90s / closing 30s spoken scripts (SKILL.md 开场/收尾模板)
+    def close_note(t):
+        return {"defense": "创新点与边界", "review": "证据强度（弱证据如实标出）"}.get(
+            t, "进度与下一步")
+
+    n_pages = len(plan["slides"]) + len(plan["backup_slides"])
+    first_concl = (top_concl[0].get("claim", "") if top_concl
+                   else (conclusions[0].get("claim", "") if conclusions else ""))
+    tour = "接下来 %d 分钟，我用第 1–%d 页支撑这个答案，最后 2 分钟讲%s" % (
+        int(time_min), n_pages, close_note(audience_type))
+    plan["opening"] = {
+        "research_question": obj_text,
+        "one_line_answer": first_concl,
+        "evidence_tour": tour,
+        "template": "开场 90 秒三句：①研究问题「%s」②一句话答案「%s」③证据导览「%s」"
+                    % (obj_text, first_concl, tour)}
+    boundary_txt = (limits[0].get("text", "") if limits else "（材料未报告的局限，如实说明）")
+    plan["closing"] = {
+        "conclusion": first_concl,
+        "boundary": boundary_txt,
+        "next_step": goal,
+        "template": "收尾 30 秒三句：①结论「%s」②边界「%s」③下一步「%s。谢谢，请提问」"
+                    % (first_concl, boundary_txt, goal)}
+    # title slide notes carry the opening script; last conclusion slide carries closing
+    plan["slides"][0]["speaker_notes"]["tell"] = plan["opening"]["template"]
+    concl_slides = [s for s in plan["slides"] if s["section"] == "conclusion"]
+    if concl_slides:
+        concl_slides[-1]["speaker_notes"]["tell"] = plan["closing"]["template"]
+
     with open(a.out, "w", encoding="utf-8") as f:
         json.dump(plan, f, ensure_ascii=False, indent=2)
     print("plan:", a.out, "slides=%d backup=%d qa=%d tradeoffs=%d"
@@ -460,6 +489,12 @@ def write_md(plan, path):
                                                      ", ".join(s["figure_refs"]) or "无",
                                                      notes.get("speak_seconds", "?")))
         lines.append("- 讲法：%s" % notes.get("tell", ""))
+    if plan.get("opening"):
+        lines.append("\n# 开场 90 秒")
+        lines.append("- %s" % plan["opening"].get("template", ""))
+    if plan.get("closing"):
+        lines.append("\n# 收尾 30 秒")
+        lines.append("- %s" % plan["closing"].get("template", ""))
     lines.append("\n# 预期问答（每条带 30 秒应答骨架）")
     for q in plan["qa"]:
         lines.append("- Q: %s\n  A: %s（页 %s）" % (q["question"], q["answer"], q["page_ref"]))
