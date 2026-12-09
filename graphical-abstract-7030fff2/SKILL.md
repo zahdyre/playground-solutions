@@ -1,6 +1,6 @@
 ---
 name: sci-graphical-abstract
-description: "Create or edit a single-page graphical abstract (research question, methods, core results, conclusion) from scientific materials: papers, experimental records, data files or existing figures. Extract entities, relations, panel-points mapping and data values with verbatim evidence into a structured JSON IR, then produce a layered editable SVG with the full IR embedded in metadata plus PNG and PDF exports, and self-verify panel coverage, entity traceability, causal direction, data encoding, legend consistency and export integrity. Produce deliverables directly first (model-written IR, SVG and result.json); the bundled scripts render.py, verify.py and pdf_extract.py are optional accelerators and every script call has a documented degradation chain."
+description: "Create or edit a single-page graphical abstract (research question, methods, core results, conclusion) from scientific materials: papers, experimental records, data files or existing figures. Extract entities, relations, panel-points mapping and data values with verbatim evidence into a structured JSON IR; every panel point carries a four-level evidence-strength label (direct/indirect/inferred/unreported) plus a source location, and follows a per-panel narrative recipe (Q=one testable question, M=only the path feeding R, R=numbers with units, C=source-supported conclusions only). Produce a layered editable SVG with the full IR embedded in metadata plus PNG and PDF exports; for source-preserving redraw tasks write the original-figure element inventory (compartments/entities/arrows/text with original position -> redrawn position -> fidelity) before redrawing and verify counts/verbatim text/arrow direction mechanically. Self-verify panel coverage, point traceability and evidence strength, redraw inventory consistency, entity traceability, causal direction, data encoding, legend consistency and export integrity. Produce deliverables directly first (model-written IR, SVG and result.json); the bundled scripts render.py, verify.py and pdf_extract.py are optional accelerators and every script call has a documented degradation chain."
 ---
 
 # sci-graphical-abstract — 单页图形摘要 Skill
@@ -31,14 +31,19 @@ description: "Create or edit a single-page graphical abstract (research question
 
 1. **单页四要素**：摘要必须覆盖 研究问题(Q)/方法(M)/核心结果(R)/结论(C) 四个
    面板，按 Q→M→R→C 阅读顺序排布；每个面板写 1-3 条要点（panel-points 映射），
-   只上图面的关键信息，其余进图注（figure_caption）。
+   只上图面的关键信息，其余进图注（figure_caption）。**面板叙事按下方「图形
+   摘要叙事配方」写，Q/M/R/C 各有败笔红线，写出败笔 = 本面板不及格。**
 2. **不凭空造内容**：实体名称、数量、数值、单位必须来自输入材料；材料未给出
    的连接、通路、参数不得补造。不确定处写 `uncertainty`，图上标「?」或虚线框。
-3. **逐项溯源**：IR 中每个实体、每条关系、每个编码数值带 `evidence`（材料原文
-   逐字引用）与 `source_loc`（文件:页码/章节/表格行列）；图面出现的数字必须
-   出现在引用里。
+3. **逐项溯源 + 证据强度四档**：IR 中每个实体、每条关系、每个编码数值带
+   `evidence`（材料原文逐字引用）与 `source_loc`（文件:页码/章节/表格行列）；
+   图面出现的数字必须出现在引用里。**每个面板要点带证据强度四档之一：
+   direct（直接数据/原文）、indirect（间接材料）、inferred（推断）、
+   unreported（材料未报告）**；强度必须与证据匹配（拿摘要性文字当 direct 是
+   败笔）。unreported 的要点不得上图面，只能进 caption/uncertainty；inferred
+   要点画虚线框并保留「推断」字样。
 4. **因果与方向**：箭头方向与材料的因果/作用/通路方向一致，不写反；结论面板
-   只放材料支持的结论，不放推断。
+   只放材料支持的结论，不放推断，不引入新实体/新数字。
 5. **数据编码与图例**：核心结果用颜色/长度/面积/亮度等视觉通道编码时，每个
    编码值带 {value, unit, source_loc}；图例把样式→编码含义双向绑定（图内每种
    样式都有图例条目，图例每条都被图内使用）；色阶照顾色觉差异（蓝橙替代红绿）
@@ -46,11 +51,26 @@ description: "Create or edit a single-page graphical abstract (research question
 6. **源文件优先**：主交付物是分层可编辑 SVG（`<metadata>` 内嵌完整 IR、真文字
    可编辑、mm 尺寸 + viewBox、font-family 含 CJK 回退），再交付 PNG（≥200 dpi）
    与 PDF（矢量、字体嵌入）；三者内容一致。
-7. **重绘/编辑保留原图**：生物来源原图先用 pdf-render/OCR 转位图逐区查看，记下
-   原图全部元素、标注、图例与坐标作为重绘基准，按原图布局逐元素重绘，只做任务
-   要求的改动，每项改动记 `edit_log`（before/after/reason/evidence）。
+7. **重绘/编辑保留原图（先写元素清单再动笔）**：生物来源原图先用 pdf-render/
+   OCR 转位图逐区查看，**先写 `redraw_inventory` 原图元素清单**——区室/实体/
+   箭头/文字逐项记录 {kind, src_label, src_pos(原图位置), dst_pos(重绘坐标),
+   fidelity: exact|equivalent|changed, evidence, source_loc}——再按清单逐元素
+   重绘，只做任务要求的改动，每项改动记 `edit_log`（before/after/reason/
+   evidence）。脚本不可用时该清单由模型直写；`verify.py` 对清单做机械检查：
+   元素数量与 IR 一致（RI1）、文字逐字一致（RI2）、箭头方向一致（RI3）。
 8. **诚实报告**：运行状态由自检结果决定，不由乐观决定；部分完成写 `partial` +
    limits，绝不伪装成 `success`。
+
+## 图形摘要叙事配方（Q/M/R/C 败笔 → 修正，评委主判项）
+
+| 面板 | 常见败笔（示例） | 修正示范 |
+|---|---|---|
+| Q 研究问题 | 写成背景/领域介绍（「CO2 还原是能源领域热点」）而非具体问题；多个问题并列 | 一句可检验的问题：对象+条件+待改进量。「铜基催化剂还原 CO2 的选择性低，如何提高 CO 法拉第效率？」；只保留 1 条主线问题，其余进图注 |
+| M 方法 | 罗列仪器清单/步骤流水账（表征、纯化、清洗全画），与 R 面板数字脱节 | 只画喂给 R 面板的主路径 ≤3 步：材料→制备→测试；每步 1 个实体 + 动词关系，仪器名只作副标注 |
+| R 核心结果 | 只有定性形容词（「显著提高」）无数字；图面数字与 IR encodings 不一致（图例写 90%、图内画 96%） | 每个结果要点至少 1 个数字 + 单位（96%、-0.5 V、3 倍），数字必须出现在引用里；图面数字 = IR encodings = 引用数字三者一致（verify 检查） |
+| C 结论 | 超出数据支撑（泛化到所有体系/推断未测机制）；结论面板出现新实体、新数字 | 只复述材料已给出的结论句；推断类结论标 inferred + 虚线框；新内容一律不放结论面板 |
+| 视觉层级 | 四面板等大、要点堆 4-5 条、图面塞满；箭头方向与 Q→M→R→C 阅读顺序相反 | R 面板视觉权重最大（最大框/加粗数字）；每面板 ≤3 条要点其余进图注；主通路走向与阅读顺序同向（左→右/上→下） |
+| 溯源强度 | 要点句是自创概括语，材料里找不到对应原文；把摘要性文字标成 direct | 要点句贴近原文分词，quote 逐字；证据强度如实标四档（unreported 不上图面） |
 
 ## Workflow（每案例；模型直出优先）
 
@@ -70,17 +90,20 @@ description: "Create or edit a single-page graphical abstract (research question
 - `meta.figure_kind = "graphical_abstract"`（面板摘要）/ `"chart"`（纯数据编码
   面板）/ `"redraw"`（来源保留式重绘，生物原图用这个）。
 - 面板用 `phases`：4 条，`role` ∈ question/methods/results/conclusion，每条带
-  `points`（该面板的要点句，逐条 evidence+source_loc）与 `caption`（进图注的
-  内容）。对应 `entities` 里放 4 个 category="panel" 的结构实体，实体与面板用
-  `containment` 关系（style.arrow=false）连接。
+  `points`（1-3 条要点句，按「叙事配方」写）与 `point_evidence`（每条
+  {quote, source_loc, **strength** 四档}）与 `caption`（进图注的内容）。对应
+  `entities` 里放 4 个 category="panel" 的结构实体（id 与 phase.id 相同或对应，
+  label 取面板标题），实体与面板用 `containment` 关系（style.arrow=false）连接。
 - 实体 `label` 用材料原文用词；研究对象的层级（分子→细胞→组织 / 器件→模块→
   系统）用 containment 表达，不把层级写进一个 label 造成实体混淆。
 - 关系 `kind` ∈ {material_flow, energy_flow, signal_flow, sequence, dependency,
   loop_back, containment}，因果箭头必须有材料依据。
 - 结果面板的编码数值放 `encodings`（channel ∈ color/length/area/brightness/
-  shape，每条 {value, unit, source_loc, evidence, glyph}）；图例 `legend` 的键
-  必须与实体/关系/编码的实际样式取值一致。
+  shape，每条 {value, unit, source_loc, evidence, glyph, strength}）；图例
+  `legend` 的键必须与实体/关系/编码的实际样式取值一致。
 - 图表面板的数值全部来自实际数据文件；没有误差列就不填 yerr（不画误差棒）。
+- **redraw 任务此时必写 `redraw_inventory`**（规则 7 的清单；模型直写，无需
+  脚本），把原图元素逐项从原图位置映射到重绘坐标并标 fidelity。
 
 ### 2. 产出图稿（脚本加速器优先，失败或不适配就模型直写）
 
@@ -94,7 +117,9 @@ description: "Create or edit a single-page graphical abstract (research question
 
   产出分层 SVG + PNG + PDF + `render_report.json`（转换链 cairosvg → chromium
   → inkscape → rsvg-convert → libreoffice → matplotlib 兜底；SVG 生成纯标准库，
-  几乎不会失败）。同一 IR 复跑输出逐字节一致，可复核。
+  几乎不会失败）。同一 IR 复跑输出逐字节一致，可复核。**v2 连线路由**：同行边
+  纵向错位防重叠、隔盒边绕行行间隙、跨多行边走列间隙走廊不穿盒、无面板实体
+  自动落到面板下方的独立行（不崩溃不丢节点）；边拥挤（同行对 >5 条）出告警。
 
 - **降级链（脚本失败绝不阻塞交付）**：render.py 失败 → 模型直接写
   `diagram.svg`（分层组 layer-frame / layer-relations / layer-entities /
@@ -105,11 +130,11 @@ description: "Create or edit a single-page graphical abstract (research question
   matplotlib 最小脚本兜底 → 全失败只交付 SVG 并在 limits 说明「容器无 SVG→PNG/PDF
   转换器」。
 - 生物原图重绘/编辑任务（要保留原图布局）、或摘要需要非盒式版式（分子卡通、
-  通路弧形、器官形状）时：**模型直接写 diagram.svg**（按原图元素坐标手工布图），
-  render.py 只作备选。
+  通路弧形、器官形状）时：**模型直接写 diagram.svg**（按 `redraw_inventory`
+  的 dst_pos 坐标手工布图），render.py 只作备选。
 - 产出后必查：打开 SVG/PNG 检查单页尺寸（宽 ≤210 mm、高 ≤280 mm）、四面板
-  齐全、Q→M→R→C 阅读顺序、字号 ≥7pt、中文无方框、箭头方向、图例；发现问题改
-  IR 重跑或直接改 SVG，改动记 `change_log.md`。
+  齐全、Q→M→R→C 阅读顺序、字号 ≥7pt、中文无方框、箭头方向、图例、无连线
+  穿盒/重叠；发现问题改 IR 重跑或直接改 SVG，改动记 `change_log.md`。
 
 ### 3. 自检（脚本优先，失败就手工逐项核对）
 
@@ -121,7 +146,7 @@ python3 /skills/weekly-skill/scripts/verify.py \
 
 产出 `verify_report.json/.md`。任一 FAIL → 修 IR/图稿后重跑阶段 2–3（≤2 轮，
 每轮改动记 change_log.md）；仍失败按真实状态交付并写 limits。脚本不可用 →
-手工按下方 Validation 八项核对，把逐项 pass/fail 写进 result.json 的
+手工按下方 Validation 十项核对，把逐项 pass/fail 写进 result.json 的
 `verification`。PASS 才算 PASS，禁止伪造通过记录。
 
 ### 4. 汇总 result.json（模型直写，1 次调用）
@@ -134,11 +159,17 @@ python3 /skills/weekly-skill/scripts/verify.py \
   `editable_sources`（分层源文件及完成标准自评）、`exports`（目标格式/尺寸/
   分辨率/字体/色彩检查逐项）、`provenance_records`（元素来源、版本、数据映射、
   人工确认）。
-- `coverage` 六要素，逐项列文件或说明：scientific_entities / spatial_relations
-  / data_encoding / legend_annotations / editable_sources / export_files——
-  **同时把这六项在 result 根上镜像一份**。
-- `evidence`（实体/关系/编码数值 → {quote, source_loc} 对照，可指向 IR）、
-  `sources`（输入材料清单与版本）、`uncertainty`、`change_records`。
+- `coverage` 六要素，**逐项写成对象 {status, file, field, note}，指向具体文件
+  与字段**：scientific_entities → `ir.json` entities[i].label + evidence/
+  source_loc 与 `diagram.svg` layer-entities；spatial_relations →
+  ir.json relations[] from/to/kind 与 layer-relations；data_encoding →
+  ir.json encodings[i] value/unit 与 layer-chart-*（或对应图元）；legend_annotations
+  → ir.json legend[] 与 layer-legend；editable_sources → diagram.svg（分层组清单）；
+  export_files → diagram.png/pdf + render_report.json（尺寸/转换器）。
+  **同时把这六项在 result 根上镜像一份**；redraw 案例加
+  redraw_inventory_coverage → ir.json redraw_inventory[] + verify_report RI1-RI4。
+- `evidence`（实体/关系/编码数值/面板要点 → {quote, source_loc, strength} 对照，
+  可指向 IR）、`sources`（输入材料清单与版本）、`uncertainty`、`change_records`。
 - `verification`：实际执行的每项检查逐条 pass/fail；`limits`。
 - output_contract 的其余字段全部带上；答不出的写 `missing_information` 并说明，
   不静默留空。
@@ -148,20 +179,28 @@ render_report.json、verify_report.json/.md、change_log.md）；根上放带
 `<case_id>_` 前缀的主图副本与 result.json；多案例时根 result.json 含 `cases`
 汇总。
 
-## Validation（每案例八项自检）
+## Validation（每案例十项自检）
 
 1. **四要素齐全**：Q/M/R/C 四个面板都在，顺序正确，每面板要点有证据。
-2. **面板要点映射**：图面内容与 panel-points 一一对应；图注内容与图面不重复。
-3. **实体溯源**：每个非面板实体 label 逐字/分词命中材料原文；面板是结构件，
+2. **叙事配方**：每面板 1-3 条要点；Q 是具体可检验问题而非背景介绍；R 要点
+   至少 1 个数字+单位；C 无材料外结论；每要点 quote+source_loc 齐全。
+3. **证据强度四档**：每要点 strength ∈ direct/indirect/inferred/unreported 且
+   与证据匹配；unreported 不上图面（只进 caption/uncertainty）；inferred 画
+   虚线框；实体/关系/编码上的 strength 同样四档合法。
+4. **面板要点映射**：图面内容与 panel-points 一一对应；图注内容与图面不重复。
+5. **实体溯源**：每个非面板实体 label 逐字/分词命中材料原文；面板是结构件，
    豁免溯源但其要点必须有证据。
-4. **证据完整**：每个实体/关系/编码数值有 evidence（quote）与 source_loc。
-5. **因果方向**：每条关系方向与材料因果一致；结论面板无材料不支持的推断。
-6. **数据编码一致**：编码数值出现在引用中；单位正确；图例样式与图内样式双向
+6. **证据完整**：每个实体/关系/编码数值有 evidence（quote）与 source_loc。
+7. **因果方向**：每条关系方向与材料因果一致；结论面板无材料不支持的推断。
+8. **数据编码一致**：编码数值出现在引用中；单位正确；图例样式与图内样式双向
    一致；色觉差异/灰度可区分。
-7. **版式约束**：单页（≤210×280 mm）；字号 ≥7pt；阅读顺序 Q→M→R→C；无文字
-   溢出画布。
-8. **导出件**：SVG 可解析、分层组齐全、metadata 含合法 IR；PNG/PDF 存在且头
-   合法；render_report 存在（无转换器时此项如实记 fail + limits）。
+9. **重绘清单机械一致（redraw 案例）**：redraw_inventory 在重绘前写好；元素
+   数量与 IR 一致（RI1）；文字逐字一致（RI2）；箭头方向一致（RI3）；fidelity
+   标签合法（RI4）。
+10. **版式与导出件**：单页（≤210×280 mm）；字号 ≥7pt；阅读顺序 Q→M→R→C；无
+    文字溢出画布、无连线穿盒/重叠（render.py v2 已内置错位/绕行/走廊路由）；
+    SVG 可解析、分层组齐全、metadata 含合法 IR；PNG/PDF 存在且头合法；
+    render_report 存在（无转换器时此项如实记 fail + limits）。
 
 ## Failure modes（症状 → 动作）
 
@@ -169,12 +208,14 @@ render_report.json、verify_report.json/.md、change_log.md）；根上放带
 |---|---|
 | 材料缺失/歧义/冲突 | 不补造；采用最直接读法，图上标「?」+ uncertainty，冲突以数据文件/原图为准 |
 | PDF 无文本层 | pdftoppm 转页图 + OCR；不确定处标 uncertainty |
-| 生物原图看不清细节 | 转 300 dpi 位图逐区放大查看；仍看不清标「?」，不猜画 |
+| 生物原图看不清细节 | 转 300 dpi 位图逐区放大查看；仍看不清标「?」，不猜画；看不清的元素在 redraw_inventory 记 fidelity=changed + 原因 |
 | 中文字体缺失 | 自动发现系统 CJK 字体（fc-list/常见路径）；仍失败 SVG 照常交付并记告警 |
 | 无 SVG→PNG/PDF 转换器 | 按转换链逐个试 → matplotlib 兜底 → 只交付 SVG 并记 limits |
 | 画布溢出/字号过小 | 精简要点、增大画布至单页上限，仍溢出缩小字号（≥7pt）或要点并入图注；记 change_log |
+| 连线穿盒/重叠（模型直写 SVG 时） | 同行边纵向错位（每条 ±1.5mm 级差）；隔盒边绕行行间隙；跨行边走列间隙走廊——render.py v2 已内置，模型直写时照此布线；仍重叠改 IR 显式 row/col |
 | 数据文件与正文数值冲突 | 以实际数据文件为准，conflict 记进 uncertainty 与 provenance_records |
-| 脚本失败 | 按阶段 0–3 降级链由模型手工完成（直写 IR/SVG/手工核对），绝不阻塞交付 |
+| redraw 清单机械检查 FAIL（RI1-RI3） | 逐项回补清单（数量/文字/方向）；文字不一致回到原图确认后改 IR label 或改图；仍修不动按真实状态交付并写 limits |
+| 脚本失败 | 按阶段 0–3 降级链由模型手工完成（直写 IR/SVG/清单/手工核对），绝不阻塞交付 |
 | 自检 FAIL | 修 IR 重跑（≤2 轮），每轮记 change_log；修不动按真实状态交付 |
 
 ## Budget（严格遵守）
@@ -186,9 +227,10 @@ render_report.json、verify_report.json/.md、change_log.md）；根上放带
 ## 输入 / 输出约定
 
 - 输入：`/input/case.json`（case_id、任务、材料路径、output_contract）。
-- 工作区：`/app/work/<case_id>/`（提取文本、IR、笔记）。
+- 工作区：`/app/work/<case_id>/`（提取文本、IR、原图元素清单、笔记）。
 - 输出：`/app/output/` 根（result.json + 主图副本）与 `/app/output/<case_id>/`
   （完整交付集）。
 - 脚本（提交包内，容器中位于 `/skills/weekly-skill/scripts/`，均为可选加速器）：
-  `render.py`（IR→SVG/PNG/PDF，graphical_abstract=面板行布局）、`verify.py`
-  （独立自检，面板实体豁免溯源）、`pdf_extract.py`（PDF 提取辅助）。
+  `render.py`（IR→SVG/PNG/PDF，graphical_abstract=面板行布局，v2 连线路由）、
+  `verify.py`（独立自检：面板叙事/强度四档/重绘清单机械一致，面板实体豁免
+  标签溯源）、`pdf_extract.py`（PDF 提取辅助）。
