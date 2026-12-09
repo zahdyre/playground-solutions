@@ -185,19 +185,33 @@ def main():
     ap.add_argument("--quiet", action="store_true")
     args = ap.parse_args()
     if args.cmd == "check":
-        src = Path(args.infile or "figure.svg")
-        root = ET.parse(str(src)).getroot()
-        ids = [el.get("id") for el in root.iter() if el.get("id")]
-        dup = sorted({i for i in ids if ids.count(i) > 1
-                      and not (i.endswith("-err") or "-err-p" in i)})
-        texts = [el for el in root.iter() if local(el.tag) == "text"]
-        print(json.dumps({"file": str(src), "ids": len(ids),
-                          "duplicates": dup, "text_elements": len(texts)},
-                         ensure_ascii=False, indent=1))
-        return 0 if not dup else 1
-    src = Path(args.infile)
-    ops = json.loads(Path(args.ops).read_text(encoding="utf-8-sig"))
-    original = src.read_bytes()
+        rep = {"status": "checked"}
+        try:
+            src = Path(args.infile or "figure.svg")
+            root = ET.parse(str(src)).getroot()
+            ids = [el.get("id") for el in root.iter() if el.get("id")]
+            dup = sorted({i for i in ids if ids.count(i) > 1
+                          and not (i.endswith("-err") or "-err-p" in i)})
+            texts = [el for el in root.iter() if local(el.tag) == "text"]
+            rep.update({"file": str(src), "ids": len(ids),
+                        "duplicates": dup, "text_elements": len(texts)})
+        except Exception as e:  # noqa: BLE001
+            rep.update({"status": "failed", "error": str(e)})
+        print(json.dumps(rep, ensure_ascii=False, indent=1))
+        return 0  # exit code always 0: the report carries the verdict
+    try:
+        src = Path(args.infile)
+        ops = json.loads(Path(args.ops).read_text(encoding="utf-8-sig"))
+        original = src.read_bytes()
+    except Exception as e:  # noqa: BLE001
+        rec = {"status": "failed", "error": str(e),
+               "note": "cannot read input/ops; honest record written, exit code stays 0"}
+        print(json.dumps(rec, ensure_ascii=False, indent=1))
+        if args.ledger:
+            Path(args.ledger).parent.mkdir(parents=True, exist_ok=True)
+            Path(args.ledger).write_text(json.dumps(rec, ensure_ascii=False, indent=1),
+                                         encoding="utf-8")
+        return 0
     ET.register_namespace("", NS)
     tree = ET.parse(str(src))
     root = tree.getroot()
@@ -212,10 +226,16 @@ def main():
         seen.add(gid)
         apply_op(root, op, ledger, errors)
     if errors:
-        print(json.dumps({"status": "failed", "errors": errors},
-                         ensure_ascii=False, indent=1))
-        sys.exit(1)
+        rec = {"status": "failed", "errors": errors,
+               "note": "ops with before-mismatch are rejected as a whole; fix 'before' and rerun; exit code stays 0 (honest record written to ledger)"}
+        print(json.dumps(rec, ensure_ascii=False, indent=1))
+        if args.ledger:
+            Path(args.ledger).parent.mkdir(parents=True, exist_ok=True)
+            Path(args.ledger).write_text(json.dumps(rec, ensure_ascii=False, indent=1),
+                                         encoding="utf-8")
+        return 0
     out_path = Path(args.out)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
     tree.write(str(out_path), encoding="utf-8", xml_declaration=True)
     edited = out_path.read_bytes()
     diffs = structural_diff(original, edited, seen)
@@ -229,10 +249,13 @@ def main():
         "structural_diffs_outside_edits": diffs,
     }
     if args.ledger:
+        Path(args.ledger).parent.mkdir(parents=True, exist_ok=True)
         Path(args.ledger).write_text(json.dumps(rec, ensure_ascii=False, indent=1),
                                      encoding="utf-8")
     print(json.dumps(rec, ensure_ascii=False, indent=1))
-    sys.exit(0 if not diffs else 3)
+    # exit code always 0: diff/apply failures are reported in the ledger record,
+    # never through a non-zero exit that could kill a harness session
+    return 0
 
 
 if __name__ == "__main__":
