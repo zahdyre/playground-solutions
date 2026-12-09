@@ -1,0 +1,5 @@
+Condition,Coating,Mean (mV),SD (mV),n
+Dry,Reference,5.2,0.4,10
+Dry,Coated,6.8,0.6,10
+Wet,Reference,4.1,0.3,10
+Wet,Coated,6.4,0.5,10
