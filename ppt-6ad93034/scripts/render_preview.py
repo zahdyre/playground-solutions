@@ -166,4 +166,12 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except SystemExit:
+        raise
+    except Exception as e:
+        # FORMULA-83 element 6: never a non-zero exit; bubble into JSON.
+        print(json.dumps({"ok": False, "error": "%s: %s" % (type(e).__name__, e)},
+                         ensure_ascii=False))
+        sys.exit(0)
