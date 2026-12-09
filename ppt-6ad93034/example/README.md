@@ -28,20 +28,26 @@ cp example/example_paper.md $OUT/sources/
 ## 2. 页级规划（模型直出，本示例给出示范文件）
 
 `example/example_plan.json` 即模型按 SKILL.md 硬性规则 3-4 直出的规划
-（8 页 + 1 备用页、12 分钟、组会、一页一主张 + role）。正式案例中由模型写
+（8 页 + 1 备用页、12 分钟、组会、一页一主张 + role；每页 speak_seconds
+（合计 690 秒 ≤ 720 秒）、tell 为本页 30 秒口语（what-to-say）、qa 3 条各带
+30 秒应答骨架 direct/evidence_page/limit）。正式案例中由模型写
 `/app/work/<case_id>/plan.json`，无规划脚本。
 
-## 3. 生成 / 编辑（两条链都演示）
+## 3. 生成 / 编辑（三种模式路径卡都演示）
 
 ```bash
-# 编辑模式：起始 deck 原位改写，逐页 diff + 版本快照（本题核心场景）
+# 编辑模式（模式 C）：起始 deck 原位改写，逐页 diff + 版本快照（本题核心场景）
 python3 $SK/scripts/build_pptx.py --plan example/example_plan.json \
     --start-deck $GEN/start_deck_demo.pptx --images $GEN/figures --font auto \
     --version v2 --out $OUT/deck_edit.pptx --report $OUT/build_report_edit.json
-# 生成模式：只用模板已有母版/版式
+# 生成模式（模式 B）：只用模板已有母版/版式
 python3 $SK/scripts/build_pptx.py --plan example/example_plan.json \
     --template $GEN/template_demo.pptx --images $GEN/figures --font auto \
     --version v2 --out $OUT/deck_template.pptx --report $OUT/build_report_template.json
+# 兜底模式（模式 A）：无模板无起始 deck，默认 16:9 建页
+python3 $SK/scripts/build_pptx.py --plan example/example_plan.json \
+    --images $GEN/figures --font auto \
+    --out $OUT/deck_blank.pptx --report $OUT/build_report_blank.json
 ```
 
 编辑模式的 build_report 应包含：`per_slide_diff`（每页 title_before/title_after/
@@ -75,15 +81,21 @@ python3 $SK/scripts/verify.py --ir example/example_ir.json \
 按 docs/SCHEMA.md 写 `/app/output/result.json`：case_id/status/mode/goal/
 audience/narrative/slides/coverage 六要素（对象+根镜像）/evidence_map/sources/
 uncertainty/change_records/verification/limits/outputs + output_contract 其余
-字段。示例可见 example/README.md 期望输出节；正式案例中该文件由模型按自检
-结果填写（success 只在 0 fail + 预览齐全时写）。
+字段。**编辑模式必须把改写页 before/after 逐页对照表（页号、改了什么、保留了
+什么）写进 change_records 的 per_page**——主流程必产物，见
+example/example_result.json 的 9 行对照表。正式案例中该文件由模型按自检
+结果填写（success 只在 0 硬伤 fail + 预览齐全时写）。
 
 ## 期望的示意输出（示例）
 
 - `plan.json`：8 页（title→problem→method→results×3→conclusion→qa）+ 1 备用
-  页，一页一主张 + role，time 合计 ≤ 12 分钟。
+  页，一页一主张 + role，每页 speak_seconds（合计 690 秒 ≤ 12 分钟），tell
+  为口语讲法，qa 带 30 秒应答骨架。
 - `deck_edit.pptx`：8 页旧骨架全部原位改写；装饰矩形保留；fig1/fig2 有图有
   图注；每页有讲法型备注；`versions/deck_v2.pptx` 快照可回退。
-- `build_report_edit.json`：8 条 rewrite diff + untouched 列表 + source_baseline。
-- `verify_report.json`：引用逐字溯源、图绑定、页数时长、模板/编辑合规（主题
-  哈希）、导出件等逐项 pass/warn/fail。
+- `build_report_edit.json`：8 条 rewrite diff + 1 条 add_slide + untouched
+  列表 + source_baseline。
+- `result.json`：change_records.per_page 9 行逐页对照表（页号/改了什么/
+  保留了什么）。
+- `verify_report.json`：硬伤项（页数超限/claim 无证据/结构 diff 异常）0
+  fail；可降级项（转换器/字体）如实 warn——两类在报告里分节列出。
