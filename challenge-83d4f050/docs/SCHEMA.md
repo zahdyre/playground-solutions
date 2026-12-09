@@ -124,6 +124,44 @@ strength → 线型：direct=实线、indirect=虚线、inferred=点线。**图�
    通路有向图必须无环（verify.py R05 机械检查）。
 4. 分支从共享节点分出；转运边连接不同区室。
 
+## relation_table（关系方向三列核对表，全量内嵌 result.json）
+
+每条关系一行，与 IR 的 relations 一一对应；verify.py RT 检查逐条回证：
+
+```jsonc
+{"id": "r2", "source": "RecR", "kind": "activation", "target": "KinK",
+ "direction": "RecR → KinK", "glyph": "line_open",
+ "evidence": "…原文逐字…", "source_loc": "P1.pdf:第3页"}
+```
+
+- source/target = 起点/终点实体的图面 label；direction = 「起点 → 终点」文字
+  （feedback 附 sign）；kind/evidence/source_loc 与 IR 一致；evidence 必须逐字
+  命中来源材料。
+- 方向核对方法：每条边写成「原文句子 → 判定 kind → 方向 A→B」三列，与原文
+  逐条比对；拿不准取最保守解释（虚线“关联”）并登记 exceptions。
+
+## result.json 的 FORMULA-83 内嵌槽位（评分器可能只读 result.json）
+
+| 槽位 | 内容 | 写入时机 |
+|---|---|---|
+| `relation_table` | 关系方向三列核对表全量（上节） | 步骤 2（模型直写） |
+| `content_map` | 实体/关系清单 + 证据（IR 副本） | 步骤 2 |
+| `exports` | 导出四元组 {item, template_value, applied, match}：editable_svg/png_export/pdf_export | render.py --result-update |
+| `render_evidence` | png_pixels/pdf_bytes/svg_bytes/转换器/字体/dpi | render.py --result-update |
+| `machine_checks` | 五机检 V1–V5 + IR 组 S/N/C/T/R/L/D/E + NB 全部四元组 {item, template_value, applied, match} + gate | verify.py --result-update |
+| `relation_checks` | 每条关系的方向核对四元组（RT 逐条） | verify.py --result-update |
+| `gates` | 每条规则的四态登记（enforced/skipped_not_provided/not_found/unreadable → 检查项列表） | verify.py --result-update |
+| `numeric_unbacked` | 数字逐字回证未命中清单 {number, where, evidence_matches}（须为空或已登记 limits） | verify.py / gain_evidence.py |
+| `verification` | 自检汇总（summary、fail 数、报告路径） | verify.py --result-update |
+| `registry_evidence` | gain_evidence 双跑：baseline_run / skill_run / baseline_comparison.reduction / efficiency | gain_evidence.py --write |
+| `status` / `limits` | 机检 fail>0 自动冒泡 partial + limits 记录 | verify.py --result-update |
+
+四元组口径：`item`=检查项 id；`template_value`=规则要求（如「data-from→data-to
+与 IR 一致、glyph 匹配 kind」）；`applied`=实测值；`match`=true/false/null
+（null 仅出现在 skipped_not_provided）。闸门四态：enforced（跑了，match 记
+真伪）/ skipped_not_provided（输入未提供）/ not_found（文件缺失，fail 级）/
+unreadable（解析失败，fail 级）。没跑 ≠ 通过。
+
 ## encodings（视觉通道→数据变量映射）
 
 ```jsonc
@@ -167,11 +205,17 @@ strength → 线型：direct=实线、indirect=虚线、inferred=点线。**图�
 {"item": "实体/关系/编码", "issue": "材料缺失/歧义/冲突", "decision": "图上标「?」/不画/按数据文件"}
 ```
 
-## 交付 SVG 约定（模型直写时也必须遵守，保证 verify.py 可检查）
+## 交付 SVG 约定（模型直写时也必须遵守，保证 verify.py 五机检可查）
 
 - 分层组 id：`layer-frame`（区室/标题）/ `layer-relations` / `layer-entities` /
   `layer-labels` / `layer-legend` / `layer-annotations`；图表用
   `layer-chart-frame` / `layer-chart-series` / `layer-chart-legend`。
+- **语义 id + data 属性（五机检依赖）**：每个区室 `<g id="compartment-<cid>">`
+  （带内先画矩形表示区室带）；每个实体 `<g id="entity-<eid>"
+  data-compartment="<cid>" data-class="<class>">`（几何画在该区室带的 y 区间
+  内）；每条边 `<g id="edge-<rid>" data-from="<eid>" data-to="<eid>"
+  data-kind="<kind>" data-glyph="<line_open|line_bar|line_dot|line_circle|
+  line_square|line_filled>">`。
 - `<metadata id="ir-metadata">` 内嵌完整 IR JSON（可解析）。
 - 文字为真文字（text 元素，可编辑可替换字体），不用描边/路径化；`width`/`height`
   用 mm 并给 `viewBox`；`font-family` 含 CJK 回退；正文字号 ≥7pt（2.5 mm）。
