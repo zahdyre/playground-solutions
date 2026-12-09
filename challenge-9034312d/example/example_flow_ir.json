@@ -1,0 +1,73 @@
+{
+  "schema_version": "1.0",
+  "meta": {
+    "case_id": "example-flow-01",
+    "figure_kind": "process",
+    "title": "图2 溶剂热合成工艺流程（示例）",
+    "language": "zh",
+    "source_files": ["example/example_flow.md"]
+  },
+  "entities": [
+    {"id": "s1", "label": "配制前驱液", "detail": "硝酸钴、2-甲基咪唑分别溶于甲醇", "category": "step", "no": 1,
+     "evidence": "将硝酸钴与2-甲基咪唑分别溶于甲醇，得到溶液A与溶液B", "source_loc": "example_flow.md:步骤1"},
+    {"id": "s2", "label": "混合", "detail": "室温搅拌 5 min", "category": "step", "no": 2,
+     "evidence": "将溶液A与溶液B快速混合，室温搅拌 5 min", "source_loc": "example_flow.md:步骤2"},
+    {"id": "s3", "label": "陈化", "detail": "静置 24 h", "category": "step", "no": 3,
+     "evidence": "混合液静置陈化 24 h", "source_loc": "example_flow.md:步骤3"},
+    {"id": "s4", "label": "晶种制备", "detail": "晶种瓶中静置 4 h", "category": "step", "no": 4,
+     "evidence": "另取溶液B加入晶种瓶中，室温静置 4 h，制得晶种悬浮液", "source_loc": "example_flow.md:步骤4"},
+    {"id": "s5", "label": "离心分离", "detail": "弃上清液，得沉淀", "category": "step", "no": 5,
+     "evidence": "陈化液离心，弃上清液，得沉淀", "source_loc": "example_flow.md:步骤5"},
+    {"id": "s6", "label": "晶化", "detail": "100 °C 溶剂热 12 h", "category": "step", "no": 6,
+     "evidence": "100 °C 溶剂热反应 12 h", "source_loc": "example_flow.md:步骤6"},
+    {"id": "s7", "label": "检测", "detail": "粒径 ≥200 nm？", "category": "decision", "no": 7,
+     "evidence": "取样测粒径；若粒径未达 200 nm，返回步骤 6 继续反应", "source_loc": "example_flow.md:步骤7"},
+    {"id": "s8", "label": "洗涤干燥", "detail": "甲醇洗 3 次，80 °C 真空干燥", "category": "step", "no": 8,
+     "evidence": "产物用甲醇洗涤 3 次，80 °C 真空干燥，得目标产物", "source_loc": "example_flow.md:步骤8"}
+  ],
+  "relations": [
+    {"id": "q1", "from": "s1", "to": "s2", "kind": "sequence", "label": "溶液A、B",
+     "evidence": "步骤1 得溶液A与溶液B；步骤2 将两者混合", "source_loc": "example_flow.md:步骤1-2"},
+    {"id": "q2", "from": "s2", "to": "s3", "kind": "sequence",
+     "evidence": "步骤2 混合后步骤3 陈化", "source_loc": "example_flow.md:步骤2-3"},
+    {"id": "q3", "from": "s3", "to": "s5", "kind": "sequence", "label": "陈化液",
+     "evidence": "步骤5 陈化液离心", "source_loc": "example_flow.md:步骤5"},
+    {"id": "q4", "from": "s2", "to": "s4", "kind": "sequence", "label": "溶液B",
+     "evidence": "另取溶液B加入晶种瓶中", "source_loc": "example_flow.md:步骤4"},
+    {"id": "q5", "from": "s4", "to": "s6", "kind": "sequence", "label": "晶种悬浮液",
+     "evidence": "沉淀加入晶种悬浮液与新鲜溶液B", "source_loc": "example_flow.md:步骤6"},
+    {"id": "q6", "from": "s5", "to": "s6", "kind": "sequence", "label": "沉淀",
+     "evidence": "得沉淀；沉淀加入晶种悬浮液", "source_loc": "example_flow.md:步骤5-6"},
+    {"id": "q7", "from": "s6", "to": "s7", "kind": "sequence",
+     "evidence": "步骤6 反应后步骤7 取样测粒径", "source_loc": "example_flow.md:步骤6-7"},
+    {"id": "q8", "from": "s7", "to": "s8", "kind": "sequence", "label": "达标",
+     "evidence": "若粒径未达 200 nm 返回步骤 6，否则进入步骤 8", "source_loc": "example_flow.md:步骤7-8"},
+    {"id": "q9", "from": "s7", "to": "s6", "kind": "loop_back", "label": "未达标",
+     "evidence": "若粒径未达 200 nm，返回步骤 6 继续反应", "source_loc": "example_flow.md:步骤7"}
+  ],
+  "steps": [
+    {"no": 1, "id": "s1", "title": "配制前驱液", "text": "硝酸钴与2-甲基咪唑分别溶于甲醇",
+     "evidence": "将硝酸钴与2-甲基咪唑分别溶于甲醇", "source_loc": "example_flow.md:步骤1"},
+    {"no": 2, "id": "s2", "title": "混合", "text": "快速混合，室温搅拌 5 min",
+     "evidence": "将溶液A与溶液B快速混合，室温搅拌 5 min", "source_loc": "example_flow.md:步骤2"},
+    {"no": 3, "id": "s3", "title": "陈化", "text": "静置陈化 24 h",
+     "evidence": "混合液静置陈化 24 h", "source_loc": "example_flow.md:步骤3"},
+    {"no": 4, "id": "s4", "title": "晶种制备", "text": "溶液B入晶种瓶，静置 4 h", "parallel_with": 3, "branch": 1,
+     "evidence": "另取溶液B加入晶种瓶中，室温静置 4 h", "source_loc": "example_flow.md:步骤4"},
+    {"no": 5, "id": "s5", "title": "离心分离", "text": "离心，弃上清液，得沉淀",
+     "evidence": "陈化液离心，弃上清液，得沉淀", "source_loc": "example_flow.md:步骤5"},
+    {"no": 6, "id": "s6", "title": "晶化", "text": "100 °C 溶剂热反应 12 h",
+     "evidence": "100 °C 溶剂热反应 12 h", "source_loc": "example_flow.md:步骤6"},
+    {"no": 7, "id": "s7", "title": "检测", "text": "取样测粒径", "loop_to": 6,
+     "evidence": "取样测粒径；若粒径未达 200 nm，返回步骤 6", "source_loc": "example_flow.md:步骤7"},
+    {"no": 8, "id": "s8", "title": "洗涤干燥", "text": "甲醇洗 3 次，80 °C 真空干燥",
+     "evidence": "产物用甲醇洗涤 3 次，80 °C 真空干燥", "source_loc": "example_flow.md:步骤8"}
+  ],
+  "legend": [
+    {"key": "顺序", "style": {"color": "#444444", "dash": ""}, "glyph": "line", "kind": "sequence", "meaning": "主序列"},
+    {"key": "回流/循环", "style": {"color": "#9467bd", "dash": "4,3"}, "glyph": "line", "kind": "loop_back", "meaning": "未达标返回"}
+  ],
+  "uncertainty": [
+    {"item": "陈化与晶种制备并行的判断", "issue": "材料仅写“同时进行”", "decision": "按并行支路绘制，与正文一致"}
+  ]
+}
