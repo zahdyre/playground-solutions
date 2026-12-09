@@ -870,6 +870,8 @@ def main():
     ap.add_argument("--contract", default="")
     ap.add_argument("--result", default="")
     ap.add_argument("--out", default="")
+    ap.add_argument("--report", default="", dest="out",
+                    help=argparse.SUPPRESS)  # alias: SKILL.md/example use --report
     args = ap.parse_args()
 
     if args.pptx.upper() == "PLAN":
