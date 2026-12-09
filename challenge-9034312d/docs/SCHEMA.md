@@ -1,9 +1,15 @@
-# 中间表示（IR）Schema v2.0
+# 中间表示（IR）Schema v3.0
 
 IR 是材料与图稿之间的唯一中间层：Agent **按本 schema 直接写出 IR JSON**
-（模型直出，1 次调用）；`render.py`（确定性渲染）与 `verify.py`（独立自检）
-只是可选加速器。IR 同时写入 `<metadata>` 内嵌在 SVG 中，保证
-「图 → 数据 → 材料」可双向复核。
+（模型直出，1 次调用）；`render.py`（确定性渲染）、`verify.py`（独立自检，
+四态闸门 + 数字逐字回证）、`svg_verify.py`（SVG 机检三元组）、
+`gain_evidence.py`（基线 vs Skill 增益证据）都是可选加速器。IR 同时写入
+`<metadata>` 内嵌在 SVG 中，保证「图 → 数据 → 材料」可双向复核。
+
+v3.0 新增：evidence 统一为 `{quote, source_loc}`；关系
+`evidence_quality:"inferred"`（不明连接虚线 + uncertainty 登记）；content_map
+规范（≤30 字逐字证据，整份内嵌 result.json）；Validation 闸门四态；数字逐字
+回证（numeric_unbacked）。
 
 ## 顶层结构
 
@@ -64,8 +70,11 @@ IR 是材料与图稿之间的唯一中间层：Agent **按本 schema 直接写�
            loop_back | containment",
   "label": "原料液",                 // 可选，画在连线中点
   "style": {"color": "#1f77b4", "dash": "", "arrow": true},  // 可选
-  "evidence": "材料原文片段",
-  "source_loc": "文件名:位置"
+  "evidence": {"quote": "材料原文片段", "source_loc": "文件名:位置"},
+  "source_loc": "文件名:位置",
+  "evidence_quality": "explicit | inferred"  // 默认 explicit；
+        // inferred=来源未明示该连接/方向，渲染器自动画虚线箭头，
+        // 且必须在 uncertainty 中登记（verify.py R03 机械检查）
 }
 ```
 
@@ -73,6 +82,8 @@ IR 是材料与图稿之间的唯一中间层：Agent **按本 schema 直接写�
 - 线型/颜色默认值：material_flow 蓝实线、energy_flow 红实线、signal_flow
   绿实线、sequence 灰实线、dependency 灰虚线、loop_back 紫虚线、containment
   棕点线。图例必须覆盖实际使用的每种样式。
+- evidence 为 `{"quote", "source_loc"}` 或字符串；quote 逐字来自材料，数字
+  必须出现在 quote 里（verify.py N01 逐字回证）。
 
 ## steps（process）
 
@@ -143,14 +154,42 @@ IR 是材料与图稿之间的唯一中间层：Agent **按本 schema 直接写�
 ## uncertainty
 
 ```jsonc
-{"item": "泵出口压力", "issue": "材料未给出", "decision": "图上标「?」，不画数值"}
+{"item": "泵出口压力", "issue": "材料未给出", "decision": "图上标「?」，不画数值",
+ "refs": ["r3"]}   // 可选：相关实体/关系 id（inferred 关系必须带关系 id）
 ```
 
-## 交付 SVG 约定（模型直写时也必须遵守，保证 verify.py 可检查）
+- `evidence_quality:"inferred"` 的每条关系必须在 uncertainty 有一条 item 含其
+  关系 id（verify.py R03 检查）。
+
+## content_map（result.json 内嵌，可核验性核心）
+
+图上每个元素一条记录，与 SVG 内语义 id 一一对应，**整份内嵌 result.json**：
+
+```jsonc
+{"element_id": "e1 | r1 | s1 | p1 | d1",   // 与 SVG <g id> 一一对应
+ "text": "名称或 A→B(介质)",                // 图面文字
+ "source": "文件名:页/段落",
+ "evidence": "≤30字逐字摘录（含名称/方向词/数字）",
+ "quote": "≤30字逐字摘录",                  // 与 evidence 相同口径
+ "source_loc": "文件名:位置"}
+```
+
+规则：凡 content_map 中找不到证据条目的元素一律不画；数字必须出现在摘录里
+（数字逐字回证）；`svg_verify.py --map` 机械检查 content_map ↔ SVG id 双向一致。
+
+## 交付 SVG 约定（模型直写时也必须遵守，保证 verify.py / svg_verify.py 可检查）
 
 - 分层组 id：非图表用 `layer-frame / layer-relations / layer-entities /
   layer-labels / layer-legend / layer-annotations`；图表用
   `layer-chart-frame / layer-chart-series / layer-chart-legend`。
+- 每个实体/关系/系列包在 `<g id="<ir id>">` 语义分组内（render.py 自动产生；
+  模型直写同样必须给语义 id，与 content_map 的 element_id 一致）。
 - `<metadata id="ir-metadata">` 内嵌完整 IR JSON（可解析）。
 - 文字为真文字（text 元素），不用描边/路径化；`width`/`height` 用 mm 并给
   `viewBox`；`font-family` 含 CJK 回退。
+
+## 闸门四态（所有 Validation / 机检条目）
+
+每条检查登记 state：`enforced`（真跑了且有数据）/ `skipped_not_provided`
+（输入未提供该节）/ `not_found`（所需文件不存在）/ `unreadable`（文件在但
+解析不了）。没跑 ≠ 通过；只有 enforced 且 pass 才算通过。
