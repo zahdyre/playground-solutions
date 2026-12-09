@@ -8,8 +8,8 @@
 构建后校验（机检三元组 template_fit）→ result.json（slides 全量内嵌 + gates +
 registry_evidence + degrade_chain）。
 
-**零依赖交付链**：脚本不可用时按 SKILL.md 第 1 节逐级降级（内嵌最小 pptx 代码
-→ HTML → 纯文本提纲），任何情况 result.json 骨架先行、增量写盘、必交付。
+**零依赖交付链**：脚本不可用时按 SKILL.md 第 1 节逐级降级（pptx_minimal.py
+纯 stdlib → HTML → 纯文本提纲），任何情况 result.json 骨架先行、增量写盘、必交付。
 
 ## 完整调用流程（容器内，路径按 runtime contract）
 
@@ -84,11 +84,12 @@ python3 $SK/scripts/gain_evidence.py --result /app/output/result.json --paper $W
 
 ## 依赖与来源
 
-- 运行依赖：Python 3.8+、python-pptx（`python3 -m pip install python-pptx`）；
+- 运行依赖：Python 3.8+、python-pptx（有则走 L1 完整构建，缺失**立即**走
+  `scripts/pptx_minimal.py` 纯 stdlib 兜底；评测沙箱无 pip，**禁止 pip install**）；
   可选：PyMuPDF（图区域裁切）、poppler-utils（pdftotext/pdftoppm）、LibreOffice
   soffice（预览导出）。缺失时各脚本如实降级并记录（template_inspect 在无
   python-pptx 时仍用标准库取主题字体/配色/哈希），绝不伪造产物。
-- 脚本全部缺失/崩溃时：SKILL.md 第 1 节零依赖链（内嵌代码 → HTML → 提纲），
+- 脚本全部缺失/崩溃时：SKILL.md 第 1 节零依赖链（pptx_minimal.py → HTML → 提纲），
   result.json 永远交付。
 - 案例容器按题目 resources 提供 scientific-python、pdf-text-tool、
   pdf-render-tool、office-renderer、font-discovery。
