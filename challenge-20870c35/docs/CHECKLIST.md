@@ -28,10 +28,13 @@
 - [ ] IR/plan/result 由模型直接产出（脚本为可选加速器）；任何脚本失败按
       阶段 3–5 降级链手工完成，绝不阻塞交付。
 - [ ] 每条 claim/数字有逐字 evidence 与 source_loc；quote 能在源文本命中。
-- [ ] 页数 ≤ 上限；时长合计 ≤ 时限；叙事顺序不回跳。
-- [ ] 每页一个 claim + 讲解备注；强度标签如实。
+- [ ] 页数 ≤ 上限；每页 `speaker_notes.speak_seconds` 有值、正页合计 ≤
+      时限×60 秒；叙事顺序不回跳（verify.py 自动核对时间演练）。
+- [ ] 每页一个 claim + 讲解备注；备注 tell 是本页 30 秒口语（what-to-say），
+      不复述 bullets（takeaway 可与 claim 一致）；强度标签如实。
 - [ ] 图绑定存在且题注来自材料；未用图进取舍记录。
-- [ ] 预期问答 ≥3 条且口径与页面一致。
+- [ ] 预期问答 ≥3 条且口径与页面一致，每条带 30 秒应答骨架（直接答→
+      证据页号→局限边界）。
 - [ ] deck.pptx 可打开可编辑；PDF/PNG 预览存在（或如实告警）。
 - [ ] result.json 含 case_id、status（由自检决定）、coverage 六要素（根上
       镜像）、evidence_map、sources、uncertainty、change_records、
