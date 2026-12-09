@@ -1,0 +1,122 @@
+{
+  "schema": "slideadapt_ir/1.0",
+  "case_id": "demo-710fbc72-example",
+  "source_id": "example_paper.md",
+  "title": "低温光伏器件中的非辐射复合损失：宽带隙吸收层与界面钝化的协同作用",
+  "objective": {
+    "text": "低温光伏器件在 240 K 工况下的开路电压损失主要来自非辐射复合。本工作研究宽带隙吸收层与界面钝化对 V_oc 损失的协同作用。",
+    "evidence": {
+      "quote": "低温光伏器件在 240 K 工况下的开路电压损失主要来自非辐射复合。",
+      "source_loc": "example_paper.md:研究问题（第1页）"
+    }
+  },
+  "methods": [
+    {
+      "id": "m1",
+      "label": "瞬态光电压法测量",
+      "claim": "器件在 298 K 与 240 K 下用瞬态光电压法测量载流子寿命。",
+      "detail": "用电压损失分解方法把 V_oc 损失分解为辐射项与非辐射项。",
+      "evidence": {
+        "quote": "器件在 298 K 与 240 K 下用瞬态光电压法测量载流子寿命。",
+        "source_loc": "example_paper.md:方法（第2页）"
+      }
+    },
+    {
+      "id": "m2",
+      "label": "电压损失分解",
+      "claim": "用电压损失分解方法把 V_oc 损失分解为辐射项与非辐射项。",
+      "detail": "分解依赖模型假设（见限制）。",
+      "evidence": {
+        "quote": "用电压损失分解方法把 V_oc 损失分解为辐射项与非辐射项。",
+        "source_loc": "example_paper.md:方法（第2页）"
+      }
+    }
+  ],
+  "results": [
+    {
+      "id": "r1",
+      "claim": "240 K 下非辐射复合损失下降 22%，与界面钝化厚度相关。",
+      "value": "22%",
+      "figures": ["fig1"],
+      "tables": [],
+      "strength": "direct",
+      "evidence": {
+        "quote": "结果表明 240 K 下非辐射复合损失下降 22%，与界面钝化厚度相关。",
+        "source_loc": "example_paper.md:结果（第3页）"
+      }
+    },
+    {
+      "id": "r2",
+      "claim": "R_rec 随温度降低而上升，R_series 基本不变。",
+      "value": "",
+      "figures": ["fig2"],
+      "tables": [],
+      "strength": "direct",
+      "evidence": {
+        "quote": "结果表明 R_rec 随温度降低而上升，R_series 基本不变。",
+        "source_loc": "example_paper.md:结果（第3页）"
+      }
+    }
+  ],
+  "limits": [
+    {
+      "id": "l1",
+      "text": "样本数量有限（每组 4 个器件）；未测量长期稳定性；非辐射损失的分解依赖模型假设。",
+      "evidence": {
+        "quote": "样本数量有限（每组 4 个器件）。",
+        "source_loc": "example_paper.md:限制（第5页）"
+      }
+    }
+  ],
+  "conclusions": [
+    {
+      "id": "c1",
+      "claim": "宽带隙吸收层与界面钝化协同降低了低温下的非辐射复合损失。",
+      "strength": "direct",
+      "evidence": {
+        "quote": "宽带隙吸收层与界面钝化协同降低了低温下的非辐射复合损失。",
+        "source_loc": "example_paper.md:结论（第4页）"
+      }
+    }
+  ],
+  "figures": [
+    {
+      "id": "fig1",
+      "caption": "图 1：298 K 与 240 K 下开路电压损失的箱线图。",
+      "source_loc": "example_paper.md:结果（第3页）",
+      "kind": "data"
+    },
+    {
+      "id": "fig2",
+      "caption": "图 2：载流子复合电阻与串联电阻随温度的变化。",
+      "source_loc": "example_paper.md:结果（第3页）",
+      "kind": "data"
+    },
+    {
+      "id": "deckfig-4-0",
+      "caption": "图 1：298 K 与 240 K 下开路电压损失的箱线图。",
+      "source_loc": "start_deck_demo.pptx:第4页图片（迁移来源）",
+      "kind": "data"
+    }
+  ],
+  "tables": [],
+  "terms": [],
+  "migration": [
+    {
+      "from_start_slide": 4,
+      "keep": ["title", "picture"],
+      "deckfig": "deckfig-4-0",
+      "note": "旧稿第 4 页结果图被拉变形（box_aspect=2.0 而真实纵横比=1.667），迁移到新模板时按真实纵横比重放。"
+    }
+  ],
+  "qa_extra": [
+    {
+      "question": "22% 的下降有多大把握？",
+      "answer": "来自材料原文的直接数据；样本每组仅 4 个器件，见限制。",
+      "page_ref": 4
+    }
+  ],
+  "uncertainty": [
+    "示例材料为合成文本（虚构内容），仅演示机制，不是任何正式案例的答案。"
+  ]
+}
