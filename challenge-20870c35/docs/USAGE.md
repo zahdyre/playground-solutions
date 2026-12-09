@@ -3,7 +3,7 @@
 v2 与 v1 的差别：**模型先直接产出** IR / plan / result JSON（SKILL.md 阶段
 1/2/5），脚本只是可选加速器；每个脚本步骤都写了降级链，脚本失败不阻塞交付。
 两条路径产出的 schema 完全一致（docs/SCHEMA.md），自检用同一套 verify.py 或
-人工七项（SKILL.md Validation）。
+人工八项（SKILL.md Validation）。
 
 ## 依赖与安装
 
@@ -20,12 +20,14 @@ v2 与 v1 的差别：**模型先直接产出** IR / plan / result JSON（SKILL.
 2. 模型 1 次调用直接写 `ir.json`（SCHEMA §1：objective/methods/results/limits/
    conclusions/figures/tables/terms，每条 evidence={quote,source_loc}）。
 3. 模型 1 次调用直接写 `plan.json`（SCHEMA §3；页数、节比重、叙事顺序规则见
-   SKILL.md 步骤 2；tradeoffs 与 qa≥3 必写）。
+   SKILL.md 步骤 2 与「三种听众速查表」；tradeoffs 与 qa≥3 必写；每页
+   `speaker_notes.tell` 写 30 秒口语（what-to-say）、`speak_seconds` 写预计
+   讲秒数；qa 每条带 30 秒应答骨架 direct→evidence_page→limit）。
 4. 生成演示：优先 `scripts/build_pptx.py`；失败按 SKILL.md 阶段 3 降级链——
    模型写最小 python-pptx 生成脚本（20–30 行）→ HTML 分页 → 纯文本分页提纲，
    并如实写 limits。
 5. 导出预览：`scripts/render_preview.py`；失败不阻塞，只交 PPTX 并记 limits。
-6. 自检：优先 `scripts/verify.py`；脚本不可用按 SKILL.md Validation 七项人工
+6. 自检：优先 `scripts/verify.py`；脚本不可用按 SKILL.md Validation 八项人工
    逐条核对，结果写进 result.json `verification`。
 
 ## 路径 B：脚本流水线（可选加速器，任一脚本失败即回退路径 A）
@@ -48,7 +50,7 @@ python3 scripts/build_pptx.py --plan work/c1/plan.json \
 # 4) 导出预览（可选；失败不阻塞）
 python3 scripts/render_preview.py output/c1/deck.pptx --out-dir output/c1/preview/
 
-# 5) 自检与结果（核心脚本；失败按 Validation 七项人工核对）
+# 5) 自检与结果（核心脚本；失败按 Validation 八项人工核对）
 python3 scripts/verify.py --ir work/c1/ir.json --plan work/c1/plan.json \
   --result output/result.json --deck output/c1/deck.pptx \
   --sources <材料目录> --artifacts output/c1/preview/ \
@@ -69,7 +71,13 @@ python3 scripts/verify.py --ir work/c1/ir.json --plan work/c1/plan.json \
   reason=audience）。
 - 预期问答规则：弱证据结论 →「证据强度如何」；带图结果 →「图怎么读」；
   每个局限 →「对结论的影响」；每个方法 →「选用依据」；听众关切关键词
-  （创新/风险/意义/成本）→ 对应口径回答。
+  （创新/风险/意义/成本）→ 对应口径回答。每条问答带 30 秒应答骨架：
+  直接答（一句话结论）→ 证据页号 → 一句局限边界（plan.json `qa[].skeleton`）。
+- 时间演练：plan_deck.py 按（时限−0.5 分钟）折算每页 `speak_seconds`（title 页
+  30 秒），正页合计 ≤ 时限×60 秒，写进 `timing.total_seconds`；verify.py 自动
+  核对「per-slide speak_seconds」与「speak time fits」。模型直出路径同样写
+  `speak_seconds` 并人工按 SKILL.md Validation 第 3 条核对。
+- 第一页做法与开场白模板（组会/答辩/评审）见 SKILL.md「三种听众速查表」。
 
 ## 适用边界与限制
 
@@ -84,9 +92,12 @@ python3 scripts/verify.py --ir work/c1/ir.json --plan work/c1/plan.json \
 
 ## 维护信息
 
-- 版本：2.0（2026-12）。v2 变更：脚本降为可选加速器、模型直出为主路径、
+- 版本：2.1（2026-12）。v2 变更：脚本降为可选加速器、模型直出为主路径、
   每步写降级链（依据：带长脚本流水线的 Skill 在固定案例上仅得 5 分，精简
-  优先的纯规则 Skill 得 72 分）。
+  优先的纯规则 Skill 得 72 分）。v2.1 增量：SKILL.md「三种听众速查表」
+  （节比重/第一页/开场白模板）、备注口语 what-to-say 规范 + Validation
+  第 5 条、时间演练 speak_seconds（plan_deck.py 确定性计算 + verify.py
+  核对 + Validation 第 3 条）、问答 30 秒应答骨架（Validation 第 7 条）。
 - 维护方式：修改 scripts/ 与 SKILL.md 后重跑 example/ 全链路与本地自检即可
   回归（目标 verify.py 0 fail）。
 - 已知限制：build_pptx.py 对非常规占位符的模板（无标题/正文占位符）降级为
