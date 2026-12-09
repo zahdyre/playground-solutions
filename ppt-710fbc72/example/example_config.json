@@ -1,0 +1,10 @@
+{
+  "audience_type": "group_meeting",
+  "audience_prior": "medium",
+  "audience_concerns": ["创新性", "低温工况可靠性"],
+  "goal": "让组会听众认可：宽带隙吸收层+界面钝化在 240 K 下把开路电压损失降低 22%（合成示例数据）",
+  "time_minutes": 12,
+  "max_slides": 8,
+  "pace_min_per_slide": 1.4,
+  "footer_text": "合成示例 · 示例，非正式案例答案"
+}
