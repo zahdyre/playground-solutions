@@ -69,8 +69,11 @@ inferred=基于材料合理推断；unreported=材料未报告（此时 claim �
 
 ## 3. 页级规划（plan.json，plan_deck.py 输出，或模型按本 schema 直接写出）
 
-模型直出时须遵守 SKILL.md 步骤 2 的规则（页数≈(time−1)/1.4、节比重按听众、
-叙事顺序 title→intro→method→results→conclusion→qa→backup、tradeoffs、qa≥3）。
+模型直出时须遵守 SKILL.md 步骤 2 的规则（页数≈(time−1)/1.4、节比重按听众
+（速查见 SKILL.md「三种听众速查表」）、叙事顺序 title→intro→method→results→
+conclusion→qa→backup、tradeoffs、qa≥3）。`speaker_notes.tell` 写本页 30 秒
+口语（what-to-say），不复述 bullets；`speak_seconds` 为预计讲解秒数，正页
+合计 ≤ 时限×60 秒。qa 每条带 30 秒应答骨架（直接答→证据页号→局限边界）。
 
 ```json
 {
@@ -86,12 +89,16 @@ inferred=基于材料合理推断；unreported=材料未报告（此时 claim �
      "evidence_refs": [{"id": "r1", "evidence": {"quote": "...", "source_loc": "..."}}],
      "result_ids": ["r1"],
      "speaker_notes": {"takeaway": "...", "strength": "direct",
-                       "tell": "<讲法>", "expect_question": "<可能追问>"}}
+                       "tell": "<本页 30 秒口语，逐句可念，不复述要点>",
+                       "expect_question": "<可能追问>", "speak_seconds": 81}}
   ],
   "backup_slides": ["...同结构"],
   "tradeoffs": [{"item": "<被砍内容>", "reason": "time|audience|redundant", "moved_to": "backup"}],
-  "qa": [{"question": "...", "answer": "...", "page_ref": 3}],
-  "timing": {"title_minutes": 0.5, "per_content_slide": 1.5, "total": 12.5, "backup_minutes": 0}
+  "qa": [{"question": "...", "answer": "...", "page_ref": 3,
+          "skeleton": {"direct": "<一句话直接答>", "evidence_page": 3,
+                       "limit": "<一句局限边界>"}}],
+  "timing": {"title_minutes": 0.5, "per_content_slide": 1.5, "total": 12.5,
+             "total_seconds": 750, "speak_seconds_per_content": 90, "backup_minutes": 0}
 }
 ```
 
