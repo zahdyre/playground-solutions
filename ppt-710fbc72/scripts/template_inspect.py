@@ -13,7 +13,8 @@ the theme part hash, default fonts seen in the master, and - for a starting deck
 TRUE pixel aspect ratio and its placed box geometry, so stretched/distorted
 pictures can be detected and re-fitted) as the migration baseline.
 
-Never modifies the input file.
+Never modifies the input file. Exit code is ALWAYS 0; failures are written
+into the report (ok=false + error) so the harness is never broken.
 """
 import argparse
 import hashlib
@@ -22,12 +23,14 @@ import os
 import sys
 import zipfile
 
-try:
-    from pptx import Presentation
-    from pptx.util import Emu
-except ImportError:
-    sys.stderr.write("python-pptx not installed; run: python3 -m pip install python-pptx\n")
-    sys.exit(2)
+Presentation = Emu = None
+
+
+def _import_pptx():
+    global Presentation, Emu
+    from pptx import Presentation as _P
+    from pptx.util import Emu as _E
+    Presentation, Emu = _P, _E
 
 EMU_PER_IN = 914400.0
 FOOTER_TYPES = {"FOOTER", "SLIDE_NUMBER", "DATETIME"}
@@ -76,9 +79,24 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--theme-dir", default="")
     a = ap.parse_args()
+
+    def fail_and_exit0(err):
+        report = {"file": a.pptx, "ok": False, "error": err, "exit_code": 0,
+                  "note": "inspection failed; dependent steps must record "
+                  "gate=not_found/unreadable instead of pretending to have "
+                  "probed the template"}
+        with open(a.out, "w", encoding="utf-8") as f:
+            json.dump(report, f, ensure_ascii=False, indent=2)
+        print(json.dumps({"ok": False, "error": err}, ensure_ascii=False))
+        return 0
+
     if not os.path.exists(a.pptx):
-        print("ERROR: not found: %s" % a.pptx, file=sys.stderr)
-        return 1
+        return fail_and_exit0("not found: %s" % a.pptx)
+    try:
+        _import_pptx()
+    except Exception as e:
+        return fail_and_exit0("python-pptx unavailable: %s: %s"
+                              % (type(e).__name__, e))
     prs = Presentation(a.pptx)
     report = {
         "file": a.pptx,
