@@ -1,0 +1,598 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="252.283465pt" height="170.07874pt" viewBox="0 0 252.283465 170.07874" xmlns="http://www.w3.org/2000/svg" version="1.1">
+<metadata id="scifig-meta">{"generator": "scifig", "figure_id": "example_fig1", "case_id": "example", "panels": {"a": {"gid": "ax-a", "type": "bar", "panel_spec": {"id": "a", "label": "a", "type": "bar", "data": {"file": "data/example_source_data.csv"}, "mapping": {"x": "组别", "y": "均值", "series": "处理", "error": "标准差", "error_type": "sd", "n": "n", "value_labels": true}, "order": {"x": ["野生型", "敲除型"], "series": ["溶剂对照", "化合物A"]}, "axes": {"xlabel": "基因型", "ylabel": "相对表达量 (倍)", "ylim": [0, 3.2]}, "stats": [{"x": ["野生型", "敲除型"], "series": "化合物A", "y": 3.0, "text": "**", "source": {"note": "示例：显著性标记来自示例数据说明"}}]}, "xlim": [-0.5, 1.5], "ylim": [0.0, 3.2], "xscale": "linear", "yscale": "linear", "axes_rect_pt": [26.59, 30.12, 95.428, 88.83], "categories": ["野生型", "敲除型"], "category_labels": ["野生型", "敲除型"], "numeric_x": false, "series": ["溶剂对照", "化合物A"]}, "b": {"gid": "ax-b", "type": "line", "panel_spec": {"id": "b", "label": "b", "type": "line", "data": {"inline": [{"时间h": "0", "溶剂对照": 1.0, "溶剂对照_sd": 0.05, "化合物A": 1.0, "化合物A_sd": 0.06, "_row": "示例表第1行"}, {"时间h": "6", "溶剂对照": 1.1, "溶剂对照_sd": 0.08, "化合物A": 1.6, "化合物A_sd": 0.12, "_row": "示例表第2行"}, {"时间h": "12", "溶剂对照": 1.2, "溶剂对照_sd": 0.1, "化合物A": 2.1, "化合物A_sd": 0.2, "_row": "示例表第3行"}, {"时间h": "24", "溶剂对照": 1.25, "溶剂对照_sd": 0.1, "化合物A": 2.4, "化合物A_sd": 0.25, "_row": "示例表第4行"}]}, "mapping": {"format": "wide", "x": "时间h", "series_columns": {"溶剂对照": {"y": "溶剂对照", "error": "溶剂对照_sd"}, "化合物A": {"y": "化合物A", "error": "化合物A_sd"}}, "error_type": "sd", "error_style": "band"}, "axes": {"xlabel": "时间 (h)", "ylabel": "相对表达量 (倍)", "ylim": [0, 3.2]}}, "xlim": [-1.2000000000000002, 25.2], "ylim": [0.0, 3.2], "xscale": "linear", "yscale": "linear", "axes_rect_pt": [151.608, 30.12, 95.428, 88.83], "categories": null, "category_labels": null, "numeric_x": true, "series": ["溶剂对照", "化合物A"]}}, "marks": [{"gid": "eb-a-0-0", "panel": "a", "kind": "errorbar", "series": "溶剂对照", "series_label": "溶剂对照", "x_label": "野生型", "value": 1.02, "err_lo": 0.15, "err_hi": 0.15, "base": 0.0, "error_type": "sd", "source": {"file": "C:\\Users\\22519\\.bohrium\\desktop\\prod\\sessions\\a1b51fdb-aa67-4c0e-b5f9-4c00aeb0a039\\challenge-98e5a474-submission\\example\\bar_line\\data\\example_source_data.csv", "row": 0, "inline": false, "columns": {"x": "组别", "y": "均值", "series": "处理", "error": "标准差"}, "n_column": "n"}}, {"gid": "mk-a-0-0", "panel": "a", "kind": "bar", "series": "溶剂对照", "series_label": "溶剂对照", "x_label": "野生型", "x_label_display": "野生型", "value": 1.02, "base": 0.0, "raw_value": "1.02", "flag": "ok", "position": -0.2, "stacked": false, "horizontal": false, "n": "6", "source": {"file": "C:\\Users\\22519\\.bohrium\\desktop\\prod\\sessions\\a1b51fdb-aa67-4c0e-b5f9-4c00aeb0a039\\challenge-98e5a474-submission\\example\\bar_line\\data\\example_source_data.csv", "row": 0, "inline": false, "columns": {"x": "组别", "y": "均值", "series": "处理", "error": "标准差"}, "n_column": "n"}}, {"gid": "eb-a-0-1", "panel": "a", "kind": "errorbar", "series": "溶剂对照", "series_label": "溶剂对照", "x_label": "敲除型", "value": 0.98, "err_lo": 0.12, "err_hi": 0.12, "base": 0.0, "error_type": "sd", "source": {"file": "C:\\Users\\22519\\.bohrium\\desktop\\prod\\sessions\\a1b51fdb-aa67-4c0e-b5f9-4c00aeb0a039\\challenge-98e5a474-submission\\example\\bar_line\\data\\example_source_data.csv", "row": 2, "inline": false, "columns": {"x": "组别", "y": "均值", "series": "处理", "error": "标准差"}, "n_column": "n"}}, {"gid": "mk-a-0-1", "panel": "a", "kind": "bar", "series": "溶剂对照", "series_label": "溶剂对照", "x_label": "敲除型", "x_label_display": "敲除型", "value": 0.98, "base": 0.0, "raw_value": "0.98", "flag": "ok", "position": 0.8, "stacked": false, "horizontal": false, "n": "6", "source": {"file": "C:\\Users\\22519\\.bohrium\\desktop\\prod\\sessions\\a1b51fdb-aa67-4c0e-b5f9-4c00aeb0a039\\challenge-98e5a474-submission\\example\\bar_line\\data\\example_source_data.csv", "row": 2, "inline": false, "columns": {"x": "组别", "y": "均值", "series": "处理", "error": "标准差"}, "n_column": "n"}}, {"gid": "eb-a-1-0", "panel": "a", "kind": "errorbar", "series": "化合物A", "series_label": "化合物A", "x_label": "野生型", "value": 2.35, "err_lo": 0.31, "err_hi": 0.31, "base": 0.0, "error_type": "sd", "source": {"file": "C:\\Users\\22519\\.bohrium\\desktop\\prod\\sessions\\a1b51fdb-aa67-4c0e-b5f9-4c00aeb0a039\\challenge-98e5a474-submission\\example\\bar_line\\data\\example_source_data.csv", "row": 1, "inline": false, "columns": {"x": "组别", "y": "均值", "series": "处理", "error": "标准差"}, "n_column": "n"}}, {"gid": "mk-a-1-0", "panel": "a", "kind": "bar", "series": "化合物A", "series_label": "化合物A", "x_label": "野生型", "x_label_display": "野生型", "value": 2.35, "base": 0.0, "raw_value": "2.35", "flag": "ok", "position": 0.2, "stacked": false, "horizontal": false, "n": "6", "source": {"file": "C:\\Users\\22519\\.bohrium\\desktop\\prod\\sessions\\a1b51fdb-aa67-4c0e-b5f9-4c00aeb0a039\\challenge-98e5a474-submission\\example\\bar_line\\data\\example_source_data.csv", "row": 1, "inline": false, "columns": {"x": "组别", "y": "均值", "series": "处理", "error": "标准差"}, "n_column": "n"}}, {"gid": "eb-a-1-1", "panel": "a", "kind": "errorbar", "series": "化合物A", "series_label": "化合物A", "x_label": "敲除型", "value": 1.1, "err_lo": 0.19, "err_hi": 0.19, "base": 0.0, "error_type": "sd", "source": {"file": "C:\\Users\\22519\\.bohrium\\desktop\\prod\\sessions\\a1b51fdb-aa67-4c0e-b5f9-4c00aeb0a039\\challenge-98e5a474-submission\\example\\bar_line\\data\\example_source_data.csv", "row": 3, "inline": false, "columns": {"x": "组别", "y": "均值", "series": "处理", "error": "标准差"}, "n_column": "n"}}, {"gid": "mk-a-1-1", "panel": "a", "kind": "bar", "series": "化合物A", "series_label": "化合物A", "x_label": "敲除型", "x_label_display": "敲除型", "value": 1.1, "base": 0.0, "raw_value": "1.10", "flag": "ok", "position": 1.2, "stacked": false, "horizontal": false, "n": "6", "source": {"file": "C:\\Users\\22519\\.bohrium\\desktop\\prod\\sessions\\a1b51fdb-aa67-4c0e-b5f9-4c00aeb0a039\\challenge-98e5a474-submission\\example\\bar_line\\data\\example_source_data.csv", "row": 3, "inline": false, "columns": {"x": "组别", "y": "均值", "series": "处理", "error": "标准差"}, "n_column": "n"}}, {"gid": "st-a-0", "panel": "a", "kind": "stats", "text": "**", "x_from": "野生型", "x_to": "敲除型", "y": 3.0, "source": {"note": "示例：显著性标记来自示例数据说明"}, "note": "significance label copied from the source; its statistics are not recomputed"}, {"gid": "bd-b-0", "panel": "b", "kind": "band", "series": "溶剂对照", "series_label": "溶剂对照", "points": [{"x": "0", "low": 0.95, "high": 1.05, "source": {"file": null, "row": "示例表第1行", "inline": true, "columns": {"x": "时间h", "y": "溶剂对照", "error": "溶剂对照_sd"}, "n_column": null}}, {"x": "6", "low": 1.02, "high": 1.1800000000000002, "source": {"file": null, "row": "示例表第2行", "inline": true, "columns": {"x": "时间h", "y": "溶剂对照", "error": "溶剂对照_sd"}, "n_column": null}}, {"x": "12", "low": 1.0999999999999999, "high": 1.3, "source": {"file": null, "row": "示例表第3行", "inline": true, "columns": {"x": "时间h", "y": "溶剂对照", "error": "溶剂对照_sd"}, "n_column": null}}, {"x": "24", "low": 1.15, "high": 1.35, "source": {"file": null, "row": "示例表第4行", "inline": true, "columns": {"x": "时间h", "y": "溶剂对照", "error": "溶剂对照_sd"}, "n_column": null}}], "error_type": "sd"}, {"gid": "ln-b-0", "panel": "b", "kind": "line", "series": "溶剂对照", "series_label": "溶剂对照", "points": [{"x": "0", "value": 1.0, "source": {"file": null, "row": "示例表第1行", "inline": true, "columns": {"x": "时间h", "y": "溶剂对照", "error": "溶剂对照_sd"}, "n_column": null}}, {"x": "6", "value": 1.1, "source": {"file": null, "row": "示例表第2行", "inline": true, "columns": {"x": "时间h", "y": "溶剂对照", "error": "溶剂对照_sd"}, "n_column": null}}, {"x": "12", "value": 1.2, "source": {"file": null, "row": "示例表第3行", "inline": true, "columns": {"x": "时间h", "y": "溶剂对照", "error": "溶剂对照_sd"}, "n_column": null}}, {"x": "24", "value": 1.25, "source": {"file": null, "row": "示例表第4行", "inline": true, "columns": {"x": "时间h", "y": "溶剂对照", "error": "溶剂对照_sd"}, "n_column": null}}]}, {"gid": "mk-b-0-0", "panel": "b", "kind": "point", "series": "溶剂对照", "series_label": "溶剂对照", "x_label": "0", "value": 1.0, "raw_value": 1.0, "flag": "ok", "n": null, "source": {"file": null, "row": "示例表第1行", "inline": true, "columns": {"x": "时间h", "y": "溶剂对照", "error": "溶剂对照_sd"}, "n_column": null}, "x_numeric": 0.0}, {"gid": "mk-b-0-1", "panel": "b", "kind": "point", "series": "溶剂对照", "series_label": "溶剂对照", "x_label": "6", "value": 1.1, "raw_value": 1.1, "flag": "ok", "n": null, "source": {"file": null, "row": "示例表第2行", "inline": true, "columns": {"x": "时间h", "y": "溶剂对照", "error": "溶剂对照_sd"}, "n_column": null}, "x_numeric": 6.0}, {"gid": "mk-b-0-2", "panel": "b", "kind": "point", "series": "溶剂对照", "series_label": "溶剂对照", "x_label": "12", "value": 1.2, "raw_value": 1.2, "flag": "ok", "n": null, "source": {"file": null, "row": "示例表第3行", "inline": true, "columns": {"x": "时间h", "y": "溶剂对照", "error": "溶剂对照_sd"}, "n_column": null}, "x_numeric": 12.0}, {"gid": "mk-b-0-3", "panel": "b", "kind": "point", "series": "溶剂对照", "series_label": "溶剂对照", "x_label": "24", "value": 1.25, "raw_value": 1.25, "flag": "ok", "n": null, "source": {"file": null, "row": "示例表第4行", "inline": true, "columns": {"x": "时间h", "y": "溶剂对照", "error": "溶剂对照_sd"}, "n_column": null}, "x_numeric": 24.0}, {"gid": "bd-b-1", "panel": "b", "kind": "band", "series": "化合物A", "series_label": "化合物A", "points": [{"x": "0", "low": 0.94, "high": 1.06, "source": {"file": null, "row": "示例表第1行", "inline": true, "columns": {"x": "时间h", "y": "化合物A", "error": "化合物A_sd"}, "n_column": null}}, {"x": "6", "low": 1.48, "high": 1.7200000000000002, "source": {"file": null, "row": "示例表第2行", "inline": true, "columns": {"x": "时间h", "y": "化合物A", "error": "化合物A_sd"}, "n_column": null}}, {"x": "12", "low": 1.9000000000000001, "high": 2.3000000000000003, "source": {"file": null, "row": "示例表第3行", "inline": true, "columns": {"x": "时间h", "y": "化合物A", "error": "化合物A_sd"}, "n_column": null}}, {"x": "24", "low": 2.15, "high": 2.65, "source": {"file": null, "row": "示例表第4行", "inline": true, "columns": {"x": "时间h", "y": "化合物A", "error": "化合物A_sd"}, "n_column": null}}], "error_type": "sd"}, {"gid": "ln-b-1", "panel": "b", "kind": "line", "series": "化合物A", "series_label": "化合物A", "points": [{"x": "0", "value": 1.0, "source": {"file": null, "row": "示例表第1行", "inline": true, "columns": {"x": "时间h", "y": "化合物A", "error": "化合物A_sd"}, "n_column": null}}, {"x": "6", "value": 1.6, "source": {"file": null, "row": "示例表第2行", "inline": true, "columns": {"x": "时间h", "y": "化合物A", "error": "化合物A_sd"}, "n_column": null}}, {"x": "12", "value": 2.1, "source": {"file": null, "row": "示例表第3行", "inline": true, "columns": {"x": "时间h", "y": "化合物A", "error": "化合物A_sd"}, "n_column": null}}, {"x": "24", "value": 2.4, "source": {"file": null, "row": "示例表第4行", "inline": true, "columns": {"x": "时间h", "y": "化合物A", "error": "化合物A_sd"}, "n_column": null}}]}, {"gid": "mk-b-1-0", "panel": "b", "kind": "point", "series": "化合物A", "series_label": "化合物A", "x_label": "0", "value": 1.0, "raw_value": 1.0, "flag": "ok", "n": null, "source": {"file": null, "row": "示例表第1行", "inline": true, "columns": {"x": "时间h", "y": "化合物A", "error": "化合物A_sd"}, "n_column": null}, "x_numeric": 0.0}, {"gid": "mk-b-1-1", "panel": "b", "kind": "point", "series": "化合物A", "series_label": "化合物A", "x_label": "6", "value": 1.6, "raw_value": 1.6, "flag": "ok", "n": null, "source": {"file": null, "row": "示例表第2行", "inline": true, "columns": {"x": "时间h", "y": "化合物A", "error": "化合物A_sd"}, "n_column": null}, "x_numeric": 6.0}, {"gid": "mk-b-1-2", "panel": "b", "kind": "point", "series": "化合物A", "series_label": "化合物A", "x_label": "12", "value": 2.1, "raw_value": 2.1, "flag": "ok", "n": null, "source": {"file": null, "row": "示例表第3行", "inline": true, "columns": {"x": "时间h", "y": "化合物A", "error": "化合物A_sd"}, "n_column": null}, "x_numeric": 12.0}, {"gid": "mk-b-1-3", "panel": "b", "kind": "point", "series": "化合物A", "series_label": "化合物A", "x_label": "24", "value": 2.4, "raw_value": 2.4, "flag": "ok", "n": null, "source": {"file": null, "row": "示例表第4行", "inline": true, "columns": {"x": "时间h", "y": "化合物A", "error": "化合物A_sd"}, "n_column": null}, "x_numeric": 24.0}], "sources": [{"file": "example_source_data.csv", "path": "C:\\Users\\22519\\.bohrium\\desktop\\prod\\sessions\\a1b51fdb-aa67-4c0e-b5f9-4c00aeb0a039\\challenge-98e5a474-submission\\example\\bar_line\\data\\example_source_data.csv", "sha256": "d0b269a19d72e367e4fe4f3441817ec9de2fff501e07ea7d81cc7a0b95b1c44c", "sheet": null, "header_row": 0, "n_rows_total": 4, "n_rows_used": 4, "columns": ["组别", "处理", "均值", "标准差", "n", "样本数备注"], "notes": [], "rows_dropped": {"filter": 0, "row_range": 0}}]}</metadata>
+ <title>示例：化合物A对表达量的影响（示例数据，非真实实验）</title>
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:title>示例：化合物A对表达量的影响（示例数据，非真实实验）</dc:title>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>scifig</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 170.07874 
+L 252.283465 170.07874 
+L 252.283465 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 26.355781 119.360227 
+L 122.038146 119.360227 
+L 122.038146 27.931406 
+L 26.355781 27.931406 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="mk-a-0-0">
+    <path d="M 32.096723 119.360227 
+L 49.319549 119.360227 
+L 49.319549 90.21729 
+L 32.096723 90.21729 
+z
+" clip-path="url(#pf56c2e26b4)" style="fill: #0072b2; stroke: #ffffff; stroke-width: 0.3; stroke-linejoin: miter"/>
+   </g>
+   <g id="mk-a-0-1">
+    <path d="M 79.937906 119.360227 
+L 97.160731 119.360227 
+L 97.160731 91.360151 
+L 79.937906 91.360151 
+z
+" clip-path="url(#pf56c2e26b4)" style="fill: #0072b2; stroke: #ffffff; stroke-width: 0.3; stroke-linejoin: miter"/>
+   </g>
+   <g id="mk-a-1-0">
+    <path d="M 51.233196 119.360227 
+L 68.456022 119.360227 
+L 68.456022 52.217187 
+L 51.233196 52.217187 
+z
+" clip-path="url(#pf56c2e26b4)" style="fill: #d55e00; stroke: #ffffff; stroke-width: 0.3; stroke-linejoin: miter"/>
+   </g>
+   <g id="mk-a-1-1">
+    <path d="M 99.074379 119.360227 
+L 116.297204 119.360227 
+L 116.297204 87.93157 
+L 99.074379 87.93157 
+z
+" clip-path="url(#pf56c2e26b4)" style="fill: #d55e00; stroke: #ffffff; stroke-width: 0.3; stroke-linejoin: miter"/>
+   </g>
+   <g id="matplotlib.axis_1">
+    <g id="xtick_1">
+     <g id="line2d_1">
+      <defs>
+       <path id="m1cb6f9f439" d="M 0 0 
+L 0 2.5 
+" style="stroke: #000000; stroke-width: 0.5"/>
+      </defs>
+      <g>
+       <use xlink:href="#m1cb6f9f439" x="50.276372" y="119.360227" style="stroke: #000000; stroke-width: 0.5"/>
+      </g>
+     </g>
+     <g id="text_1">
+      <text style="font: 5px 'Microsoft YaHei', sans-serif; text-anchor: middle" x="50.276372" y="129.357102" transform="rotate(-0 50.276372 129.357102)">野生型</text>
+     </g>
+    </g>
+    <g id="xtick_2">
+     <g id="line2d_2">
+      <g>
+       <use xlink:href="#m1cb6f9f439" x="98.117555" y="119.360227" style="stroke: #000000; stroke-width: 0.5"/>
+      </g>
+     </g>
+     <g id="text_2">
+      <text style="font: 5px 'Microsoft YaHei', sans-serif; text-anchor: middle" x="98.117555" y="129.357102" transform="rotate(-0 98.117555 129.357102)">敲除型</text>
+     </g>
+    </g>
+    <g id="text_3">
+     <text style="font: 6px 'Microsoft YaHei', sans-serif; text-anchor: middle" x="74.196964" y="139.396321" transform="rotate(-0 74.196964 139.396321)">基因型</text>
+    </g>
+   </g>
+   <g id="matplotlib.axis_2">
+    <g id="ytick_1">
+     <g id="line2d_3">
+      <defs>
+       <path id="mcb0ee8efac" d="M 0 0 
+L -2.5 0 
+" style="stroke: #000000; stroke-width: 0.5"/>
+      </defs>
+      <g>
+       <use xlink:href="#mcb0ee8efac" x="26.355781" y="119.360227" style="stroke: #000000; stroke-width: 0.5"/>
+      </g>
+     </g>
+     <g id="text_4">
+      <text style="font: 5px 'Microsoft YaHei', sans-serif; text-anchor: end" x="20.355781" y="121.358664" transform="rotate(-0 20.355781 121.358664)">0.0</text>
+     </g>
+    </g>
+    <g id="ytick_2">
+     <g id="line2d_4">
+      <g>
+       <use xlink:href="#mcb0ee8efac" x="26.355781" y="105.074474" style="stroke: #000000; stroke-width: 0.5"/>
+      </g>
+     </g>
+     <g id="text_5">
+      <text style="font: 5px 'Microsoft YaHei', sans-serif; text-anchor: end" x="20.355781" y="107.072911" transform="rotate(-0 20.355781 107.072911)">0.5</text>
+     </g>
+    </g>
+    <g id="ytick_3">
+     <g id="line2d_5">
+      <g>
+       <use xlink:href="#mcb0ee8efac" x="26.355781" y="90.78872" style="stroke: #000000; stroke-width: 0.5"/>
+      </g>
+     </g>
+     <g id="text_6">
+      <text style="font: 5px 'Microsoft YaHei', sans-serif; text-anchor: end" x="20.355781" y="92.787158" transform="rotate(-0 20.355781 92.787158)">1.0</text>
+     </g>
+    </g>
+    <g id="ytick_4">
+     <g id="line2d_6">
+      <g>
+       <use xlink:href="#mcb0ee8efac" x="26.355781" y="76.502967" style="stroke: #000000; stroke-width: 0.5"/>
+      </g>
+     </g>
+     <g id="text_7">
+      <text style="font: 5px 'Microsoft YaHei', sans-serif; text-anchor: end" x="20.355781" y="78.501405" transform="rotate(-0 20.355781 78.501405)">1.5</text>
+     </g>
+    </g>
+    <g id="ytick_5">
+     <g id="line2d_7">
+      <g>
+       <use xlink:href="#mcb0ee8efac" x="26.355781" y="62.217214" style="stroke: #000000; stroke-width: 0.5"/>
+      </g>
+     </g>
+     <g id="text_8">
+      <text style="font: 5px 'Microsoft YaHei', sans-serif; text-anchor: end" x="20.355781" y="64.215651" transform="rotate(-0 20.355781 64.215651)">2.0</text>
+     </g>
+    </g>
+    <g id="ytick_6">
+     <g id="line2d_8">
+      <g>
+       <use xlink:href="#mcb0ee8efac" x="26.355781" y="47.931461" style="stroke: #000000; stroke-width: 0.5"/>
+      </g>
+     </g>
+     <g id="text_9">
+      <text style="font: 5px 'Microsoft YaHei', sans-serif; text-anchor: end" x="20.355781" y="49.929898" transform="rotate(-0 20.355781 49.929898)">2.5</text>
+     </g>
+    </g>
+    <g id="ytick_7">
+     <g id="line2d_9">
+      <g>
+       <use xlink:href="#mcb0ee8efac" x="26.355781" y="33.645708" style="stroke: #000000; stroke-width: 0.5"/>
+      </g>
+     </g>
+     <g id="text_10">
+      <text style="font: 5px 'Microsoft YaHei', sans-serif; text-anchor: end" x="20.355781" y="35.644145" transform="rotate(-0 20.355781 35.644145)">3.0</text>
+     </g>
+    </g>
+    <g id="text_11">
+     <text style="font: 6px 'Microsoft YaHei', sans-serif; text-anchor: middle" x="7.79625" y="73.645817" transform="rotate(-90 7.79625 73.645817)">相对表达量 (倍)</text>
+    </g>
+   </g>
+   <g id="eb-a-0-0">
+    <path d="M 40.708136 94.503016 
+L 40.708136 85.931564 
+" clip-path="url(#pf56c2e26b4)" style="fill: none; stroke: #222222; stroke-width: 0.6"/>
+   </g>
+   <g id="eb-a-0-0-cap">
+    <path d="M 36.40243 94.503016 
+L 45.013842 94.503016 
+" clip-path="url(#pf56c2e26b4)" style="fill: none; stroke: #222222; stroke-width: 0.6"/>
+    <path d="M 36.40243 85.931564 
+L 45.013842 85.931564 
+" clip-path="url(#pf56c2e26b4)" style="fill: none; stroke: #222222; stroke-width: 0.6"/>
+   </g>
+   <g id="eb-a-0-1">
+    <path d="M 88.549318 94.788731 
+L 88.549318 87.93157 
+" clip-path="url(#pf56c2e26b4)" style="fill: none; stroke: #222222; stroke-width: 0.6"/>
+   </g>
+   <g id="eb-a-0-1-cap">
+    <path d="M 84.243612 94.788731 
+L 92.855025 94.788731 
+" clip-path="url(#pf56c2e26b4)" style="fill: none; stroke: #222222; stroke-width: 0.6"/>
+    <path d="M 84.243612 87.93157 
+L 92.855025 87.93157 
+" clip-path="url(#pf56c2e26b4)" style="fill: none; stroke: #222222; stroke-width: 0.6"/>
+   </g>
+   <g id="eb-a-1-0">
+    <path d="M 59.844609 61.074354 
+L 59.844609 43.36002 
+" clip-path="url(#pf56c2e26b4)" style="fill: none; stroke: #222222; stroke-width: 0.6"/>
+   </g>
+   <g id="eb-a-1-0-cap">
+    <path d="M 55.538903 61.074354 
+L 64.150315 61.074354 
+" clip-path="url(#pf56c2e26b4)" style="fill: none; stroke: #222222; stroke-width: 0.6"/>
+    <path d="M 55.538903 43.36002 
+L 64.150315 43.36002 
+" clip-path="url(#pf56c2e26b4)" style="fill: none; stroke: #222222; stroke-width: 0.6"/>
+   </g>
+   <g id="eb-a-1-1">
+    <path d="M 107.685791 93.360156 
+L 107.685791 82.502984 
+" clip-path="url(#pf56c2e26b4)" style="fill: none; stroke: #222222; stroke-width: 0.6"/>
+   </g>
+   <g id="eb-a-1-1-cap">
+    <path d="M 103.380085 93.360156 
+L 111.991498 93.360156 
+" clip-path="url(#pf56c2e26b4)" style="fill: none; stroke: #222222; stroke-width: 0.6"/>
+    <path d="M 103.380085 82.502984 
+L 111.991498 82.502984 
+" clip-path="url(#pf56c2e26b4)" style="fill: none; stroke: #222222; stroke-width: 0.6"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 26.355781 119.360227 
+L 26.355781 27.931406 
+" style="fill: none; stroke: #000000; stroke-width: 0.5; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 26.355781 119.360227 
+L 122.038146 119.360227 
+" style="fill: none; stroke: #000000; stroke-width: 0.5; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="vl-a-0-0">
+    <text style="fill: #222222; font: 4.5px 'Microsoft YaHei', sans-serif; text-anchor: middle" x="40.708136" y="84.812892" transform="rotate(-0 40.708136 84.812892)">1.02</text>
+   </g>
+   <g id="vl-a-0-1">
+    <text style="fill: #222222; font: 4.5px 'Microsoft YaHei', sans-serif; text-anchor: middle" x="88.549318" y="86.812898" transform="rotate(-0 88.549318 86.812898)">0.98</text>
+   </g>
+   <g id="vl-a-1-0">
+    <text style="fill: #222222; font: 4.5px 'Microsoft YaHei', sans-serif; text-anchor: middle" x="59.844609" y="42.241348" transform="rotate(-0 59.844609 42.241348)">2.35</text>
+   </g>
+   <g id="vl-a-1-1">
+    <text style="fill: #222222; font: 4.5px 'Microsoft YaHei', sans-serif; text-anchor: middle" x="107.685791" y="81.384312" transform="rotate(-0 107.685791 81.384312)">1.1</text>
+   </g>
+   <g id="nl-a-0">
+    <text style="font: 4.5px 'Microsoft YaHei', sans-serif; text-anchor: middle" x="50.276372" y="150.38606" transform="rotate(-0 50.276372 150.38606)">n=6</text>
+   </g>
+   <g id="nl-a-1">
+    <text style="font: 4.5px 'Microsoft YaHei', sans-serif; text-anchor: middle" x="98.117555" y="150.38606" transform="rotate(-0 98.117555 150.38606)">n=6</text>
+   </g>
+   <g id="st-a-0-t">
+    <text style="font: 6px 'Microsoft YaHei', sans-serif; text-anchor: middle" x="83.7652" y="30.508426" transform="rotate(-0 83.7652 30.508426)">**</text>
+   </g>
+   <g id="text_12">
+    <text style="font: 700 7px 'Microsoft YaHei', sans-serif; text-anchor: start" x="26.355781" y="21.931406" transform="rotate(-0 26.355781 21.931406)">a</text>
+   </g>
+   <g id="st-a-0">
+    <path d="M 59.844609 33.645708 
+L 59.844609 31.999989 
+L 107.685791 31.999989 
+L 107.685791 33.645708 
+" style="fill: none; stroke: #222222; stroke-width: 0.6; stroke-linecap: square"/>
+   </g>
+  </g>
+  <g id="axes_2">
+   <g id="patch_5">
+    <path d="M 151.393927 119.360227 
+L 247.076292 119.360227 
+L 247.076292 27.931406 
+L 151.393927 27.931406 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="bd-b-0">
+    <defs>
+     <path id="mef0dd208fc" d="M 155.743126 -80.718595 
+L 155.743126 -77.861444 
+L 177.489118 -79.86145 
+L 199.23511 -82.14717 
+L 242.727094 -83.575746 
+L 242.727094 -89.290047 
+L 242.727094 -89.290047 
+L 199.23511 -87.861472 
+L 177.489118 -84.432891 
+L 155.743126 -80.718595 
+z
+"/>
+    </defs>
+    <g clip-path="url(#p5d80a23ef9)">
+     <use xlink:href="#mef0dd208fc" x="0" y="170.07874" style="fill: #0072b2; fill-opacity: 0.18"/>
+    </g>
+   </g>
+   <g id="bd-b-1">
+    <defs>
+     <path id="m91150f8244" d="M 155.743126 -81.00431 
+L 155.743126 -77.575729 
+L 177.489118 -93.004343 
+L 199.23511 -105.004376 
+L 242.727094 -112.147252 
+L 242.727094 -126.433005 
+L 242.727094 -126.433005 
+L 199.23511 -116.432978 
+L 177.489118 -99.861504 
+L 155.743126 -81.00431 
+z
+"/>
+    </defs>
+    <g clip-path="url(#p5d80a23ef9)">
+     <use xlink:href="#m91150f8244" x="0" y="170.07874" style="fill: #d55e00; fill-opacity: 0.18"/>
+    </g>
+   </g>
+   <g id="matplotlib.axis_3">
+    <g id="xtick_3">
+     <g id="line2d_10">
+      <g>
+       <use xlink:href="#m1cb6f9f439" x="155.743126" y="119.360227" style="stroke: #000000; stroke-width: 0.5"/>
+      </g>
+     </g>
+     <g id="text_13">
+      <text style="font: 5px 'Microsoft YaHei', sans-serif; text-anchor: middle" x="155.743126" y="129.357102" transform="rotate(-0 155.743126 129.357102)">0</text>
+     </g>
+    </g>
+    <g id="xtick_4">
+     <g id="line2d_11">
+      <g>
+       <use xlink:href="#m1cb6f9f439" x="173.864786" y="119.360227" style="stroke: #000000; stroke-width: 0.5"/>
+      </g>
+     </g>
+     <g id="text_14">
+      <text style="font: 5px 'Microsoft YaHei', sans-serif; text-anchor: middle" x="173.864786" y="129.357102" transform="rotate(-0 173.864786 129.357102)">5</text>
+     </g>
+    </g>
+    <g id="xtick_5">
+     <g id="line2d_12">
+      <g>
+       <use xlink:href="#m1cb6f9f439" x="191.986446" y="119.360227" style="stroke: #000000; stroke-width: 0.5"/>
+      </g>
+     </g>
+     <g id="text_15">
+      <text style="font: 5px 'Microsoft YaHei', sans-serif; text-anchor: middle" x="191.986446" y="129.357102" transform="rotate(-0 191.986446 129.357102)">10</text>
+     </g>
+    </g>
+    <g id="xtick_6">
+     <g id="line2d_13">
+      <g>
+       <use xlink:href="#m1cb6f9f439" x="210.108106" y="119.360227" style="stroke: #000000; stroke-width: 0.5"/>
+      </g>
+     </g>
+     <g id="text_16">
+      <text style="font: 5px 'Microsoft YaHei', sans-serif; text-anchor: middle" x="210.108106" y="129.357102" transform="rotate(-0 210.108106 129.357102)">15</text>
+     </g>
+    </g>
+    <g id="xtick_7">
+     <g id="line2d_14">
+      <g>
+       <use xlink:href="#m1cb6f9f439" x="228.229766" y="119.360227" style="stroke: #000000; stroke-width: 0.5"/>
+      </g>
+     </g>
+     <g id="text_17">
+      <text style="font: 5px 'Microsoft YaHei', sans-serif; text-anchor: middle" x="228.229766" y="129.357102" transform="rotate(-0 228.229766 129.357102)">20</text>
+     </g>
+    </g>
+    <g id="xtick_8">
+     <g id="line2d_15">
+      <g>
+       <use xlink:href="#m1cb6f9f439" x="246.351426" y="119.360227" style="stroke: #000000; stroke-width: 0.5"/>
+      </g>
+     </g>
+     <g id="text_18">
+      <text style="font: 5px 'Microsoft YaHei', sans-serif; text-anchor: middle" x="246.351426" y="129.357102" transform="rotate(-0 246.351426 129.357102)">25</text>
+     </g>
+    </g>
+    <g id="text_19">
+     <text style="font: 6px 'Microsoft YaHei', sans-serif; text-anchor: middle" x="199.23511" y="139.396321" transform="rotate(-0 199.23511 139.396321)">时间 (h)</text>
+    </g>
+   </g>
+   <g id="matplotlib.axis_4">
+    <g id="ytick_8">
+     <g id="line2d_16">
+      <g>
+       <use xlink:href="#mcb0ee8efac" x="151.393927" y="119.360227" style="stroke: #000000; stroke-width: 0.5"/>
+      </g>
+     </g>
+     <g id="text_20">
+      <text style="font: 5px 'Microsoft YaHei', sans-serif; text-anchor: end" x="145.393927" y="121.358664" transform="rotate(-0 145.393927 121.358664)">0.0</text>
+     </g>
+    </g>
+    <g id="ytick_9">
+     <g id="line2d_17">
+      <g>
+       <use xlink:href="#mcb0ee8efac" x="151.393927" y="105.074474" style="stroke: #000000; stroke-width: 0.5"/>
+      </g>
+     </g>
+     <g id="text_21">
+      <text style="font: 5px 'Microsoft YaHei', sans-serif; text-anchor: end" x="145.393927" y="107.072911" transform="rotate(-0 145.393927 107.072911)">0.5</text>
+     </g>
+    </g>
+    <g id="ytick_10">
+     <g id="line2d_18">
+      <g>
+       <use xlink:href="#mcb0ee8efac" x="151.393927" y="90.78872" style="stroke: #000000; stroke-width: 0.5"/>
+      </g>
+     </g>
+     <g id="text_22">
+      <text style="font: 5px 'Microsoft YaHei', sans-serif; text-anchor: end" x="145.393927" y="92.787158" transform="rotate(-0 145.393927 92.787158)">1.0</text>
+     </g>
+    </g>
+    <g id="ytick_11">
+     <g id="line2d_19">
+      <g>
+       <use xlink:href="#mcb0ee8efac" x="151.393927" y="76.502967" style="stroke: #000000; stroke-width: 0.5"/>
+      </g>
+     </g>
+     <g id="text_23">
+      <text style="font: 5px 'Microsoft YaHei', sans-serif; text-anchor: end" x="145.393927" y="78.501405" transform="rotate(-0 145.393927 78.501405)">1.5</text>
+     </g>
+    </g>
+    <g id="ytick_12">
+     <g id="line2d_20">
+      <g>
+       <use xlink:href="#mcb0ee8efac" x="151.393927" y="62.217214" style="stroke: #000000; stroke-width: 0.5"/>
+      </g>
+     </g>
+     <g id="text_24">
+      <text style="font: 5px 'Microsoft YaHei', sans-serif; text-anchor: end" x="145.393927" y="64.215651" transform="rotate(-0 145.393927 64.215651)">2.0</text>
+     </g>
+    </g>
+    <g id="ytick_13">
+     <g id="line2d_21">
+      <g>
+       <use xlink:href="#mcb0ee8efac" x="151.393927" y="47.931461" style="stroke: #000000; stroke-width: 0.5"/>
+      </g>
+     </g>
+     <g id="text_25">
+      <text style="font: 5px 'Microsoft YaHei', sans-serif; text-anchor: end" x="145.393927" y="49.929898" transform="rotate(-0 145.393927 49.929898)">2.5</text>
+     </g>
+    </g>
+    <g id="ytick_14">
+     <g id="line2d_22">
+      <g>
+       <use xlink:href="#mcb0ee8efac" x="151.393927" y="33.645708" style="stroke: #000000; stroke-width: 0.5"/>
+      </g>
+     </g>
+     <g id="text_26">
+      <text style="font: 5px 'Microsoft YaHei', sans-serif; text-anchor: end" x="145.393927" y="35.644145" transform="rotate(-0 145.393927 35.644145)">3.0</text>
+     </g>
+    </g>
+    <g id="text_27">
+     <text style="font: 6px 'Microsoft YaHei', sans-serif; text-anchor: middle" x="132.834396" y="73.645817" transform="rotate(-90 132.834396 73.645817)">相对表达量 (倍)</text>
+    </g>
+   </g>
+   <g id="ln-b-0">
+    <path d="M 155.743126 90.78872 
+L 177.489118 87.93157 
+L 199.23511 85.074419 
+L 242.727094 83.645844 
+" clip-path="url(#p5d80a23ef9)" style="fill: none; stroke: #0072b2; stroke-width: 0.8; stroke-linecap: square"/>
+   </g>
+   <g id="ln-b-1">
+    <path d="M 155.743126 90.78872 
+L 177.489118 73.645817 
+L 199.23511 59.360063 
+L 242.727094 50.788611 
+" clip-path="url(#p5d80a23ef9)" style="fill: none; stroke: #d55e00; stroke-width: 0.8; stroke-linecap: square"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 151.393927 119.360227 
+L 151.393927 27.931406 
+" style="fill: none; stroke: #000000; stroke-width: 0.5; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 151.393927 119.360227 
+L 247.076292 119.360227 
+" style="fill: none; stroke: #000000; stroke-width: 0.5; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="mk-b-0-0">
+    <defs>
+     <path id="mac69413873" d="M 0 1.5 
+C 0.397805 1.5 0.77937 1.341951 1.06066 1.06066 
+C 1.341951 0.77937 1.5 0.397805 1.5 0 
+C 1.5 -0.397805 1.341951 -0.77937 1.06066 -1.06066 
+C 0.77937 -1.341951 0.397805 -1.5 0 -1.5 
+C -0.397805 -1.5 -0.77937 -1.341951 -1.06066 -1.06066 
+C -1.341951 -0.77937 -1.5 -0.397805 -1.5 0 
+C -1.5 0.397805 -1.341951 0.77937 -1.06066 1.06066 
+C -0.77937 1.341951 -0.397805 1.5 0 1.5 
+z
+" style="stroke: #0072b2"/>
+    </defs>
+    <g clip-path="url(#p5d80a23ef9)">
+     <use xlink:href="#mac69413873" x="155.743126" y="90.78872" style="fill: #0072b2; stroke: #0072b2"/>
+    </g>
+   </g>
+   <g id="mk-b-0-1">
+    <g clip-path="url(#p5d80a23ef9)">
+     <use xlink:href="#mac69413873" x="177.489118" y="87.93157" style="fill: #0072b2; stroke: #0072b2"/>
+    </g>
+   </g>
+   <g id="mk-b-0-2">
+    <g clip-path="url(#p5d80a23ef9)">
+     <use xlink:href="#mac69413873" x="199.23511" y="85.074419" style="fill: #0072b2; stroke: #0072b2"/>
+    </g>
+   </g>
+   <g id="mk-b-0-3">
+    <g clip-path="url(#p5d80a23ef9)">
+     <use xlink:href="#mac69413873" x="242.727094" y="83.645844" style="fill: #0072b2; stroke: #0072b2"/>
+    </g>
+   </g>
+   <g id="mk-b-1-0">
+    <defs>
+     <path id="m31ecd5a786" d="M 0 1.5 
+C 0.397805 1.5 0.77937 1.341951 1.06066 1.06066 
+C 1.341951 0.77937 1.5 0.397805 1.5 0 
+C 1.5 -0.397805 1.341951 -0.77937 1.06066 -1.06066 
+C 0.77937 -1.341951 0.397805 -1.5 0 -1.5 
+C -0.397805 -1.5 -0.77937 -1.341951 -1.06066 -1.06066 
+C -1.341951 -0.77937 -1.5 -0.397805 -1.5 0 
+C -1.5 0.397805 -1.341951 0.77937 -1.06066 1.06066 
+C -0.77937 1.341951 -0.397805 1.5 0 1.5 
+z
+" style="stroke: #d55e00"/>
+    </defs>
+    <g clip-path="url(#p5d80a23ef9)">
+     <use xlink:href="#m31ecd5a786" x="155.743126" y="90.78872" style="fill: #d55e00; stroke: #d55e00"/>
+    </g>
+   </g>
+   <g id="mk-b-1-1">
+    <g clip-path="url(#p5d80a23ef9)">
+     <use xlink:href="#m31ecd5a786" x="177.489118" y="73.645817" style="fill: #d55e00; stroke: #d55e00"/>
+    </g>
+   </g>
+   <g id="mk-b-1-2">
+    <g clip-path="url(#p5d80a23ef9)">
+     <use xlink:href="#m31ecd5a786" x="199.23511" y="59.360063" style="fill: #d55e00; stroke: #d55e00"/>
+    </g>
+   </g>
+   <g id="mk-b-1-3">
+    <g clip-path="url(#p5d80a23ef9)">
+     <use xlink:href="#m31ecd5a786" x="242.727094" y="50.788611" style="fill: #d55e00; stroke: #d55e00"/>
+    </g>
+   </g>
+   <g id="text_28">
+    <text style="font: 700 7px 'Microsoft YaHei', sans-serif; text-anchor: start" x="151.393927" y="21.931406" transform="rotate(-0 151.393927 21.931406)">b</text>
+   </g>
+  </g>
+  <g id="watermark">
+   <text style="fill: #999999; opacity: 0.9; font: 4.5px 'Microsoft YaHei', sans-serif; text-anchor: end" x="249.76063" y="167.259281" transform="rotate(-0 249.76063 167.259281)">示例 EXAMPLE</text>
+  </g>
+  <g id="text_29">
+   <text style="font: 7px 'Microsoft YaHei', sans-serif; text-anchor: middle" x="126.141732" y="8.595625" transform="rotate(-0 126.141732 8.595625)">示例：化合物A对表达量的影响（示例数据，非真实实验）</text>
+  </g>
+  <g id="legend_1">
+   <g id="patch_8">
+    <path d="M 87.882748 164.335771 
+L 97.882748 164.335771 
+L 97.882748 160.835771 
+L 87.882748 160.835771 
+z
+" style="fill: #0072b2; stroke: #ffffff; stroke-width: 0.3; stroke-linejoin: miter"/>
+   </g>
+   <g id="text_30">
+    <text style="font: 5px 'Microsoft YaHei', sans-serif; text-anchor: start" x="101.882748" y="164.335771" transform="rotate(-0 101.882748 164.335771)">溶剂对照</text>
+   </g>
+   <g id="patch_9">
+    <path d="M 131.882748 164.335771 
+L 141.882748 164.335771 
+L 141.882748 160.835771 
+L 131.882748 160.835771 
+z
+" style="fill: #d55e00; stroke: #ffffff; stroke-width: 0.3; stroke-linejoin: miter"/>
+   </g>
+   <g id="text_31">
+    <text style="font: 5px 'Microsoft YaHei', sans-serif; text-anchor: start" x="145.882748" y="164.335771" transform="rotate(-0 145.882748 164.335771)">化合物A</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="pf56c2e26b4">
+   <rect x="26.355781" y="27.931406" width="95.682365" height="91.428821"/>
+  </clipPath>
+  <clipPath id="p5d80a23ef9">
+   <rect x="151.393927" y="27.931406" width="95.682365" height="91.428821"/>
+  </clipPath>
+ </defs>
+</svg>
