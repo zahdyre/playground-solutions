@@ -3,7 +3,15 @@
 sci-graphical-abstract / sci-diagram renderer: IR JSON -> layered editable SVG + PNG + PDF.
 figure_kind "graphical_abstract" is laid out as panels: phases = panels
 (question/methods/results/conclusion) occupy one row each; entities assigned
-to a panel via a containment relation share that row.
+to a panel via a containment relation (or a matching panel_role) share that
+row; unassigned entities get their own row below the panels instead of
+crashing the layout.
+
+Edge routing (v2): same-row edges are staggered so parallel lines never
+overlap; a same-row edge with a box in between fans out through the inter-row
+gap; cross-row edges between non-adjacent rows run through column-gap
+corridors, so no line ever cuts through a box. Edge congestion (>5 edges on
+one row pair) is reported as a warning.
 
 Pure-stdlib SVG generation (layered groups, embedded IR in <metadata>),
 with a converter chain for PNG/PDF: cairosvg -> chromium -> inkscape ->
@@ -44,6 +52,9 @@ ENTITY_FILL = {
     "milestone": "#fff2c9",
     "series":    "#e6e6e6",   # chart series
     "note":      "#fdf6e3",
+    "molecule":  "#f3e8f6",   # molecules (redraw tasks)
+    "cell":      "#e8f0e8",
+    "compartment": "#eef3f8", # subcellular compartments (redraw tasks)
 }
 FLOW_COLOR = {
     "material_flow": "#1f77b4",
@@ -77,7 +88,11 @@ SMALL_FONT = 3.0
 MARGIN = 12.0
 
 
+_LAYOUT_WARNINGS = []
+
+
 def warn(msg):
+    _LAYOUT_WARNINGS.append(msg)
     print("[render:warning]", msg, file=sys.stderr)
 
 
@@ -269,18 +284,33 @@ def assign_positions(ir):
         for ri, ph in enumerate(phases):
             rows[ph["id"]] = ri
             cols[ph["id"]] = 0
-        # entities belonging to a phase (via containment/dependency) share the row
+        # entities belonging to a phase share the row: via containment
+        # (panel -> entity), or via panel_role matching the phase role
         phase_of = {}
         for r in ir["relations"]:
             if r.get("kind") == "containment" and r["from"] in ents and r["to"] in ents:
                 phase_of[r["to"]] = r["from"]
+        role_of_phase = {ph.get("role"): ph["id"] for ph in phases if ph.get("role")}
+        nrows = (max(rows.values()) + 1) if rows else 0
+        extra = 0
         for e in ir["entities"]:
-            if e["id"] not in rows:
-                p = phase_of.get(e["id"])
-                if p in rows:
-                    cols[e["id"]] = max([cols[x] for x in rows
-                                         if rows[x] == rows[p]]) + 1
-                    rows[e["id"]] = rows[p]
+            if e["id"] in rows:
+                continue
+            p = phase_of.get(e["id"])
+            if p is None and e.get("panel_role") in role_of_phase:
+                p = role_of_phase[e["panel_role"]]
+            if p in rows:
+                cols[e["id"]] = max([cols[x] for x in rows
+                                     if rows[x] == rows[p]]) + 1
+                rows[e["id"]] = rows[p]
+            else:
+                # unassigned entity: give it its own row below the panels so
+                # the layout never crashes and no node is silently dropped
+                rows[e["id"]] = nrows + extra
+                cols[e["id"]] = 0
+                extra += 1
+                warn("entity %s has no containing panel; placed on its own row %d"
+                     % (e["id"], rows[e["id"]]))
     else:  # process / flowchart / redraw
         steps = sorted(ir.get("steps", []), key=lambda s: s.get("no", 0))
         # main chain: steps in order; parallel steps share a row
@@ -448,35 +478,108 @@ class SVG:
         return "\n".join(self.parts)
 
 
+def _corridor_x(fcx, tcx, col_bands, idx):
+    """Pick an x inside a vertical column gap (boxes never span column gaps),
+    between the two columns when possible, staggered per edge index so several
+    edges sharing a corridor do not overlap."""
+    xs = sorted(col_bands.keys())
+    gaps = []
+    for i in range(len(xs) - 1):
+        g0, g1 = col_bands[xs[i]][1], col_bands[xs[i + 1]][0]
+        if g1 - g0 >= 6.0:
+            gaps.append((g0, g1))
+    if not gaps:
+        return max(fcx, tcx) + 14.0 + 1.2 * idx
+    lo, hi = min(fcx, tcx), max(fcx, tcx)
+    cand = [g for g in gaps if g[0] + 2.0 < hi and g[1] - 2.0 > lo]
+    pick = cand[0] if cand else min(gaps, key=lambda g: abs((g[0] + g[1]) / 2 - (lo + hi) / 2))
+    g0, g1 = pick
+    xm = (g0 + g1) / 2
+    span = max(1.0, (g1 - g0) / 2 - 2.0)
+    xm += ((idx % 5) - 2) * (span / 2.5)
+    return min(g1 - 2.0, max(g0 + 2.0, xm))
+
+
 def edge_points(pos, frm, to, rows, row_bands, col_bands, rkind, idx=0):
-    """Orthogonal polyline from frm box to to box (mm), routed through
-    inter-row gaps so lines never cut through other grid cells."""
+    """Orthogonal polyline from frm box to to box (mm). Same-row edges are
+    staggered vertically; a same-row edge with a box in between fans out
+    through the inter-row gap; cross-row edges between non-adjacent rows run
+    through column-gap corridors so no line ever cuts through a box."""
     fx, fy, fw, fh = pos[frm]
     tx, ty, tw, th = pos[to]
     fcx, tcx = fx + fw / 2, tx + tw / 2
     fcy, tcy = fy + fh / 2, ty + th / 2
     fr, tr = rows.get(frm), rows.get(to)
+    if not col_bands or not row_bands or fr is None or tr is None:
+        return [(fcx, fcy), (tcx, tcy)]
     if rkind == "loop_back":
         x_left = min(col_bands.keys()) - 9.0 - 1.2 * idx
         return [(fcx, fy), (fcx, fy - 4.0), (x_left, fy - 4.0),
                 (x_left, tcy), (tx, tcy)]
     if fr == tr:
         if tx >= fx + fw:
-            return [(fx + fw, fcy), (tx, fcy)]
+            blocked = any(pos[e2][0] > fx + fw - 0.5 and pos[e2][0] + pos[e2][2] < tx - 0.5
+                          for e2 in pos if rows.get(e2) == fr and e2 not in (frm, to))
+        elif tx + tw <= fx:
+            blocked = any(pos[e2][0] > tx + tw - 0.5 and pos[e2][0] + pos[e2][2] < fx - 0.5
+                          for e2 in pos if rows.get(e2) == fr and e2 not in (frm, to))
+        else:
+            blocked = False
+        if blocked:
+            # fan out through the inter-row gap so the line never crosses boxes
+            rs_sorted = sorted(row_bands.keys())
+            i_fr = rs_sorted.index(fr)
+            if i_fr + 1 < len(rs_sorted):
+                gy = row_bands[fr][1] + 2.0 + (idx % 4) * 1.6
+                if tx >= fx + fw:
+                    return [(fx + fw, fcy), (fx + fw, gy), (tcx, gy), (tcx, ty + th)]
+                return [(fx, fcy), (fx, gy), (tcx + tw, gy), (tcx + tw, ty)]
+            gy = row_bands[fr][0] - 2.0 - (idx % 4) * 1.6
+            if tx >= fx + fw:
+                return [(fx + fw, fcy), (fx + fw, gy), (tcx, gy), (tcx, ty)]
+            return [(fx, fcy), (fx, gy), (tcx + tw, gy), (tcx + tw, ty + th)]
+        # unblocked same-row edge: stagger vertically so parallel lines do not
+        # overlap (clamped inside the from-box span)
+        dy = ((idx % 5) - 2) * 1.5
+        dy = min(dy, fh / 2 - 1.2)
+        dy = max(dy, -(fh / 2 - 1.2))
+        if tx >= fx + fw:
+            return [(fx + fw, fcy + dy), (tx, fcy + dy)]
         if tx + tw <= fx:
-            return [(fx, fcy), (tx + tw, fcy)]
+            return [(fx, fcy + dy), (tx + tw, fcy + dy)]
         ymid = fy - 4.0 - 1.6 * idx
         return [(fcx, fy), (fcx, ymid), (tcx, ymid), (tcx, ty + th)]
+    rs_sorted = sorted(row_bands.keys())
+    xc = _corridor_x(fcx, tcx, col_bands, idx)
     if tr > fr:  # target below
-        gap_y = (row_bands[fr][1] + row_bands[tr][0]) / 2 + (idx % 3 - 1) * 2.0
-        if abs(fcx - tcx) < 0.5:
-            return [(fcx, fy + fh), (fcx, ty)]
-        return [(fcx, fy + fh), (fcx, gap_y), (tcx, gap_y), (tcx, ty)]
+        if fr + 1 == tr:  # adjacent rows: hop inside the shared gap
+            gap_y = (row_bands[fr][1] + row_bands[tr][0]) / 2 + ((idx % 5) - 2) * 1.5
+            if abs(fcx - tcx) < 0.5:
+                return [(fcx, fy + fh), (fcx, ty)]
+            return [(fcx, fy + fh), (fcx, gap_y), (tcx, gap_y), (tcx, ty)]
+        # far rows: vertical corridors in column gaps, hops inside inter-row gaps
+        i_fr = rs_sorted.index(fr)
+        y_out = row_bands[fr][1] + 2.0 + (idx % 3) * 1.5
+        if i_fr + 1 < len(rs_sorted):
+            gap_below = row_bands[rs_sorted[i_fr + 1]][0] - row_bands[fr][1]
+            y_out = min(y_out, row_bands[fr][1] + gap_below * 0.45)
+        y_in = row_bands[tr][0] - 2.0 - (idx % 3) * 1.5
+        return [(fcx, fy + fh), (fcx, y_out), (xc, y_out),
+                (xc, y_in), (tcx, y_in), (tcx, ty)]
     # target above
-    gap_y = (row_bands[tr][1] + row_bands[fr][0]) / 2 + (idx % 3 - 1) * 2.0
-    if abs(fcx - tcx) < 0.5:
-        return [(fcx, fy), (fcx, ty + th)]
-    return [(fcx, fy), (fcx, gap_y), (tcx, gap_y), (tcx, ty + th)]
+    if tr + 1 == fr:  # adjacent rows: hop inside the shared gap
+        gap_y = (row_bands[tr][1] + row_bands[fr][0]) / 2 + ((idx % 5) - 2) * 1.5
+        if abs(fcx - tcx) < 0.5:
+            return [(fcx, fy), (fcx, ty + th)]
+        return [(fcx, fy), (fcx, gap_y), (tcx, gap_y), (tcx, ty + th)]
+    i_fr = rs_sorted.index(fr)
+    y_out = row_bands[fr][0] - 2.0 - (idx % 3) * 1.5
+    y_in = row_bands[tr][1] + 2.0 + (idx % 3) * 1.5
+    if i_fr > 0:  # keep the exit hop inside the gap ABOVE fr (row fr-1)
+        gap_above = row_bands[fr][0] - row_bands[rs_sorted[i_fr - 1]][1]
+        y_out = max(y_out, row_bands[fr][0] - gap_above * 0.45)
+    return [(fcx, fy), (fcx, y_out), (xc, y_out),
+            (xc, y_in), (tcx, y_in), (tcx, ty + th)]
 
 
 def edge_label_pos(pts):
@@ -490,6 +593,17 @@ def edge_label_pos(pts):
 
 def render_boxflow(ir, svg, pos, rows, row_bands, col_bands):
     ents = {e["id"]: e for e in ir["entities"]}
+    # congestion guard: warn when several edges share the same row pair so the
+    # stagger offsets may no longer be able to separate them
+    pair_count = {}
+    for r in ir["relations"]:
+        if r["from"] in rows and r["to"] in rows:
+            pair = tuple(sorted((rows[r["from"]], rows[r["to"]])))
+            pair_count[pair] = pair_count.get(pair, 0) + 1
+    for pair, n in pair_count.items():
+        if n > 5:
+            warn("edge congestion: %d edges share rows %s; consider explicit "
+                 "row/col in IR or model-written SVG routing" % (n, pair))
     svg.group("layer-relations")
     for i, r in enumerate(ir["relations"]):
         if r["from"] not in pos or r["to"] not in pos:
@@ -1046,7 +1160,7 @@ def main():
         else:
             warnings.append("matplotlib fallback unavailable")
 
-    report["warnings"] = warnings
+    report["warnings"] = sorted(set(list(_LAYOUT_WARNINGS) + warnings))
     (out_dir / "render_report.json").write_text(
         json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps(report, ensure_ascii=False, indent=2))
