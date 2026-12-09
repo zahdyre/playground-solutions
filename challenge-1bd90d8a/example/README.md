@@ -16,21 +16,52 @@ S=$(pwd); PY=python3; W=/tmp/sc_example; OUT=/tmp/sc_example_out
 mkdir -p "$W" "$OUT"
 cp example/*.csv "$W/"
 
-"$PY" -B scripts/sc_render.py render --spec example/example_spec.json --out "$OUT"
+"$PY" -B scripts/sc_ingest.py --case example/example_case.json \
+      --task example/example_case.json --work "$W" --result-out "$OUT/result.json"
+"$PY" -B scripts/sc_render.py render --spec example/example_spec.json \
+      --out "$OUT" --repro --result-update "$OUT/result.json"
 "$PY" -B scripts/sc_verify.py --spec example/example_spec.json --out "$OUT" \
-      --report "$OUT/checks.json"
-"$PY" -B scripts/sc_result.py --case example/example_case.json --work "$W" --output "$OUT"
+      --report "$OUT/checks.json" --result-update "$OUT/result.json"
+"$PY" -B scripts/gain_evidence.py --result "$OUT/result.json" \
+      --source "$W" --baseline --write
+"$PY" -B scripts/gain_evidence.py --result "$OUT/result.json" \
+      --source "$W" --write
+"$PY" -B scripts/sc_result.py --case example/example_case.json \
+      --work "$W" --output "$OUT" --spec example/example_spec.json
 ```
 
-预期（本机实测）：
+预期（本机实测 D:\anaconda3，Python 3.12.4 / numpy 1.26.4 / matplotlib 3.8.4）：
 
 - 产出 `figure.svg`、`figure.png`（8.8×3.3 英寸 @300dpi=2640×990px）、
   `figure.pdf`（8.8×3.3 英寸）、`figure.map.json`（7 个 marks）、
-  `figure.render.json`、`checks.json`、`result.json`。
+  `figure.render.json`（含真实 xticks/yticks）、`reproducibility.json`、
+  `checks.json`、`result.json`。
 - `figure.map.json` 中 `bar-a-s0-c1`（Coated/Wet）的 value=6.4，源定位
   `example_statistics.csv!C4`，误差 ±0.5 → 误差区间 5.9–6.9 mV；
   `box-b-c0` 的 n=10，Q1/中位/Q3/须端由 10 行原始观测重算。
-- `checks.json` 全部 pass（0 fail），result.json status=complete。
+- `checks.json` 全部 pass（summary.failed=0，退出码恒 0）：69+ 条检查全部
+  {item,template_value,applied,match} 四元组；闸门四态 gate_counts 含
+  enforced 与 skipped_not_provided（显著性/CJK/entity 无输入即登记
+  skipped，不静默跳过）；双向印证（glyph->cell 与 cell->glyph）全 match；
+  source_table 嵌入副本与实读文件逐字一致；numeric_unbacked 为空。
+- `reproducibility.json` conclusion=identical：SVG/PNG/PDF 同参数复跑
+  SHA-256 一致（PNG 逐字节；SVG/PDF 剔除时间戳与随机 id 后逐字节），
+  随机种子 83。
+- `registry_evidence`：baseline_run（不做嵌入/回证的路径需人工核对 33 项）
+  vs skill_run（实测 0 项），baseline_comparison.reduction=33。
+- `result.json` status=complete，六要素整份内嵌（source_table 含 44 行×3 列
+  观测表全量 + 4 行汇总表全量 + panel 分记视图）。
+
+**负例验证（本机实测，FORMULA-83 防线有效）**：
+
+1. 往 SVG 塞入 `9.99` 文本 → verify 的 numeric_unbacked 登记 `9.99`
+   （match=false），summary.failed 冒泡，退出码仍 0。
+2. 删数据文件 → 相关检查 gate=not_found；把二进制当 .xlsx → gate=unreadable。
+3. 篡改 result.json 里嵌入的 source_table 单元格（5.2→9.9）→ 「嵌入副本 vs
+   实读文件」检查抓出 mismatch。
+4. 篡改 figure.map.json 的 glyph 值（6.4→99.9）→ 图→表 glyph->cell 检查
+   match=false。
+5. sc_edit op 未命中 → 输出 rejected+match=false、退出码 0、目标文件未写。
 
 保留式编辑示例（对刚生成的 SVG 改色与改图例文字）：
 
