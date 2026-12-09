@@ -31,24 +31,36 @@ python3 /skills/weekly-skill/scripts/adapt_deck.py \
     --plan $C/plan.json --template <模板.pptx> --start-deck <起始deck.pptx> \
     --images $C/sources --font auto --out $O/deck.pptx \
     --report $C/adapt_report.json
-# 5) 逐页批量一致性审计
+# 5) 逐页批量一致性审计 + 机检三元组 + 基线对照
 python3 /skills/weekly-skill/scripts/audit_deck.py \
     --deck $O/deck.pptx --template <模板.pptx> \
     --template-report $C/template_report.json --adapt-report $C/adapt_report.json \
     --plan $C/plan.json --out $C/audit_report.json
+python3 /skills/weekly-skill/scripts/fit_audit.py \
+    --deck $O/deck.pptx --template <模板.pptx> \
+    --template-report $C/template_report.json --adapt-report $C/adapt_report.json \
+    --plan $C/plan.json --audit-report $C/audit_report.json \
+    --baseline-report $C/startdeck_report.json --out $C/fit_audit.json
+python3 /skills/weekly-skill/scripts/gain_evidence.py \
+    --deck $O/deck.pptx --baseline-report $C/startdeck_report.json \
+    --audit-report $C/audit_report.json --fit-audit $C/fit_audit.json \
+    --verify-report $C/verify_report.json --out $C/registry_evidence.json
 # 6) 导出 PDF/PNG 预览
 python3 /skills/weekly-skill/scripts/render_preview.py $O/deck.pptx --out-dir $O/preview
-# 7) 独立自检 + 结果汇总
+# 7) 独立自检 + 结果汇总（脚本退出码全部恒 0，fail 冒泡进 status）
 python3 /skills/weekly-skill/scripts/verify.py \
     --ir $C/ir.json --plan $C/plan.json --deck $O/deck.pptx --sources $C/sources \
     --artifacts $O/preview --template-report $C/template_report.json \
     --adapt-report $C/adapt_report.json --audit-report $C/audit_report.json \
+    --fit-audit $C/fit_audit.json --gain-evidence $C/registry_evidence.json \
     --contract /input/case.json --report $C/verify_report.json
 python3 /skills/weekly-skill/scripts/compose_result.py \
     --case /input/case.json --ir $C/ir.json --plan $C/plan.json \
     --verify $C/verify_report.json --render-report $O/preview/render_report.json \
     --deck $O/deck.pptx --adapt-report $C/adapt_report.json \
-    --audit-report $C/audit_report.json --template-report $C/template_report.json \
+    --audit-report $C/audit_report.json --fit-audit $C/fit_audit.json \
+    --gain-evidence $C/registry_evidence.json \
+    --template-report $C/template_report.json \
     --change-log $C/change_log.md --sources-dir $C/sources \
     --evidence-map-out $O/evidence_map.json --out /app/output/result.json
 ```
@@ -73,8 +85,15 @@ python3 /skills/weekly-skill/scripts/compose_result.py \
   纵横比偏差 ≤2%，裁剪比例记录在案；旧稿拉变形的图按真实纵横比纠正。
 - 批量一致性：audit_deck.py 审计**每一页**（all_pages_audited），页脚写入
   版式 FOOTER 占位符、页码继承版式 SLIDE_NUMBER 占位符。
-- 状态诚实：verify 全过 + PDF/PNG 齐全 = success；缺预览或任一 FAIL =
-  partial + limits；核心无法完成 = failed。
+- 机检三元组：fit_audit.py 逐页产出 {item, template_value, applied, match}
+  （template_value 抄模板探查报告、applied 读真实 pptx）+ 闸门四态。
+- 状态诚实：verify 全过 + PDF/PNG 齐全 + 无 unbacked 数字 + fit 全 match =
+  success；缺预览/任一 FAIL/有 unbacked = partial + limits；核心无法完成 =
+  failed；模板/材料缺失无法开始 = blocked。
+- 零依赖交付链：python-pptx 缺失 → pip install → minimal_pptx.py（纯 stdlib
+  可编辑 pptx）→ 手写 HTML → 纯文本纲要；一切失败也必交 result.json。
+- 执行协议：result.json 骨架先行+增量写盘；预算熔断 48 请求/700 秒；
+  **所有脚本退出码恒 0**（失败只进报告与 status）。
 
 ## 边界与限制
 
