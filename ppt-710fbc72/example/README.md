@@ -34,16 +34,30 @@ python3 /skills/weekly-skill/scripts/adapt_deck.py --plan /app/work/demo/plan.js
     --images /app/work/demo/sources --font auto \
     --footer-text "合成示例 · 示例，非正式案例答案" \
     --out /app/output/demo/deck.pptx --report /app/work/demo/adapt_report.json
-# 6) 逐页批量一致性审计
+# 6) 逐页批量一致性审计 + 机检三元组 + 基线对照
 python3 /skills/weekly-skill/scripts/audit_deck.py \
     --deck /app/output/demo/deck.pptx --template /app/work/demo/example_gen/target_template.pptx \
     --template-report /app/work/demo/template_report.json \
     --adapt-report /app/work/demo/adapt_report.json \
     --plan /app/work/demo/plan.json --out /app/work/demo/audit_report.json
+python3 /skills/weekly-skill/scripts/fit_audit.py \
+    --deck /app/output/demo/deck.pptx --template /app/work/demo/example_gen/target_template.pptx \
+    --template-report /app/work/demo/template_report.json \
+    --adapt-report /app/work/demo/adapt_report.json \
+    --plan /app/work/demo/plan.json --audit-report /app/work/demo/audit_report.json \
+    --baseline-report /app/work/demo/startdeck_report.json \
+    --out /app/work/demo/fit_audit.json
+python3 /skills/weekly-skill/scripts/gain_evidence.py \
+    --deck /app/output/demo/deck.pptx \
+    --baseline-report /app/work/demo/startdeck_report.json \
+    --audit-report /app/work/demo/audit_report.json \
+    --fit-audit /app/work/demo/fit_audit.json \
+    --verify-report /app/work/demo/verify_report.json \
+    --out /app/work/demo/registry_evidence.json
 # 7) 导出预览
 python3 /skills/weekly-skill/scripts/render_preview.py /app/output/demo/deck.pptx \
     --out-dir /app/output/demo/preview
-# 8) 自检 + 结果
+# 8) 自检 + 结果（verify 退出码恒 0，fail 冒泡进 result.json status）
 python3 /skills/weekly-skill/scripts/verify.py \
     --ir /skills/weekly-skill/example/example_ir.json --plan /app/work/demo/plan.json \
     --deck /app/output/demo/deck.pptx --sources /app/work/demo/sources \
@@ -51,6 +65,8 @@ python3 /skills/weekly-skill/scripts/verify.py \
     --template-report /app/work/demo/template_report.json \
     --adapt-report /app/work/demo/adapt_report.json \
     --audit-report /app/work/demo/audit_report.json \
+    --fit-audit /app/work/demo/fit_audit.json \
+    --gain-evidence /app/work/demo/registry_evidence.json \
     --contract /skills/weekly-skill/example/example_case.json \
     --report /app/work/demo/verify_report.json
 python3 /skills/weekly-skill/scripts/compose_result.py \
@@ -61,6 +77,8 @@ python3 /skills/weekly-skill/scripts/compose_result.py \
     --deck /app/output/demo/deck.pptx \
     --adapt-report /app/work/demo/adapt_report.json \
     --audit-report /app/work/demo/audit_report.json \
+    --fit-audit /app/work/demo/fit_audit.json \
+    --gain-evidence /app/work/demo/registry_evidence.json \
     --template-report /app/work/demo/template_report.json \
     --sources-dir /app/work/demo/sources \
     --evidence-map-out /app/output/demo/evidence_map.json \
@@ -74,9 +92,17 @@ python3 /skills/weekly-skill/scripts/compose_result.py \
   （box_aspect=2.0 ≠ 真实纵横比 1.667）——被拉伸的旧图。
 - `adapt_report.json`：逐页版式/占位符/字号/图适配参数（含旧图纠正）与截断。
 - `audit_report.json`：`all_pages_audited=true`，每一页都有审计行，无 fail。
+- `fit_audit.json`：逐页机检三元组 {item, template_value, applied, match} +
+  闸门四态 gates + 整册一致性对账 summary（fit_match_rate）。
+- `registry_evidence.json`：基线（起始 deck：distorted 旧图、无逐页审计）
+  vs Skill 产出（0 变形图、all_pages_audited、版式全部来自模板）的机器对照。
+- `verify_report.json`：引用逐字溯源 + **数字逐字回证**（numeric_unbacked
+  为空）+ 机检/增益证据齐备性检查；**退出码恒 0**。
 - `deck.pptx`：从目标模板生成（母版/版式/主题继承自模板），可打开可编辑；
   fig1/fig2 按真实纵横比 contain 放入版心；旧稿被拉伸的图片由脚本自动导出
   为 `deckfig-4-0.png`（`deck_pictures_migrated`），plan 中以该 id 引用时即按
   真实纵横比重放纠正，本示例将其记录进 tradeoffs 备问。
 - `evidence_map.json` + `result.json`：每页证据引用（quote+source_loc）、
-  coverage 六要素、output_contract 字段镜像、status 由自检决定。
+  coverage 六要素、output_contract 字段镜像，并**全量内嵌** template_rule_map
+  （逐页四元组）/slides（逐页证据+备注+图）/machine_checks/consistency_check/
+  fit_audit/numeric_unbacked/registry_evidence/gates；status 由自检决定。
