@@ -199,14 +199,24 @@ def main():
     a = ap.parse_args()
     src = a.input_file
     if not os.path.exists(src):
-        print("ERROR: input not found: %s" % src, file=sys.stderr)
-        return 1
+        print(json.dumps({"ok": False, "error": "input_not_found", "input": src},
+                         ensure_ascii=False))
+        return 0
     os.makedirs(a.out, exist_ok=True)
     stem = os.path.splitext(os.path.basename(src))[0]
     ext = os.path.splitext(src)[1].lower()
     tool, text, mode = extract_text(src, a.out, stem)
     if tool is None:
-        return 1
+        # 全部提取工具缺失：如实登记（meta.json 记 no_text_tool），材料缺失走
+        # SKILL 降级链（整页渲染/OCR/uncertainty），不中断交付
+        meta = {"input": src, "stem": stem, "kind": "pdf" if ext == ".pdf" else "text",
+                "text_tool": None, "error": "no text tool available", "text_chars": 0}
+        os.makedirs(a.out, exist_ok=True)
+        with open(os.path.join(a.out, "meta.json"), "w", encoding="utf-8") as f:
+            json.dump(meta, f, ensure_ascii=False, indent=2)
+        print(json.dumps({"ok": False, "error": "no_text_tool", "input": src},
+                         ensure_ascii=False))
+        return 0
     if ext == ".pdf":
         n_pages = page_count_pdftotext(src)
         if n_pages == 0:
