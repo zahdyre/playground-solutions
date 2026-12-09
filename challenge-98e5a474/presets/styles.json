@@ -1,0 +1,94 @@
+{
+  "_note": "Journal style presets for scifig. Sizes are approximate summaries of public author guidelines (single-column width in mm, minimum font size in pt, minimum line width in pt, RGB colour, minimum resolution in dpi). Always confirm against the journal's current guide before submission. Every value can be overridden per figure with style.overrides.",
+  "default": {
+    "figure": {"size_mm": [120, 80], "pad_pt": 3, "wspace": 0.04, "hspace": 0.06},
+    "font": {"mode": "sans", "sans": ["Arial", "Helvetica", "DejaVu Sans", "Liberation Sans"], "serif": ["Times New Roman", "Times", "DejaVu Serif", "Liberation Serif"], "cjk": ["Noto Sans CJK SC", "Source Han Sans SC", "Source Han Sans CN", "WenQuanYi Zen Hei", "WenQuanYi Micro Hei", "Microsoft YaHei", "SimHei", "PingFang SC", "Hiragino Sans GB", "Droid Sans Fallback", "AR PL UKai CN", "AR PL UMing CN"]},
+    "rc": {
+      "font.size": 7,
+      "axes.labelsize": 7,
+      "axes.titlesize": 8,
+      "xtick.labelsize": 6,
+      "ytick.labelsize": 6,
+      "legend.fontsize": 6,
+      "axes.linewidth": 0.6,
+      "xtick.major.width": 0.6,
+      "ytick.major.width": 0.6,
+      "xtick.minor.width": 0.4,
+      "ytick.minor.width": 0.4,
+      "xtick.major.size": 2.5,
+      "ytick.major.size": 2.5,
+      "xtick.minor.size": 1.5,
+      "ytick.minor.size": 1.5,
+      "xtick.direction": "out",
+      "ytick.direction": "out",
+      "axes.spines.top": false,
+      "axes.spines.right": false,
+      "axes.unicode_minus": false,
+      "legend.frameon": false,
+      "lines.linewidth": 1.0,
+      "lines.markersize": 3,
+      "pdf.fonttype": 42,
+      "ps.fonttype": 42,
+      "svg.fonttype": "none",
+      "savefig.dpi": 300,
+      "savefig.facecolor": "white",
+      "figure.facecolor": "white",
+      "axes.facecolor": "white",
+      "text.color": "black",
+      "axes.labelcolor": "black",
+      "xtick.color": "black",
+      "ytick.color": "black"
+    },
+    "axes": {"label_size": 7, "title_size": 8, "tick_size": 6, "tick_lw": 0.6, "lw": 0.6, "label_pad": 2.5, "bar_edgecolor": "#ffffff", "bar_edge_lw": 0.3, "grid_color": "#bbbbbb", "grid_lw": 0.3, "grid_alpha": 0.6},
+    "text": {"value_size": 5, "value_color": "#222222", "n_size": 5, "stats_size": 7, "node_size": 6, "comp_size": 6, "edge_size": 5, "panel_size": 8, "legend_size": 6, "figure_title_size": 8, "watermark_size": 5},
+    "lines": {"lw": 1.0, "ls": "-", "marker": "o", "markersize": 3, "error_color": "#222222", "error_lw": 0.7, "cap_frac": 0.25, "cap_range_frac": 0.012, "band_alpha": 0.18, "legend_lw": 1.2, "legend_marker": 4, "trend_color": "#777777", "trend_lw": 0.7, "trend_ls": "--", "stats_color": "#222222", "stats_lw": 0.6},
+    "box": {"median_color": "#111111", "median_lw": 0.9, "edge_color": "#333333", "edge_lw": 0.6, "flier_marker": "o"},
+    "heatmap": {"cmap": "viridis", "edge_color": "#ffffff", "edge_lw": 0.3, "na_color": "#d9d9d9"},
+    "schematic": {"node_lw": 0.7, "comp_lw": 0.6, "edge_lw": 0.8, "arrow_scale": 6},
+    "legend": {"loc": "best", "frame": false},
+    "export": {"formats": ["svg", "pdf", "png"], "png_dpi": 600, "tiff_dpi": 600, "color_mode": "RGB"},
+    "palette": {"name": "okabe-ito (colour-blind safe)", "colors": ["#0072B2", "#D55E00", "#009E73", "#CC79A7", "#E69F00", "#56B4E9", "#F0E442", "#000000"], "sequential": "viridis"}
+  },
+  "nature": {
+    "_source": "Nature portfolio guide to preparing final artwork (single column 89 mm, double 183 mm; sans-serif 5-7 pt; lines 0.25-1 pt; RGB; 300 dpi minimum, 600 dpi for line art)",
+    "figure": {"size_mm": [89, 60]},
+    "rc": {"font.size": 6, "axes.labelsize": 6, "axes.titlesize": 7, "xtick.labelsize": 5, "ytick.labelsize": 5, "legend.fontsize": 5, "axes.linewidth": 0.5, "xtick.major.width": 0.5, "ytick.major.width": 0.5, "lines.linewidth": 0.8},
+    "axes": {"label_size": 6, "title_size": 7, "tick_size": 5, "tick_lw": 0.5, "lw": 0.5},
+    "text": {"value_size": 4.5, "n_size": 4.5, "stats_size": 6, "node_size": 5, "comp_size": 5, "edge_size": 4.5, "panel_size": 7, "legend_size": 5, "figure_title_size": 7, "watermark_size": 4.5},
+    "lines": {"lw": 0.8, "error_lw": 0.6, "legend_lw": 1.0},
+    "export": {"png_dpi": 600}
+  },
+  "science": {
+    "_source": "Science figures guidelines (single column 5.5 cm / 2.25 in, double 12.3 cm / 4.83 in, max height 17.5 cm; sans-serif, minimum 6 pt after scaling; lines 0.5 pt minimum; RGB)",
+    "figure": {"size_mm": [123, 70]},
+    "rc": {"font.size": 7, "axes.labelsize": 7, "xtick.labelsize": 6, "ytick.labelsize": 6, "legend.fontsize": 6},
+    "axes": {"label_size": 7, "tick_size": 6}
+  },
+  "cell-press": {
+    "_source": "Cell Press figure guidelines (single column 85 mm, 1.5 column 114 mm, double 174 mm; sans-serif Arial/Helvetica 6-8 pt; lines 0.5-1 pt; RGB; 300 dpi photos, 500-1000 dpi line art)",
+    "figure": {"size_mm": [85, 60]},
+    "rc": {"font.size": 7, "axes.labelsize": 7, "xtick.labelsize": 6, "ytick.labelsize": 6, "legend.fontsize": 6},
+    "export": {"png_dpi": 600}
+  },
+  "plos": {
+    "_source": "PLOS figure guidelines (width 5.2 in / 13.2 cm; height max 9.5 in; Arial/Times 8-12 pt; lines ≥ 1 pt for line art; 300-600 dpi; RGB)",
+    "figure": {"size_mm": [132, 90]},
+    "rc": {"font.size": 9, "axes.labelsize": 9, "xtick.labelsize": 8, "ytick.labelsize": 8, "legend.fontsize": 8, "lines.linewidth": 1.2, "axes.linewidth": 0.8, "xtick.major.width": 0.8, "ytick.major.width": 0.8},
+    "axes": {"label_size": 9, "title_size": 9, "tick_size": 8, "tick_lw": 0.8, "lw": 0.8},
+    "text": {"value_size": 7, "n_size": 7, "stats_size": 9, "node_size": 8, "comp_size": 8, "edge_size": 7, "panel_size": 10, "legend_size": 8, "figure_title_size": 9, "watermark_size": 7},
+    "lines": {"lw": 1.2, "error_lw": 0.9}
+  },
+  "ieee": {
+    "_source": "IEEE graphics guidelines (single column 3.5 in / 88.9 mm, double 7.16 in / 181.9 mm; sans-serif 8-10 pt; lines ≥ 0.75 pt)",
+    "figure": {"size_mm": [89, 60]},
+    "rc": {"font.size": 8, "axes.labelsize": 8, "xtick.labelsize": 7, "ytick.labelsize": 7, "legend.fontsize": 7, "axes.linewidth": 0.75, "lines.linewidth": 1.0},
+    "axes": {"label_size": 8, "title_size": 9, "tick_size": 7, "tick_lw": 0.75, "lw": 0.75},
+    "text": {"value_size": 6, "n_size": 6, "stats_size": 8, "node_size": 7, "comp_size": 7, "edge_size": 6, "panel_size": 9, "legend_size": 7, "figure_title_size": 9, "watermark_size": 6}
+  },
+  "cn-journal": {
+    "_source": "Common requirements of Chinese scientific journals (GB/T 3358 style: figure width 80 mm single column / 160 mm double column, Chinese labels in Hei/Song 7 pt, Latin in Times New Roman, 600 dpi line art)",
+    "figure": {"size_mm": [80, 60]},
+    "rc": {"font.size": 7, "axes.labelsize": 7, "xtick.labelsize": 6, "ytick.labelsize": 6, "legend.fontsize": 6, "axes.unicode_minus": false},
+    "axes": {"label_size": 7, "tick_size": 6}
+  }
+}
