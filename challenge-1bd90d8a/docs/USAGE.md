@@ -4,26 +4,42 @@
 
 - 运行依赖：Python 3.8+、numpy、matplotlib（≥3.5）。`openpyxl` 仅在材料含
   .xlsx/.xlsm 时需要（缺失时脚本报错并提示 `python3 -m pip install openpyxl`）。
-- 可选工具（缺失自动降级并如实记录）：pdftotext/pdftoppm（PDF 提取）、
-  inkscape / rsvg-convert / LibreOffice / cairosvg（SVG→PDF/PNG 预览）、
-  pdffonts（PDF 字体检查）。评测容器已含 scientific-python、pdf-text-tool、
-  pdf-render-tool、office-renderer、font-discovery。
+- 可选工具（缺失自动降级并如实记录）：pdftotext/pdftoppm（PDF 提取与文本层
+  检查）、inkscape / rsvg-convert / soffice / cairosvg（编辑件 SVG→PDF/PNG
+  预览）、pdffonts（PDF 字体检查）。评测容器已含 scientific-python、
+  pdf-text-tool、pdf-render-tool、office-renderer、font-discovery。
 - 中文字体：自动从 Noto Sans CJK SC / Noto Sans SC / 微软雅黑 / 文泉驿等
-  可用字体中选择；选不到时记录告警，不静默出豆腐块。
+  可用字体中选择；选不到时记录告警（SKILL.md 第 3 步降级链：换英文标签或
+  记 limits），不静默出豆腐块。
 
-## 完整调用流程（详见 SKILL.md）
+## 完整调用流程（详见 SKILL.md，脚本全部可选）
 
 ```sh
 S=/skills/weekly-skill; PY=python3; W=/app/work/sc; OUT=/app/output
+# 1 读题盘点（可选加速器；失败则模型手工盘点）
 "$PY" -B "$S/scripts/sc_ingest.py" --case /input/case.json --task /input/task.md \
       --work "$W" --result-out "$OUT/result.json" --auto-spec "$W/auto_spec.json"
-# （模型）从 auto_spec 精修为 "$W/spec.json"
+# 2 模型从 auto_spec 精修为 "$W/spec.json"（只写列名，无数值）
+# 3 出图（可选加速器；失败按 SKILL.md 降级链手工出图）
 "$PY" -B "$S/scripts/sc_render.py" render --spec "$W/spec.json" --out "$OUT"
+# 5 自检（可选加速器；失败按 Validation 7 条人工核对）
 "$PY" -B "$S/scripts/sc_verify.py" --spec "$W/spec.json" --out "$OUT" \
       --materials "$W/extracted" --plan "$W/plan.json" --report "$OUT/checks.json"
 # 失败→修 spec/quote 重跑；通过→目检 PNG，然后：
+# 6 装配（可选加速器；失败则对照 contract.json 手写）
 "$PY" -B "$S/scripts/sc_result.py" --case /input/case.json --work "$W" --output "$OUT"
 ```
+
+## 降级链总则（脚本崩溃不阻塞交付）
+
+| 步骤 | 脚本失败时的降级 |
+|---|---|
+| 盘点 | `ls -R /input` + 读文本文件，手写 contract.json |
+| spec | 模型直写 spec.json（本来就是模型直出；skeleton 只是模板） |
+| 出图 | `python -c` 读表打印列值 → 最小 matplotlib 脚本或手写 SVG（数值仍来自脚本读表；图元仍写 data-cell） |
+| 编辑 | 重读原 SVG 找真实 before → 改 ops 重跑；改不动记 limits，不得截图重制 |
+| 自检 | 按 SKILL.md Validation 7 条人工核对，手写 checks.json（含 summary.failed） |
+| 装配 | 对照 contract.json 手写 result.json，artifacts 用 ls 核对 |
 
 ## 各脚本单条用法
 
@@ -34,7 +50,11 @@ S=/skills/weekly-skill; PY=python3; W=/app/work/sc; OUT=/app/output
 - `sc_render.py export-svg SVG --out DIR [--dpi N]`：任意 SVG（编辑件）→
   PDF/PNG，探测转换器并写 figure.export.json。
 - `sc_verify.py --spec S --out DIR [--materials M] [--plan P] [--report R]`：
-  独立自检，exit 0=无 fail。
+  独立自检（重算+几何+六类标注+导出），exit 0=无 fail；`--exports-only
+  [--expect-labels L ...] [--svg-name NAME] [--allow-missing-previews]`：
+  编辑分支导出级检查（默认查 figure.svg/png/pdf；--svg-name figure_edited
+  查 figure_edited.*，不要求 map/render/源表）；--allow-missing-previews 仅
+  在确认环境无 SVG 转换器时使用（缺失预览降 warn，SVG 本身仍必查）。
 - `sc_edit.py apply --in A.svg --ops ops.json --out B.svg --ledger L.json`：
   保源编辑；`sc_edit.py check --in X.svg`：id 唯一性/文本元素统计。
 - `sc_result.py --case C --work W --output DIR`：装配 result.json。
@@ -44,7 +64,7 @@ S=/skills/weekly-skill; PY=python3; W=/app/work/sc; OUT=/app/output
 - 适用：有真实数值来源的柱/折线/散点/箱线/热图/多面板组合图；从论文文本+
   图注提取实体关系画机制/流程示意图（每个节点/边带原文定位与逐字 quote）；
   既有 SVG 的明确范围编辑（改色/改字/改属性），保留未涉及内容。
-- 不适用（会如实拒绝或降级）：无数据源的数字“回忆”、从位图曲线目测取点
+- 不适用（会如实拒绝或降级）：无数据源的数字「回忆」、从位图曲线目测取点
   （无数值来源时标 `missing_information`，不补造）、饼图/双 Y 轴（改 bar 或
   拆面板）、显著性检验本身（只照抄材料已给的结论与标记）。
 
@@ -53,7 +73,8 @@ S=/skills/weekly-skill; PY=python3; W=/app/work/sc; OUT=/app/output
 - 每个未完成项、材料缺失、转换器缺失、字体回退、无法核对的 quote 都进入
   result.json 的 `uncertainty`/`limits`；status 由 checks 决定：
   `complete`（0 fail 且交付件齐）/ `partial`（有图有 fail 或部分交付）/
-  `failed`（无图）。不存在“看起来完成了”但 checks 没跑的状态。
+  `failed`（无图）。环境敏感项（如 pdftotext 文本层提取差异）在 verify 中
+  记为 warn（计入 uncertainty，不把案例卡成 partial）。
 - 多案例场景：每个 case_id 独立走一轮流程，`/app/output/result.json` 按
   output_contract 装配；如需多案例汇总，在 result.json 的 `cases` 字段列出
   每个 case_id 的 status 与产物清单。
@@ -64,3 +85,5 @@ S=/skills/weekly-skill; PY=python3; W=/app/work/sc; OUT=/app/output
    与 figure.svg 的 sha256 是否一致（确定性渲染）。
 2. 重跑 verify：所有 pass 项可复现；fail 项带具体 glyph 与期望/实际值。
 3. 打开 figure.svg 文本，任选一个图元按 data-cell 回到源表单元格核对数字。
+4. 编辑案例：重跑 sc_edit 同一 ops，edit-record.json 的 before/after 与
+   两端 sha256 可复现；`--exports-only` 复核编辑件与导出件。
