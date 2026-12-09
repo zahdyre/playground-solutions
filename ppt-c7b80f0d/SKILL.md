@@ -1,6 +1,6 @@
 ---
 name: paper2slides
-description: Turn research papers and study materials into an evidence-mapped, template-compliant academic slide deck: extract the narrative thread (question, methods, key evidence, limits, conclusions), plan pages with one claim per page bound to the paper's figures/tables/sections via verbatim quotes, write speaker notes that do not repeat slide text, build an editable PPTX on an actual master/layout template or adapt a starting deck in place, export real PDF/PNG previews, and verify with a pre-build PLAN gate (quote verbatim + numeric back-check + evidence coverage, four-state gates) plus a post-build audit with template-fit triplets; the main artifact (per-page title/claim/bullets/figures/notes/evidence) is fully embedded in result.json. Includes a 4-level zero-dependency delivery chain (scripts -> embedded minimal pptx code -> HTML -> text outline) so result.json is always delivered. Use when the task asks for an editable presentation file plus rendered previews and per-page evidence mapping from scientific source material (学术汇报/答辩/组会PPT).
+description: Turn research papers and study materials into an evidence-mapped, template-compliant academic slide deck: extract the narrative thread (question, methods, key evidence, limits, conclusions), plan pages with one claim per page bound to the paper's figures/tables/sections via verbatim quotes, write speaker notes that do not repeat slide text, build an editable PPTX on an actual master/layout template or adapt a starting deck in place, export real PDF/PNG previews, and verify with a pre-build PLAN gate (quote verbatim + numeric back-check + evidence coverage, four-state gates) plus a post-build audit with template-fit triplets; the main artifact (per-page title/claim/bullets/figures/notes/evidence) is fully embedded in result.json. Includes a zero-dependency delivery chain (build scripts when python-pptx is present -> stdlib pptx_minimal.py zipfile-OOXML writer, no import pptx, no pip -> HTML -> text outline) so result.json and an editable deck are always delivered. Use when the task asks for an editable presentation file plus rendered previews and per-page evidence mapping from scientific source material (学术汇报/答辩/组会PPT).
 ---
 
 # paper2slides — 论文转学术汇报 Skill（FORMULA-83 零依赖版）
@@ -14,6 +14,12 @@ slides**（每页 title/claim/bullets/figures/notes/evidence），评审不开�
 
 ## 0. 执行协议（最高优先级，先于一切工作）
 
+0. **主路径收敛令（P0，覆盖其他指令）**：交付优先序 = 骨架 → 主字段/主内容补全
+   → **result.json 完整可解析（此步完成即达到可交付态）** → 校验器 → 增益层。
+   增益层（gain_evidence 双跑）仅在剩余预算（请求+时间）≥40% 时执行，预算不足
+   直接跳过并写 `gain_evidence.available=false, reason="budget_exhausted"`，禁止
+   为增益证据挤占交付预算；任一时刻请求数或时间过半仍未完成校验，**立即以当前
+   result.json 定稿交付并写 limits**，禁止继续展开任何支线。
 1. **第 1 步（首个响应内）**：读 `/input/case.json`，把 `output_contract` 全部
    字段名原样抄下 + `case_id`。
 2. **第 2 步（同响应内）**：立即写 `/app/output/result.json` **骨架**（case_id
@@ -24,7 +30,8 @@ slides**（每页 title/claim/bullets/figures/notes/evidence），评审不开�
    自检，字段只增不减。
 4. **广度优先**：先跑通全链拿到可评产物，再回头逐页精修；禁止单页打磨。
 5. **预算熔断**：48 次模型请求 / 700 秒即停止新工作，保存已有产物，status
-   如实降级 partial（≥64 请求/900 秒是官方上限，熔断留裕量）。
+   如实降级 partial（≥64 请求/900 秒是官方上限，熔断留裕量）；预算告急
+   （请求或时间过半仍未完成校验）即按 P0 定稿并写 limits。
 6. **退出码恒 0**：所有脚本（含闸门/校验/构建）退出码一律 0，失败只经由
    verdict/报告传递——非零退出会中断平台会话导致整跑 failed。
 7. **不许编造**：数字/quote/模板值/渲染状态只来自机器输出；材料缺失、无法
@@ -34,52 +41,28 @@ slides**（每页 title/claim/bullets/figures/notes/evidence），评审不开�
 
 | 级 | 交付方式 | 触发条件 | 产物 |
 |---|---|---|---|
-| L1 | 脚本链 `scripts/`（build_pptx 等 8 个） | 脚本在位 | deck.pptx + 全部报告 |
-| L2 | **内嵌最小 pptx 代码**（下框直抄运行，仅需 python-pptx） | 脚本不可用/缺包 | deck.pptx |
+| L1 | 脚本链 `scripts/`（build_pptx 等 8 个，需 python-pptx） | 脚本在位且 python-pptx 可导入 | deck.pptx + 全部报告 |
+| L2 | `scripts/pptx_minimal.py`（纯 stdlib：zipfile+手写 OOXML，**不 import pptx**） | L1 报 python-pptx 缺失/脚本不可用 → **立即**降级，**禁止 pip install**（评测沙箱无 pip） | 可编辑 deck.pptx（标题+要点+备注+页脚）+ minimal_report.json |
 | L3 | 模型直接写 HTML（`/app/output/<case_id>/deck.html`） | L2 也失败 | 可打开可放映的 HTML 页面版 |
-| L4 | 模型直接写纯文本提纲（`deck_outline.txt`） | L3 也失败 | 逐页提纲 |
+| L4 | 模型直接写纯文本提纲（`deck_outline.txt`） | L3 也失败 | 逐页提纲（可再喂给 pptx_minimal.py `--outline` 还原成 pptx） |
 | L0 | **result.json 骨架先行 + 增量写盘**（永不失败） | 一切失败 | 全字段 + 内嵌 slides |
 
-L2 内嵌代码（直抄到 `min_build.py` 运行；plan.json 为规划脚本或模型手写产出）：
+L2 用法（提交包 `scripts/` 下；容器内位于 `/skills/weekly-skill/scripts/`，路径
+先用 `find /skills /app -name 'pptx_minimal.py'` 定位再运行）：
 
-```python
-import json, sys
-from pptx import Presentation
-from pptx.util import Inches
-
-plan = json.load(open(sys.argv[1], encoding="utf-8"))
-src = sys.argv[3] if len(sys.argv) > 3 else None      # 模板可选：克隆其母版/版式
-prs = Presentation(src) if src else Presentation()
-for s in plan.get("slides", []):
-    try:
-        sl = prs.slides.add_slide(prs.slide_layouts[5 if s.get("figure_refs") else 1])
-    except Exception:
-        sl = prs.slides.add_slide(prs.slide_layouts[1])
-    try:
-        sl.shapes.title.text = s.get("title", "")
-    except Exception:
-        pass
-    lines = [s.get("claim", "")] + ["• " + str(b) for b in (s.get("bullets") or [])[:5]]
-    try:                                        # 首选版式正文占位符
-        body = sl.placeholders[1].text_frame
-        body.text = lines[0] if lines else ""
-        for ln in lines[1:]:
-            body.add_paragraph().text = ln
-    except Exception:                           # 版式无正文占位符 → 独立文本框
-        box = sl.shapes.add_textbox(Inches(0.5), Inches(1.6), Inches(12.3), Inches(5.0))
-        tf = box.text_frame
-        tf.text = lines[0] if lines else ""
-        for ln in lines[1:]:
-            tf.add_paragraph().text = ln
-    notes = s.get("speaker_notes") or {}
-    try:                                        # 备注=讲法，不复述页面
-        sl.notes_slide.notes_text_frame.text = "\n".join(
-            "%s：%s" % (k, v) for k, v in notes.items() if v)
-    except Exception:
-        pass
-prs.save(sys.argv[2])
-print("saved:", sys.argv[2], "slides:", len(plan.get("slides", [])))
+```bash
+python3 scripts/pptx_minimal.py --plan plan.json --out deck.pptx \
+    --report minimal_report.json           # plan.json 输入（slides+backup_slides 全部成页）
+python3 scripts/pptx_minimal.py --outline deck_outline.txt --out deck.pptx   # L4 提纲输入
+python3 scripts/pptx_minimal.py            # 无参数自检：内置 12 页示例 deck（退出码恒 0）
 ```
+
+- 纯 stdlib（zipfile+手写 OOXML），**不 import pptx、不 pip install**；16:9、
+  母版+标题/正文/页脚/页码版式、每页 title(24pt)+claim(18pt)+bullets(16pt)+
+  图注/证据行(10pt)+整页备注（备注不复述页面），PowerPoint/WPS 可开可编辑。
+- report 记 `{mode, builder:"pptx_minimal(fallback, stdlib-only)", inheritance:
+  "standalone_minimal_fallback", pages, zip_ok, reopen_python_pptx}`，降级如实登记
+  degrade_chain（无模板主题继承、无图片嵌入是该级的诚实代价，写入 uncertainty）。
 
 L3 HTML：模型直接写，每页一个 `<section>`，`<h1>`标题、`<p>`主张、
 `<ul><li>`要点、`<footer>证据: “quote”（locator）</footer>`、备注放
@@ -205,7 +188,7 @@ python3 /skills/weekly-skill/scripts/compose_result.py --case /input/case.json \
 | 情形 | 处置 |
 |---|---|
 | 脚本缺失/崩溃 | 降级到 SKILL.md 内嵌代码直抄 → HTML → 提纲（第 1 节），逐级登记 |
-| python-pptx 缺失 | template_inspect 仍用标准库取主题字体/配色/哈希（ok:false）；build 报 ok:false 退出码 0 → 走 L2/L3 |
+| python-pptx 缺失 | template_inspect 仍用标准库取主题字体/配色/哈希（ok:false）；build 报 ok:false 退出码 0 → **立即**走 L2 `pptx_minimal.py`（纯 stdlib，评测沙箱无 pip，禁止安装）→ L3/L4，逐级登记 |
 | 模板缺失/损坏/非 pptx | 探查落失败报告正常退出 → 学术默认版式或 L2 构建 → uncertainty 登记 |
 | 版式缺失/占位符不够 | 最近版式+独立文本框，登记 template_slot_insufficient，不改母版 |
 | 图表提不出来 | 整页渲染 page_p{n}.png，figure_mode=page_render，禁止占位图 |
@@ -241,3 +224,18 @@ python3 scripts/compose_result.py ... --out /app/output/result.json             
 - [ ] deck.pdf/PNG 存在且与 pptx 一致（或如实 no_renderer）；degrade_chain 完整
 - [ ] registry_evidence 含基线 vs Skill 双跑指标；status/uncertainty/changelog
       诚实；每条闸门四态可解释；全部脚本退出码 0
+
+## 7. 最小可运行自检清单（复制即跑；脚本全灭时 1/2/5 仍可手跑）
+
+```bash
+# 1) 解释器 + 纯 stdlib 可用（pptx_minimal 的全部依赖，不依赖任何包内脚本）
+python3 -c "import sys,zipfile,json,os;print('py',sys.version.split()[0],'stdlib ok')"
+# 2) result.json 骨架存在且可解析（执行协议第 3 条自检）
+python3 -c "import json;d=json.load(open('/app/output/result.json'));print('result.json keys:',len(d),'status:',d.get('status'))"
+# 3) 定位 stdlib 兜底写入器（任意挂载路径）
+find /skills /app -name 'pptx_minimal.py' 2>/dev/null | head -1 || echo 'NOT_FOUND: 用 SKILL.md 第 1 节 L3/L4 手工兜底'
+# 4) 兜底写入器自跑（无参数=内置 12 页示例 deck，退出码恒 0）
+python3 $(find /skills /app -name 'pptx_minimal.py' 2>/dev/null | head -1) --out /app/work/selfcheck_demo.pptx || echo 'runner failed: 用 L3/L4'
+# 5) 输出 deck 是合法 OOXML zip 且可被读回（任意构建路径的产物都验）
+python3 -c "import zipfile;z=zipfile.ZipFile('/app/output/<case_id>/deck.pptx');assert '[Content_Types].xml' in z.namelist();print('deck zip ok, parts',len(z.namelist()))"
+```
