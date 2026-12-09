@@ -84,13 +84,15 @@ LibreOffice。脚本在案例容器 `/skills/weekly-skill/scripts/`。
   逐页审计覆盖、版式集合、审计失败数），逐指标 before/after/delta 内嵌
   result.json；基线缺失时如实判 not_verifiable，不编造增益。
 - **稳定交付设计**：result.json 骨架先行 + 增量写盘（中断点也交完整可评
-  结果）；零依赖交付链（python-pptx 缺失 → pip install → minimal_pptx.py
-  纯 stdlib 可编辑 pptx → 手写 HTML → 纯文本纲要，一切失败也必交
-  result.json）；所有脚本退出码恒 0（自检失败冒泡进 status，不崩 harness）；
-  预算熔断 48 请求/700 秒。
-- **效率**：提取、基线、规划、适配、审计、机检、导出、自检、汇总全部脚本化，
-  模型请求 ≤10 次/案例（官方上限 64）；改一处（IR/config/plan）即确定性
-  复跑整链，同一输入必得同一版式（可复跑性即复核性）。
+  结果）；P0 主路径收敛令（骨架→主字段→可解析即达可交付态→校验器→增益层，
+  增益层仅剩 ≥40% 预算才跑，预算告急即定稿写 limits）；零依赖交付链
+  （python-pptx 缺失 → **立即**走 pptx_minimal.py 纯 stdlib 可编辑 pptx，
+  不 import pptx、不 pip install——评测沙箱无 pip → 手写 HTML → 纯文本纲要，
+  一切失败也必交 result.json）；所有脚本退出码恒 0（自检失败冒泡进 status，
+  不崩 harness）；预算熔断 48 请求/700 秒。
+- **效率**：提取、基线、规划、适配、审计、机检、导出、自检、汇总全部脚本化
+  （模型调用仅在 IR/plan 决策点，48 请求/700 秒熔断内收口）；改一处
+  （IR/config/plan）即确定性复跑整链，同一输入必得同一版式（可复跑性即复核性）。
 - **示例与自检**：`example/` 给出可复现的最小全链路（合成材料，
   **示例，非正式案例答案**）：目标模板（真实母版/版式）+ 含被拉伸旧图的
   起始 deck + 合成论文 → 适配 deck + 逐页审计 + 机检三元组 + 数字回证 +
