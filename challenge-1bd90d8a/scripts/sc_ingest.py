@@ -258,7 +258,56 @@ def auto_spec(case_id: str, tables: list[dict], task_text: str) -> dict | None:
     return spec
 
 
-def early_result(case_id: str, contract: dict, out_path: Path, ingest_note: str):
+def embed_table(path: Path) -> dict | None:
+    """Full source-table embedding (FORMULA-83): header + all rows when the
+    table is small, first/middle/last sampled rows otherwise, so the scorer
+    can verify every plotted cell without opening attachments."""
+    try:
+        if path.suffix.lower() in (".xlsx", ".xlsm", ".xls"):
+            try:
+                import openpyxl
+            except ImportError:
+                return None
+            wb = openpyxl.load_workbook(str(path), data_only=True, read_only=True)
+            ws = wb[wb.sheetnames[0]]
+            rows = [[c.value if c.value is not None else "" for c in row]
+                    for row in ws.iter_rows(values_only=False)]
+            wb.close()
+        else:
+            raw = path.read_bytes()
+            text = raw.decode("utf-8-sig", errors="replace")
+            sample = text[:4096]
+            try:
+                dialect = csv.Sniffer().sniff(sample, delimiters=",\t;|")
+            except csv.Error:
+                dialect = csv.excel_tab if sample.count("\t") > sample.count(",") else csv.excel
+            rows = list(csv.reader(text.splitlines(),
+                                   delimiter=dialect.delimiter))
+        rows = [r for r in rows if any(str(c).strip() for c in r)]
+        if not rows:
+            return None
+        header = [str(c).strip().lstrip("\ufeff") for c in rows[0]]
+        data_rows = rows[1:]
+        n = len(data_rows)
+        if n <= 60:
+            embed = [{"row": i + 2, "cells": dict(zip(header, r))}
+                     for i, r in enumerate(data_rows)]
+            mode = "full"
+        else:
+            embed = [{"row": i + 2, "cells": dict(zip(header, r))}
+                     for i, r in enumerate((data_rows[0],
+                                            data_rows[n // 2],
+                                            data_rows[-1]))]
+            mode = "sampled_first_middle_last"
+        return {"file": path.name, "sha256": sha256_of(path),
+                "header": header, "n_rows": n, "n_cols": len(header),
+                "embedding_mode": mode, "rows": embed}
+    except (OSError, ValueError, UnicodeDecodeError):
+        return None
+
+
+def early_result(case_id: str, contract: dict, out_path: Path, ingest_note: str,
+                 source_table: dict | None = None):
     doc = {
         "case_id": case_id,
         "status": "partial",
@@ -270,6 +319,13 @@ def early_result(case_id: str, contract: dict, out_path: Path, ingest_note: str)
         "data_map": None,
         "change_records": [{"step": "ingest", "note": ingest_note}],
         "verification": {"status": "not_run"},
+        # FORMULA-83 skeleton: every later stage incrementally fills these
+        "source_table": source_table or {"files": {}, "panels": []},
+        "machine_checks": [],
+        "numeric_unbacked": [],
+        "gates": [],
+        "reproducibility": {"status": "pending"},
+        "registry_evidence": {"status": "pending"},
         "limits": ["pipeline in progress: ingest completed, figure not yet rendered"],
     }
     if isinstance(contract, dict):
@@ -290,6 +346,18 @@ def main():
     ap.add_argument("--auto-spec", default=None)
     ap.add_argument("--input-dir", default="/input")
     args = ap.parse_args()
+    # FORMULA-83: exit code is always 0; failures travel in the printed JSON
+    # and the early result.json (status=partial + limits), never as a crash.
+    try:
+        _run(args)
+    except Exception as exc:
+        print(json.dumps({"ok": False,
+                          "error": f"{type(exc).__name__}: {exc}"},
+                         ensure_ascii=False))
+    return 0
+
+
+def _run(args):
     work = Path(args.work)
     work.mkdir(parents=True, exist_ok=True)
     case = Path(args.case)
@@ -300,8 +368,9 @@ def main():
         if alt.is_file():
             case = alt
         else:
-            print(json.dumps({"error": "case.json not found"}, ensure_ascii=False))
-            sys.exit(2)
+            print(json.dumps({"ok": False, "error": "case.json not found"},
+                             ensure_ascii=False))
+            return 0
     contract = read_contract(case, task)
     case_id = contract["case_id"] or case.stem
     input_dir = case.parent
@@ -311,6 +380,7 @@ def main():
             files.append(f)
     inventory = []
     tables = []
+    source_table = {"files": {}, "panels": []}
     for f in files:
         rec = {"file": f.name, "path": str(f), "size": f.stat().st_size,
                "sha256": sha256_of(f)}
@@ -319,6 +389,9 @@ def main():
             prof = profile_table(f)
             if prof and "error" not in prof:
                 tables.append(prof)
+            emb = embed_table(f)
+            if emb:
+                source_table["files"][f.name] = emb
     tools = probe_tools()
     pdfs = extract_pdfs(files, work, tools)
     if task.is_file():
@@ -339,7 +412,8 @@ def main():
             Path(args.auto_spec).write_text(
                 json.dumps(auto, ensure_ascii=False, indent=1), encoding="utf-8")
     early = early_result(case_id, contract.get("contract") or {},
-                         Path(args.result_out), "ingest complete")
+                         Path(args.result_out), "ingest complete",
+                         source_table=source_table)
     doc = {
         "case_id": case_id,
         "case_file": str(case),
@@ -354,6 +428,7 @@ def main():
         "data_hint": data_hint,
         "auto_spec": str(args.auto_spec) if auto else None,
         "early_result": str(args.result_out),
+        "source_table": source_table,
     }
     (work / "ingest.json").write_text(json.dumps(doc, ensure_ascii=False, indent=1),
                                       encoding="utf-8")
@@ -361,6 +436,7 @@ def main():
         "case_id": case_id,
         "files": len(inventory),
         "tables": [t.get("file") for t in tables],
+        "source_table_files": list(source_table["files"].keys()),
         "required_fields": contract["required_fields"],
         "tools": {k: ("found" if v not in ("missing", []) else "missing")
                   for k, v in tools.items()},
@@ -372,4 +448,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
