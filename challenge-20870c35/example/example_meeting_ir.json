@@ -1,0 +1,69 @@
+{
+  "schema": "briefing_ir/1.0",
+  "case_id": "example_meeting",
+  "source_id": "example_meeting.md",
+  "title": "低温下钙钛矿电池开路电压损失的来源（组会汇报）",
+  "objective": {
+    "text": "分离界面缺陷与体相离子迁移两类因素对开路电压损失的贡献",
+    "evidence": {"quote": "目标是分离界面缺陷与体相离子迁移两类因素对开路电压损失的贡献。", "source_loc": "example_meeting.md:研究目标"}
+  },
+  "methods": [
+    {"id": "m1", "label": "器件制备", "claim": "两步旋涂法制备 n-i-p 结构钙钛矿电池，共 24 片有效器件",
+     "detail": "活性层组分为 FA0.85MA0.15PbI3",
+     "evidence": {"quote": "采用两步旋涂法制备 n-i-p 结构钙钛矿电池，活性层组分为 FA0.85MA0.15PbI3，共制备 24 片有效器件。", "source_loc": "example_meeting.md:方法 m1"}},
+    {"id": "m2", "label": "低温测试", "claim": "从 298 K 逐步降温至 240 K，每 20 K 测量电流-电压曲线与电化学阻抗谱",
+     "detail": "",
+     "evidence": {"quote": "将器件置于恒温箱中，从 298 K 逐步降温至 240 K，每 20 K 测量一次电流-电压曲线与电化学阻抗谱。", "source_loc": "example_meeting.md:方法 m2"}},
+    {"id": "m3", "label": "等效电路分析", "claim": "用等效电路拟合阻抗谱，分离串联电阻、复合电阻与电容",
+     "detail": "",
+     "evidence": {"quote": "用等效电路拟合阻抗谱，分离串联电阻、复合电阻与电容三个参数。", "source_loc": "example_meeting.md:方法 m3"}}
+  ],
+  "results": [
+    {"id": "r1", "claim": "温度从 298 K 降至 240 K 时，开路电压损失平均增加 45 mV", "value": "45 mV",
+     "figures": ["fig1"], "tables": [],
+     "strength": "direct",
+     "evidence": {"quote": "温度从 298 K 降至 240 K 时，开路电压损失平均增加 45 mV。", "source_loc": "example_meeting.md:结果 r1"}},
+    {"id": "r2", "claim": "界面复合电阻随温度下降明显减小，体相串联电阻变化小于 5%", "value": "<5%",
+     "figures": ["fig2"], "tables": [],
+     "strength": "direct",
+     "evidence": {"quote": "阻抗谱拟合显示界面复合电阻随温度下降明显减小，而体相串联电阻变化小于 5%。", "source_loc": "example_meeting.md:结果 r2"}},
+    {"id": "r3", "claim": "240 K 时器件效率中位数从 21.3% 降至 18.1%", "value": "21.3%→18.1%",
+     "figures": [], "tables": ["tab1"],
+     "strength": "direct",
+     "evidence": {"quote": "240 K 时器件效率中位数从 21.3% 降至 18.1%。", "source_loc": "example_meeting.md:结果 r3"}},
+    {"id": "r4", "claim": "部分器件在低温下电流-电压曲线出现迟滞增大", "value": "",
+     "figures": [], "tables": [],
+     "strength": "indirect",
+     "evidence": {"quote": "在部分器件中观察到低温下电流-电压曲线出现迟滞增大。", "source_loc": "example_meeting.md:结果 r4"}}
+  ],
+  "limits": [
+    {"id": "l1", "text": "降温速率为 0.5 K/min，未考察更快降温速率下的行为",
+     "evidence": {"quote": "降温速率为 0.5 K/min，未考察更快降温速率下的行为。", "source_loc": "example_meeting.md:局限 l1"}},
+    {"id": "l2", "text": "等效电路模型假设单一复合通道，实际界面可能包含多种缺陷态",
+     "evidence": {"quote": "等效电路模型假设单一复合通道，实际界面可能包含多种缺陷态。", "source_loc": "example_meeting.md:局限 l2"}}
+  ],
+  "conclusions": [
+    {"id": "c1", "claim": "界面复合增强是低温开路电压损失的主要来源",
+     "strength": "direct",
+     "evidence": {"quote": "界面复合增强是低温开路电压损失的主要来源。", "source_loc": "example_meeting.md:结论 c1"}},
+    {"id": "c2", "claim": "体相离子迁移在本温度区间内对损失的贡献有限",
+     "strength": "indirect",
+     "evidence": {"quote": "体相离子迁移在本温度区间内对损失的贡献有限。", "source_loc": "example_meeting.md:结论 c2"}}
+  ],
+  "figures": [
+    {"id": "fig1", "caption": "不同温度下的开路电压损失箱线图（第 3 页）", "source_loc": "example_meeting.md:图与表 fig1"},
+    {"id": "fig2", "caption": "复合电阻与串联电阻随温度的变化曲线（第 4 页）", "source_loc": "example_meeting.md:图与表 fig2"}
+  ],
+  "tables": [
+    {"id": "tab1", "caption": "298 K 与 240 K 下 24 片器件的效率统计（第 5 页）", "source_loc": "example_meeting.md:图与表 tab1"}
+  ],
+  "terms": [
+    {"term": "开路电压损失", "explain": "光照下理想开路电压与实测值之差",
+     "evidence": {"quote": "开路电压损失：光照下理想开路电压与实测值之差。", "source_loc": "example_meeting.md:术语 t1"}},
+    {"term": "迟滞", "explain": "正反扫电流-电压曲线不重合的现象",
+     "evidence": {"quote": "迟滞：正反扫电流-电压曲线不重合的现象。", "source_loc": "example_meeting.md:术语 t2"}}
+  ],
+  "qa_extra": [
+    {"question": "低温测试为什么要测阻抗谱？", "answer": "阻抗谱可以分离复合电阻与串联电阻，从而区分界面与体相贡献（见方法 m2/m3）。", "page_ref": 0}
+  ]
+}
