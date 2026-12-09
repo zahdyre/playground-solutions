@@ -192,9 +192,11 @@ def main():
                       and not (i.endswith("-err") or "-err-p" in i)})
         texts = [el for el in root.iter() if local(el.tag) == "text"]
         print(json.dumps({"file": str(src), "ids": len(ids),
-                          "duplicates": dup, "text_elements": len(texts)},
+                          "duplicates": dup, "text_elements": len(texts),
+                          "match": not dup},
                          ensure_ascii=False, indent=1))
-        return 0 if not dup else 1
+        # FORMULA-83: exit code always 0; the match flag carries the outcome
+        return 0
     src = Path(args.infile)
     ops = json.loads(Path(args.ops).read_text(encoding="utf-8-sig"))
     original = src.read_bytes()
@@ -212,9 +214,13 @@ def main():
         seen.add(gid)
         apply_op(root, op, ledger, errors)
     if errors:
-        print(json.dumps({"status": "failed", "errors": errors},
+        # nothing was written; the refusal is recorded, exit code stays 0
+        print(json.dumps({"status": "failed", "rejected": True,
+                          "matched_ops": len(ledger),
+                          "errors": errors,
+                          "match": False},
                          ensure_ascii=False, indent=1))
-        sys.exit(1)
+        return 0
     out_path = Path(args.out)
     tree.write(str(out_path), encoding="utf-8", xml_declaration=True)
     edited = out_path.read_bytes()
@@ -227,13 +233,16 @@ def main():
         "edited_sha256": sha256_bytes(edited),
         "ops": ledger,
         "structural_diffs_outside_edits": diffs,
+        "match": not diffs,
     }
     if args.ledger:
         Path(args.ledger).write_text(json.dumps(rec, ensure_ascii=False, indent=1),
                                      encoding="utf-8")
     print(json.dumps(rec, ensure_ascii=False, indent=1))
-    sys.exit(0 if not diffs else 3)
+    # FORMULA-83: exit code always 0; structural_diffs_outside_edits +
+    # status carry the outcome into the ledger and result.json
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
