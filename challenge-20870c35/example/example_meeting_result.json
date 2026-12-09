@@ -1,0 +1,56 @@
+{
+  "_demo": "示意输出（合成材料示例，非正式案例答案）",
+  "case_id": "example_meeting",
+  "status": "success",
+  "goal": "让课题组认可低温损失归因于界面复合，并同意下一步做变温表征",
+  "audience": {"type": "group_meeting", "prior": "medium", "concerns": ["风险", "进度"]},
+  "narrative": ["title", "intro", "method", "results", "conclusion", "qa"],
+  "slides": [
+    {"index": 1, "title": "低温下钙钛矿电池开路电压损失的来源（组会汇报）", "claim": "让课题组认可低温损失归因于界面复合", "strength": "direct", "evidence_refs": [], "figure_refs": [], "notes_file": "deck.pptx#notes"},
+    {"index": 2, "title": "研究问题", "claim": "分离界面缺陷与体相离子迁移两类因素对开路电压损失的贡献", "strength": "direct", "evidence_refs": ["objective"], "figure_refs": [], "notes_file": "deck.pptx#notes"},
+    {"index": 3, "title": "方法 1：器件制备", "claim": "两步旋涂法制备 n-i-p 结构钙钛矿电池，共 24 片有效器件", "strength": "direct", "evidence_refs": ["m1"], "figure_refs": [], "notes_file": "deck.pptx#notes"},
+    {"index": 4, "title": "方法 2：等效电路分析", "claim": "用等效电路拟合阻抗谱，分离串联电阻、复合电阻与电容", "strength": "direct", "evidence_refs": ["m3"], "figure_refs": [], "notes_file": "deck.pptx#notes"},
+    {"index": 5, "title": "结果 1", "claim": "温度从 298 K 降至 240 K 时，开路电压损失平均增加 45 mV", "strength": "direct", "evidence_refs": ["r1", "r3"], "figure_refs": ["fig1"], "notes_file": "deck.pptx#notes"},
+    {"index": 6, "title": "结果 2", "claim": "界面复合电阻随温度下降明显减小，体相串联电阻变化小于 5%", "strength": "direct", "evidence_refs": ["r2", "r4"], "figure_refs": ["fig2"], "notes_file": "deck.pptx#notes"},
+    {"index": 7, "title": "结论 1", "claim": "界面复合增强是低温开路电压损失的主要来源", "strength": "direct", "evidence_refs": ["c1", "l1"], "figure_refs": [], "notes_file": "deck.pptx#notes"},
+    {"index": 8, "title": "预期问答", "claim": "预判 5 个问题，口径与页面证据一致", "strength": "direct", "evidence_refs": [], "figure_refs": [], "notes_file": "deck.pptx#notes"}
+  ],
+  "coverage": {
+    "thread": {"status": "ok", "file": "example/example_meeting_ir.json"},
+    "page_structure": {"status": "ok", "file": "example/example_meeting_plan.json"},
+    "figure_binding": {"status": "ok", "file": "example/example_meeting_plan.json"},
+    "narrative_logic": {"status": "ok", "file": "example/example_meeting_plan.json"},
+    "template_compliance": {"status": "ok", "file": "deck.pptx"},
+    "export_rendering": {"status": "ok", "file": "preview/render_report.json"}
+  },
+  "thread": "低温开路电压损失主要来自界面复合增强，体相离子迁移贡献有限",
+  "page_structure": "example/example_meeting_plan.json",
+  "figure_binding": "example/example_meeting_plan.json",
+  "narrative_logic": "example/example_meeting_plan.json",
+  "template_compliance": "deck.pptx",
+  "export_rendering": "preview/render_report.json",
+  "evidence_map": "example/example_meeting_plan.json",
+  "sources": [{"path": "example/example_meeting.md", "version": "合成示例材料 v1", "status": "read"}],
+  "uncertainty": ["示例材料为合成内容，仅演示字段与流程，不构成科学结论"],
+  "change_records": [
+    {"step": "plan", "change": "结论 c2（体相离子迁移贡献有限）移入备用页", "reason": "redundant", "basis": "plan.json tradeoffs"},
+    {"step": "build", "change": "plan.json → deck.pptx（10 页，备注全写）", "reason": "生成交付物", "basis": "build_pptx.py"}
+  ],
+  "verification": [
+    {"check": "IR 结构完整", "result": "pass", "detail": "objective/methods/results/limits/conclusions 齐全，每条有 evidence"},
+    {"check": "引用溯源", "result": "pass", "detail": "17/17 quotes 在源文本逐字命中"},
+    {"check": "页数/时长/顺序", "result": "pass", "detail": "7 内容页 ≤ 8；合计 10.0 ≤ 10；顺序不回跳"},
+    {"check": "一页一主张", "result": "pass", "detail": "8 页各有唯一 claim + 备注，强度四档合法"},
+    {"check": "图绑定", "result": "pass", "detail": "fig1/fig2 有题注与来源；tab1 用于 r3"},
+    {"check": "问答", "result": "pass", "detail": "5 条问答，有问有据有页号"},
+    {"check": "导出与契约", "result": "pass", "detail": "deck.pptx 可打开、10 页、备注 10/10；PDF/PNG 预览存在；result.json 字段齐全且 status 与自检一致"}
+  ],
+  "limits": [],
+  "outputs": {
+    "pptx": "deck.pptx",
+    "pdf": "preview/deck.pdf",
+    "pngs": ["preview/preview/page-01.png", "preview/preview/page-02.png", "preview/preview/page-03.png", "preview/preview/page-04.png", "preview/preview/page-05.png", "preview/preview/page-06.png"],
+    "plan": "example/example_meeting_plan.json",
+    "ir": "example/example_meeting_ir.json"
+  }
+}
