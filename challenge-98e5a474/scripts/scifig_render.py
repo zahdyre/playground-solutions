@@ -231,7 +231,8 @@ def to_long(panel, src, ctx):
                     "size_value": _extra(r, src, m.get("size")),
                     "color_value": _extra(r, src, m.get("color")),
                     "source": {"file": src["file"], "row": r["_row"], "inline": src["inline"],
-                               "columns": cols, "n_column": ncol}})
+                               "columns": cols, "n_column": ncol,
+                               "quote": r.get("_quote")}})
     else:
         if not m.get("y"):
             raise C.ScifigError("panel %s: mapping.y (value column) is required" % pid)
@@ -255,7 +256,8 @@ def to_long(panel, src, ctx):
                 "size_value": _extra(r, src, m.get("size")),
                 "color_value": _extra(r, src, m.get("color")),
                 "source": {"file": src["file"], "row": r["_row"], "inline": src["inline"],
-                           "columns": cols, "n_column": ncol}})
+                           "columns": cols, "n_column": ncol,
+                           "quote": r.get("_quote")}})
     kept = []
     for r in recs:
         if r["flag"] in ("ok", "censored"):
