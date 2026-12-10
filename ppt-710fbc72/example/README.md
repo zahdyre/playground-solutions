@@ -1,108 +1,58 @@
-# example — slide-adapt 最小调用示例（示例，非正式案例答案）
+# example — 一次真实跑通的适配（**示例，非正式案例答案**）
 
-本目录的 `example_paper.md` 是**合成科研材料（虚构内容）**，`example_case.json`
-/`example_config.json`/`example_ir.json` 是配套的最小接口示例。它们只用于说明
-「模板+起始 deck+材料 → 适配后 deck + 证据映射 + 导出件」的完整调用流程，
-**不冒充任何正式案例的答案**。
+这里的所有产物都由本包的 `scripts/deck.py` 在 **替身输入** 上真实跑出，不是任何官方案例的答案，也不含官方模板/材料：
 
-## 可复现命令（容器内 /skills/weekly-skill，本地用 scripts/ 同路径）
+- 模板：`deckkit/fixtures/template.pptx`（16:9，1 master + 3 版式：Title Slide / Title and Content / Two Content，主题 ea 微软雅黑）
+- 起始 deck：`deckkit/fixtures/start.pptx`（8 页业务回顾，1 张 800×450 图，8 条备注，其中 2 页双栏、1 处 `a:br` 竖排）
+- 内容：虚构的「工程效能平台 · 2026 年度回顾」，9 页 / 10 分钟
+
+两个 fixture 都在提交包**之外**（`deckkit/fixtures/`），包内只有纯文本。
+
+## 复现（4 条命令）
 
 ```bash
-cd /app
-# 0) 生成示例输入（运行时产物，二进制不进提交包）
-python3 /skills/weekly-skill/example/make_example_inputs.py --out-dir /app/work/demo/example_gen
-# 1) 材料提取
-python3 /skills/weekly-skill/scripts/pdf_extract.py /skills/weekly-skill/example/example_paper.md \
-    --out /app/work/demo/sources
-# 2) 模板 + 起始 deck 基线
-python3 /skills/weekly-skill/scripts/template_inspect.py /app/work/demo/example_gen/target_template.pptx \
-    --out /app/work/demo/template_report.json
-python3 /skills/weekly-skill/scripts/template_inspect.py /app/work/demo/example_gen/start_deck_demo.pptx \
-    --out /app/work/demo/startdeck_report.json
-# 3) 示例图片就位（合成数据图）
-mkdir -p /app/work/demo/sources/figures
-cp /app/work/demo/example_gen/figures/fig1.png /app/work/demo/example_gen/figures/fig2.png /app/work/demo/sources/figures/
-# 4) 规划
-python3 /skills/weekly-skill/scripts/plan_deck.py \
-    --ir /skills/weekly-skill/example/example_ir.json \
-    --config /skills/weekly-skill/example/example_config.json \
-    --out /app/work/demo/plan.json --md /app/work/demo/plan.md
-# 5) 适配生成（输出从模板打开；起始 deck 图片导出并等比重放）
-python3 /skills/weekly-skill/scripts/adapt_deck.py --plan /app/work/demo/plan.json \
-    --template /app/work/demo/example_gen/target_template.pptx \
-    --start-deck /app/work/demo/example_gen/start_deck_demo.pptx \
-    --images /app/work/demo/sources --font auto \
-    --footer-text "合成示例 · 示例，非正式案例答案" \
-    --out /app/output/demo/deck.pptx --report /app/work/demo/adapt_report.json
-# 6) 逐页批量一致性审计 + 机检三元组 + 基线对照
-python3 /skills/weekly-skill/scripts/audit_deck.py \
-    --deck /app/output/demo/deck.pptx --template /app/work/demo/example_gen/target_template.pptx \
-    --template-report /app/work/demo/template_report.json \
-    --adapt-report /app/work/demo/adapt_report.json \
-    --plan /app/work/demo/plan.json --out /app/work/demo/audit_report.json
-python3 /skills/weekly-skill/scripts/fit_audit.py \
-    --deck /app/output/demo/deck.pptx --template /app/work/demo/example_gen/target_template.pptx \
-    --template-report /app/work/demo/template_report.json \
-    --adapt-report /app/work/demo/adapt_report.json \
-    --plan /app/work/demo/plan.json --audit-report /app/work/demo/audit_report.json \
-    --baseline-report /app/work/demo/startdeck_report.json \
-    --out /app/work/demo/fit_audit.json
-python3 /skills/weekly-skill/scripts/gain_evidence.py \
-    --deck /app/output/demo/deck.pptx \
-    --baseline-report /app/work/demo/startdeck_report.json \
-    --audit-report /app/work/demo/audit_report.json \
-    --fit-audit /app/work/demo/fit_audit.json \
-    --verify-report /app/work/demo/verify_report.json \
-    --out /app/work/demo/registry_evidence.json
-# 7) 导出预览
-python3 /skills/weekly-skill/scripts/render_preview.py /app/output/demo/deck.pptx \
-    --out-dir /app/output/demo/preview
-# 8) 自检 + 结果（verify 退出码恒 0，fail 冒泡进 result.json status）
-python3 /skills/weekly-skill/scripts/verify.py \
-    --ir /skills/weekly-skill/example/example_ir.json --plan /app/work/demo/plan.json \
-    --deck /app/output/demo/deck.pptx --sources /app/work/demo/sources \
-    --artifacts /app/output/demo/preview \
-    --template-report /app/work/demo/template_report.json \
-    --adapt-report /app/work/demo/adapt_report.json \
-    --audit-report /app/work/demo/audit_report.json \
-    --fit-audit /app/work/demo/fit_audit.json \
-    --gain-evidence /app/work/demo/registry_evidence.json \
-    --contract /skills/weekly-skill/example/example_case.json \
-    --report /app/work/demo/verify_report.json
-python3 /skills/weekly-skill/scripts/compose_result.py \
-    --case /skills/weekly-skill/example/example_case.json \
-    --ir /skills/weekly-skill/example/example_ir.json --plan /app/work/demo/plan.json \
-    --verify /app/work/demo/verify_report.json \
-    --render-report /app/output/demo/preview/render_report.json \
-    --deck /app/output/demo/deck.pptx \
-    --adapt-report /app/work/demo/adapt_report.json \
-    --audit-report /app/work/demo/audit_report.json \
-    --fit-audit /app/work/demo/fit_audit.json \
-    --gain-evidence /app/work/demo/registry_evidence.json \
-    --template-report /app/work/demo/template_report.json \
-    --sources-dir /app/work/demo/sources \
-    --evidence-map-out /app/output/demo/evidence_map.json \
-    --out /app/output/result.json
+cd <package>
+python3 example/make_example_images.py --out-dir example/img     # 生成两张占位图（800×450 / 600×900）
+python3 scripts/deck.py build --template ../deckkit/fixtures/template.pptx \
+        --plan example/example_plan.json -o example/deck.pptx
+python3 scripts/deck.py audit --pptx example/deck.pptx --template ../deckkit/fixtures/template.pptx \
+        --plan example/example_plan.json --max-slides 9 \
+        --start-deck ../deckkit/fixtures/start.pptx --source ../deckkit/fixtures/start.pptx \
+        --json example/audit.json
+python3 scripts/deck.py verify --pptx example/deck.pptx --plan example/example_plan.json \
+        --template ../deckkit/fixtures/template.pptx --json example/verify.json
 ```
 
-## 期望的可核对结果
+（`example/img/` 是运行期生成物，不要提交。`../deckkit/fixtures/` 是本地验证用的替身输入——16:9 模板 + 8 页旧稿——不随包提供；换成任意模板/旧稿，只要改 `--template`/`--start-deck` 与 plan 里的版式名即可。）
 
-- `template_report.json`：模板母版/版式/占位符/主题 sha256 基线。
-- `startdeck_report.json`：旧稿第 4 页图片 `distorted=true`
-  （box_aspect=2.0 ≠ 真实纵横比 1.667）——被拉伸的旧图。
-- `adapt_report.json`：逐页版式/占位符/字号/图适配参数（含旧图纠正）与截断。
-- `audit_report.json`：`all_pages_audited=true`，每一页都有审计行，无 fail。
-- `fit_audit.json`：逐页机检三元组 {item, template_value, applied, match} +
-  闸门四态 gates + 整册一致性对账 summary（fit_match_rate）。
-- `registry_evidence.json`：基线（起始 deck：distorted 旧图、无逐页审计）
-  vs Skill 产出（0 变形图、all_pages_audited、版式全部来自模板）的机器对照。
-- `verify_report.json`：引用逐字溯源 + **数字逐字回证**（numeric_unbacked
-  为空）+ 机检/增益证据齐备性检查；**退出码恒 0**。
-- `deck.pptx`：从目标模板生成（母版/版式/主题继承自模板），可打开可编辑；
-  fig1/fig2 按真实纵横比 contain 放入版心；旧稿被拉伸的图片由脚本自动导出
-  为 `deckfig-4-0.png`（`deck_pictures_migrated`），plan 中以该 id 引用时即按
-  真实纵横比重放纠正，本示例将其记录进 tradeoffs 备问。
-- `evidence_map.json` + `result.json`：每页证据引用（quote+source_loc）、
-  coverage 六要素、output_contract 字段镜像，并**全量内嵌** template_rule_map
-  （逐页四元组）/slides（逐页证据+备注+图）/machine_checks/consistency_check/
-  fit_audit/numeric_unbacked/registry_evidence/gates；status 由自检决定。
+## 文件
+
+| 文件 | 说明 |
+|---|---|
+| `example_plan.json` | 9 页页计划（真实输入）：3 种版式都用、2 页图片、1 页双栏、逐页 `migrated_from`、2 条 tradeoffs |
+| `example_result.json` | 同一次运行的 `result.json`，**路径已归一化**为运行时布局（`/input`、`/app/work`、`/app/output`），计数/verdict/status 未改 |
+| `make_example_images.py` | 纯标准库 PNG 生成器（两张占位图），保证示例在无二进制包内可复现 |
+| `README.md` | 本文件 |
+
+可编辑的 `deck.pptx`、`preview/deck.pdf`、`slide01..09.png`、`audit.json`、`verify.json` 都是二进制或运行期产物，**按提交包规则不随包提供**；跑上面的命令即可得到。
+
+## 这次运行的真实数字
+
+| 阶段 | 结果 |
+|---|---|
+| build | 9 页、2 图、9 条备注、0 警告、`template_preserved=true`（6 个模板 part sha256 全等） |
+| render | `powerpoint_com`：PDF 9 页 + PNG 9 张（约 11 s，含启动 PowerPoint；build 本身 0.2 s） |
+| PowerPoint COM 打开 | 无需修复（`open_ok=true`，9 页 / 1 设计 / 3 版式 / 9 备注，SaveCopyAs 前后结构一致） |
+| python-pptx 回读（仅本机验证用） | 9 页、13.3333×7.5in、标题 9/9、备注 9/9、图片页 `[3,7]`、45 个 run 中 43 个字号为继承 `None` |
+| audit | 115 项 = 12×9 + 7；`enforced=101, matched=101, failed=0, skipped=14`，`verdict=pass` |
+| verify | 结构 12/12 + plan 36/36 |
+| result | `status=complete`，`contract_unresolved=[]`，`limits=[]` |
+
+**复跑校验**：`example_result.json` 的 `deliverable.sha256` 是 `182c33eb5da956cf698c529325fdfd0fa61cdad9ae699f58029f671f80b54120`（42311 B）。按上面 4 条命令重新 build，产物与它**逐字节相同**（zip 时间戳固定为 1980-01-01，同一 plan 两次构建 sha256 一致）。
+
+## 与「理想形态」的偏差（如实记录）
+
+1. **2 个题注 run 显式 14pt**：模板没有题注样式，题注作为 body 末段时必须写死字号（14pt = `round(32×0.45/2)×2`，在 12–18 区间内）；其余 43 个 run 全部继承。
+2. **PDF/PNG 依赖本机 PowerPoint**：容器内没有 soffice/PowerPoint 时 render 记 `no_renderer`，`result.status` 仍是 `complete` 但会写 `limits`——这是环境限制，不是交付失败。
+3. **路径归一化**：`example_result.json` 里的路径按平台布局重写，sha256 与字节数是真实值，但本地路径不同。
+4. **内容虚构**：所有数字都是示例数据，页面已标注「示意图」的地方不是真实统计。
