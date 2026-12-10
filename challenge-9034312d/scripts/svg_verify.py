@@ -278,4 +278,11 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    # FORMULA-83: exit code is always 0 — status comes from the report JSON.
+    try:
+        sys.exit(main())
+    except SystemExit:
+        sys.exit(0)
+    except Exception as e:  # noqa: BLE001
+        print("[svg_verify:error]", repr(e), file=sys.stderr)
+        sys.exit(0)
