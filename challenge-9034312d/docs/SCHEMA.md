@@ -1,15 +1,19 @@
-# 中间表示（IR）Schema v3.0
+# 中间表示（IR）Schema v3.1
 
 IR 是材料与图稿之间的唯一中间层：Agent **按本 schema 直接写出 IR JSON**
-（模型直出，1 次调用）；`render.py`（确定性渲染）、`verify.py`（独立自检，
-四态闸门 + 数字逐字回证）、`svg_verify.py`（SVG 机检三元组）、
-`gain_evidence.py`（基线 vs Skill 增益证据）都是可选加速器。IR 同时写入
-`<metadata>` 内嵌在 SVG 中，保证「图 → 数据 → 材料」可双向复核。
+（模型直出，1 次调用）；`render.py`（确定性渲染 + `extract` 子命令做 PDF
+提取）、`verify.py`（独立自检，四态闸门 + 数字逐字回证，`--embed-result`
+一行内嵌 result.json）、`svg_verify.py`（SVG 机检三元组）、
+`gain_evidence.py`（基线 vs Skill 增益证据，预算 ≥40% 可选）都是可选
+加速器。IR 同时写入 `<metadata>` 内嵌在 SVG 中，保证「图 → 数据 → 材料」
+可双向复核。
 
-v3.0 新增：evidence 统一为 `{quote, source_loc}`；关系
-`evidence_quality:"inferred"`（不明连接虚线 + uncertainty 登记）；content_map
-规范（≤30 字逐字证据，整份内嵌 result.json）；Validation 闸门四态；数字逐字
-回证（numeric_unbacked）。
+v3.1 新增：装置图规范卡（图元编号顺序/箭头纪律/图例位置/单次绘制/文字不
+压线）+ 图稿三步自查（实体可回源/方向可回源/编号与图例双向一致）；四态与
+三元组细则见 docs/CHECKLIST.md。v3.0 保留：evidence 统一为
+`{quote, source_loc}`；关系 `evidence_quality:"inferred"`（不明连接虚线 +
+uncertainty 登记）；content_map 规范（≤30 字逐字证据，整份内嵌 result.json）；
+闸门四态；数字逐字回证（numeric_unbacked）。
 
 ## 顶层结构
 
@@ -177,6 +181,24 @@ v3.0 新增：evidence 统一为 `{quote, source_loc}`；关系
 规则：凡 content_map 中找不到证据条目的元素一律不画；数字必须出现在摘录里
 （数字逐字回证）；`svg_verify.py --map` 机械检查 content_map ↔ SVG id 双向一致。
 
+## 装置图规范卡（v3.1；IR 与模型直写 SVG 都必须遵守）
+
+1. **图元编号顺序**：编号按左上→右下排列，同图唯一；正文与图例引用同一编号。
+2. **箭头只在流向或指示方向时使用**：无流向的连接用无箭头线；禁用装饰箭头
+   （IR 中 `style.arrow` 只对 material_flow/energy_flow/signal_flow/
+   sequence/loop_back 取 true）。
+3. **图例不遮数据区**：图例放图区外或空白角，不压实体/连线/图表数据
+   （render.py 自动把图例放在画布底部条带，不覆盖数据区）。
+4. **同一实体只画一次**：复用处以编号引用（如「同①」），IR 中每个实体只有
+   一个节点；不得为同一部件建多个实体。
+5. **文字不压线**：标注文字与连线/边框保持间距（render.py 自动留行距；
+   模型直写时人工检查）。
+
+**图稿三步自查**（交付前，任一不过 → 改 IR 重来 ≤2 轮）：
+①实体可回源（content_map 每条元素指回材料原文）；②方向可回源（每条箭头
+from→to 有依据，未明示的一律 `evidence_quality:"inferred"` 虚线 + uncertainty
+登记）；③编号与图例双向一致（图内编号/样式 ↔ 图例/正文一一对应）。
+
 ## 交付 SVG 约定（模型直写时也必须遵守，保证 verify.py / svg_verify.py 可检查）
 
 - 分层组 id：非图表用 `layer-frame / layer-relations / layer-entities /
@@ -192,4 +214,6 @@ v3.0 新增：evidence 统一为 `{quote, source_loc}`；关系
 
 每条检查登记 state：`enforced`（真跑了且有数据）/ `skipped_not_provided`
 （输入未提供该节）/ `not_found`（所需文件不存在）/ `unreadable`（文件在但
-解析不了）。没跑 ≠ 通过；只有 enforced 且 pass 才算通过。
+解析不了）。没跑 ≠ 通过；只有 enforced 且 pass 才算通过。机检三元组
+{item, template_value, applied, match, state} 与四态细则见
+docs/CHECKLIST.md D1 节。
