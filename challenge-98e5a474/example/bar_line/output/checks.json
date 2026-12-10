@@ -37,12 +37,12 @@
     {
       "id": "axes_window:a",
       "status": "warn",
-      "detail": "axes box in SVG [26.4, 27.9, 95.7, 91.4] differs from the recorded window [26.6, 30.1, 95.4, 88.8]"
+      "detail": "axes box in SVG [26.4, 27.9, 95.7, 92.1] differs from the recorded window [26.6, 30.1, 95.4, 89.1]"
     },
     {
       "id": "data_encoding:a",
       "status": "pass",
-      "detail": "4 marks agree with the source rows (max deviation 4.72e-09 of the axis range)",
+      "detail": "4 marks agree with the source rows (max deviation 3.05e-09 of the axis range)",
       "marks": 4
     },
     {
@@ -76,12 +76,12 @@
     {
       "id": "axes_window:b",
       "status": "warn",
-      "detail": "axes box in SVG [151.4, 27.9, 95.7, 91.4] differs from the recorded window [151.6, 30.1, 95.4, 88.8]"
+      "detail": "axes box in SVG [151.4, 27.9, 95.7, 92.1] differs from the recorded window [151.6, 30.1, 95.4, 89.1]"
     },
     {
       "id": "data_encoding:b",
       "status": "pass",
-      "detail": "8 marks agree with the source rows (max deviation 5.47e-09 of the axis range)",
+      "detail": "8 marks agree with the source rows (max deviation 5.77e-09 of the axis range)",
       "marks": 8
     },
     {
