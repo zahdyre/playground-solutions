@@ -1014,9 +1014,24 @@ def browser_export(svg_path, dest, dpi):
         args = [chrome, "--headless", "--disable-gpu", "--no-sandbox", "--hide-scrollbars",
                 "--allow-file-access-from-files", "--user-data-dir=" + str(Path(root)/"profile")]
         if dest.suffix == ".png":
-            args += ["--force-device-scale-factor=%.5f" % (dpi/96.0),
-                     "--window-size=%d,%d" % (math.ceil(w*MM2PX), math.ceil(h*MM2PX)),
-                     "--screenshot=" + str(dest.resolve())]
+            poppler = shutil.which("pdftoppm")
+            if poppler:
+                preview_pdf = Path(root) / "page.pdf"
+                try:
+                    subprocess.run(args + ["--no-pdf-header-footer",
+                                           "--print-to-pdf=" + str(preview_pdf), page.as_uri()],
+                                   check=True, timeout=60, capture_output=True)
+                    subprocess.run([poppler, "-r", str(dpi), "-png", "-singlefile",
+                                    str(preview_pdf), str(dest.resolve().with_suffix(""))],
+                                   check=True, timeout=60, capture_output=True)
+                    return dest.is_file() and dest.stat().st_size > 128
+                except (OSError, subprocess.SubprocessError):
+                    pass
+            pixels = (math.ceil(w*dpi/25.4), math.ceil(h*dpi/25.4))
+            css = "<style>body{zoom:%f}</style>" % (dpi/96.0)
+            with page.open("a", encoding="utf-8") as html:
+                html.write(css)
+            args += ["--window-size=%d,%d" % pixels, "--screenshot=" + str(dest.resolve())]
         else:
             args += ["--no-pdf-header-footer", "--print-to-pdf=" + str(dest.resolve())]
         try:
