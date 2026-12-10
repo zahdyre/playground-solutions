@@ -319,7 +319,7 @@
       "axes.titlesize": 7,
       "xtick.labelsize": 5,
       "ytick.labelsize": 5,
-      "legend.fontsize": 5,
+      "legend.fontsize": 4.5,
       "axes.linewidth": 0.5,
       "xtick.major.width": 0.5,
       "ytick.major.width": 0.5,
@@ -371,7 +371,7 @@
       "comp_size": 5,
       "edge_size": 4.5,
       "panel_size": 7,
-      "legend_size": 5,
+      "legend_size": 4.5,
       "figure_title_size": 7,
       "watermark_size": 4.5
     },
@@ -413,7 +413,7 @@
       "arrow_scale": 6
     },
     "legend": {
-      "loc": "best",
+      "loc": "upper right",
       "frame": false
     },
     "export": {
