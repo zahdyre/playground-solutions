@@ -183,7 +183,7 @@
       "axes.titlesize": 7,
       "xtick.labelsize": 5,
       "ytick.labelsize": 5,
-      "legend.fontsize": 5,
+      "legend.fontsize": 4.5,
       "axes.linewidth": 0.5,
       "xtick.major.width": 0.5,
       "ytick.major.width": 0.5,
@@ -235,7 +235,7 @@
       "comp_size": 5,
       "edge_size": 4.5,
       "panel_size": 7,
-      "legend_size": 5,
+      "legend_size": 4.5,
       "figure_title_size": 7,
       "watermark_size": 4.5
     },
@@ -277,7 +277,7 @@
       "arrow_scale": 6
     },
     "legend": {
-      "loc": "best",
+      "loc": "upper right",
       "frame": false
     },
     "export": {
@@ -409,7 +409,7 @@
           26.59,
           30.12,
           95.428,
-          88.83
+          89.137
         ],
         "categories": [
           "野生型",
@@ -428,7 +428,7 @@
           26.355781,
           27.931406,
           95.682365,
-          91.428821
+          92.10328200000001
         ]
       },
       "b": {
@@ -517,7 +517,7 @@
           151.608,
           30.12,
           95.428,
-          88.83
+          89.137
         ],
         "categories": null,
         "category_labels": null,
@@ -530,7 +530,7 @@
           151.393927,
           27.931406,
           95.682365,
-          91.428821
+          92.10328200000001
         ]
       }
     }
@@ -1281,7 +1281,7 @@
       "kind": "reproducibility",
       "note": "SVG exports differ between two saves in one run",
       "identical": false,
-      "svg_sha256_without_embedded_map": "222b062ed31ccffb9f7b1b680a5ea715eb56a55b16a1c5f5915d861d64ab2bb9"
+      "svg_sha256_without_embedded_map": "34b1d9eb4af3143421c2283e32aab021118aff417f1b30b2108a14cb13b673b3"
     }
   ],
   "texts": [
@@ -1405,13 +1405,13 @@
       "level": "warn",
       "check": "axes_window:a",
       "panel": null,
-      "message": "axes box in SVG [26.4, 27.9, 95.7, 91.4] differs from the recorded window [26.6, 30.1, 95.4, 88.8]"
+      "message": "axes box in SVG [26.4, 27.9, 95.7, 92.1] differs from the recorded window [26.6, 30.1, 95.4, 89.1]"
     },
     {
       "level": "warn",
       "check": "axes_window:b",
       "panel": null,
-      "message": "axes box in SVG [151.4, 27.9, 95.7, 91.4] differs from the recorded window [151.6, 30.1, 95.4, 88.8]"
+      "message": "axes box in SVG [151.4, 27.9, 95.7, 92.1] differs from the recorded window [151.6, 30.1, 95.4, 89.1]"
     }
   ]
 }
