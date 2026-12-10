@@ -1,6 +1,6 @@
 ---
 name: bio-pathway
-description: "Draw traceable, editable biological mechanism/pathway/chart diagrams (layered SVG + PNG + PDF) directly from case source materials. Model writes everything first (result.json skeleton, entity/relation extraction, relation direction table, SVG); the 3 bundled scripts (render/verify/gain_evidence) are optional accelerators with degradation chains, all exit 0. Hard rules: gene italic / mRNA / protein roman / complex vs family naming; 11 relation kinds with explicit arrow glyphs (activation open arrow, inhibition T-bar, modification circle+P, binding dot, transport crosses compartment, feedback loop with sign); compartment topology (extracellular/membrane/cytosol/nucleus); legend bidirectional; source-preserving redraw with redraw_inventory + edit_log. Every stage incrementally updates result.json, which embeds: full relation direction table (source/kind/target/direction/evidence per relation), five machine checks (element inventory, verbatim text, direction, compartment containment, legend bidirectionality) as {item, template_value, applied, match} tuples, four-state gates (enforced/skipped_not_provided/not_found/unreadable), numeric_unbacked list, and registry_evidence (baseline vs skill run). Circuit breaker 48 requests / 700 s."
+description: "Draw traceable, editable biological mechanism/pathway/chart diagrams (layered SVG + PNG + PDF) directly from case source materials. Model writes everything first (result.json skeleton, entity/relation extraction, relation direction table, SVG); the 3 bundled scripts (render/verify/gain_evidence) are optional accelerators with degradation chains, all exit 0. Hard rules: gene italic / mRNA / protein roman / complex vs family naming; 11 relation kinds with explicit arrow glyphs (activation open arrow, inhibition T-bar, modification circle+P, binding dot, transport crosses compartment, feedback loop with sign); compartment topology (extracellular/membrane/cytosol/nucleus); legend bidirectional; source-preserving redraw with redraw_inventory + edit_log; R8 convention card (gene/mRNA italic, protein roman; arrow only on experimentally evidenced causality; inhibition always T-bar ⊣; closed compartment curves; legend clear of the figure; font size gradient) + three-step self-check (every arrow has evidence / every text traces to source / legend bidirectional). Every stage incrementally updates result.json, which embeds: full relation direction table (source/kind/target/direction/evidence per relation), five machine checks (element inventory, verbatim text, direction, compartment containment, legend bidirectionality) as {item, template_value, applied, match} tuples, four-state gates (enforced/skipped_not_provided/not_found/unreadable), numeric_unbacked list, and registry_evidence (baseline vs skill run). Circuit breaker 48 requests / 700 s."
 ---
 
 # bio-pathway — 生物机制图与通路图 Skill（FORMULA-83 精简版）
@@ -46,8 +46,7 @@ description: "Draw traceable, editable biological mechanism/pathway/chart diagra
 | feedback 反馈 | 回环车道 + ±（− 为 T-bar，品红） | 指回层级更早的上游节点，sign(+1/−1) 必填 |
 | containment 包含 | 点线无箭头（棕） | 复合物/组 → 成员 |
 
-strength → 线型：direct=实线 / indirect=虚线 / inferred=点线。图例按实际使用的
-kind/线型/类自动生成，与图面双向一致（R5）。
+strength → 线型：direct=实线 / indirect=虚线 / inferred=点线。图例按图面实际使用的 kind/线型/类自动生成，与图面双向一致（R5）。
 
 ### R3 方向与拓扑
 
@@ -69,6 +68,19 @@ kind/线型/类自动生成，与图面双向一致（R5）。
 
 status 由自检结果决定，不由乐观决定；自检不过 = partial/failed + limits，绝不伪装 success；答不出的契约字段写 `missing_information` 并说明，不静默留空。
 
+### R8 生物图规范卡 + 通路图三步自查（画图前、交付前各过一遍；正/反例见 example 示例 4/5）
+
+| 规范 | 要求 |
+|---|---|
+| 斜体 | 基因/mRNA 斜体（*TP53*），蛋白正体——同 R1/N02 |
+| 箭头 | 只在材料给出实验证据的因果上画箭头；仅关联/无因果证据改点线并标「?」（R4） |
+| 抑制 | 一律 T-bar ⊣，绝不画成开放箭头（R2/V3） |
+| 区室 | 区室封闭曲线（带/圆角矩形闭合轮廓），实体几何落于带内（R3/V4） |
+| 图例 | 放图外空白区，不遮通路/图表内容（R5/V5） |
+| 字号 | 图题 > 实体 > 边标签 > 图注 梯度，最小 7pt |
+
+三步自查：① 每个箭头有证据——逐条 edge 回 evidence/source_loc，无证据边删除或改点线+「?」；② 每个文字可回源——每个 `<text>` 命中 IR 或来源语料（V2）；③ 图例双向一致——图面每种图元在图例有条目、图例每条被图面使用（V5）。
+
 ## Workflow（编号步骤；每步都增量写 result.json）
 
 ### 0. 读输入（命令行工具，不占模型请求）
@@ -85,11 +97,9 @@ status 由自检结果决定，不由乐观决定；自检不过 = partial/faile
  "editable_sources": {}, "exports": [], "provenance_records": {},
  "content_map": {"entities": [], "relations": []},
  "relation_table": [], "machine_checks": [], "relation_checks": [],
- "gates": {}, "numeric_unbacked": [], "verification": {},
- "registry_evidence": {},
- "coverage": {"biological_entities": null, "interaction_semantics": null,
-   "pathway_topology": null, "data_encoding_legend": null,
-   "editable_sources": null, "export_files": null},
+ "gates": {}, "numeric_unbacked": [], "verification": {}, "registry_evidence": {},
+ "coverage": {"biological_entities": null, "interaction_semantics": null, "pathway_topology": null,
+   "data_encoding_legend": null, "editable_sources": null, "export_files": null},
  "evidence": [], "sources": [], "uncertainty": [],
  "change_records": [], "exceptions": [], "limits": []}
 ```
@@ -195,6 +205,5 @@ python3 /skills/weekly-skill/scripts/verify.py --ir /app/work/<case_id>/ir.json 
 
 ## 输入 / 输出约定
 
-- 输入：`/input/case.json`（case_id、任务、材料路径、output_contract）+ task.md + 材料与工单；工作区 `/app/work/<case_id>/`。
-- 输出：`/app/output/` 根（result.json + 主图副本）与 `/app/output/<case_id>/`（完整交付集）。
+- 输入：`/input/case.json`（case_id、任务、材料路径、output_contract）+ task.md + 材料与工单；工作区 `/app/work/<case_id>/`。输出：`/app/output/` 根（result.json + 主图副本）与 `/app/output/<case_id>/`（完整交付集）。
 - 脚本（提交包内，容器中位于 `/skills/weekly-skill/scripts/`，均为可选加速器，退出码恒 0）：`render.py`（IR→分层 SVG/PNG/PDF，exports 四元组 + --result-update）、`verify.py`（独立自检：五机检 V1–V5 + IR 组 + RT + NB，--result-update，本地 CI 可用 --strict-exit）、`gain_evidence.py`（基线 vs Skill 双跑 → registry_evidence + numeric_unbacked，--write）。PDF 提取不用脚本：直接用 pdftotext/pdftoppm/OCR 命令行（步骤 0）。IR 格式与交付 SVG 约定详见 docs/SCHEMA.md。
