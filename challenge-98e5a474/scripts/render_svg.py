@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""FORMULA-83 main render path for the scifig skill — ONE simple command.
+"""Main render path for the scifig skill — ONE simple command.
 
     python3 scripts/render_svg.py <spec.json> -o out.svg [--outdir DIR]
                                    [--case case.json] [--work DIR]
@@ -33,6 +33,10 @@ always holds a scorable state):
   6. gain      : registry_evidence (baseline comparison + efficiency + gain
                  evidence) computed from THIS run, embedded into result.json.
   7. finalize  : merge everything, status bubbles failures up, exit 0.
+
+Stages 3-7 live in assemble_report(), which scifig_verify.py --embed-result
+reuses to re-verify an existing output WITHOUT re-rendering (so
+source-preserving edits are never overwritten).
 """
 import argparse
 import hashlib
@@ -652,6 +656,161 @@ def build_verification(result, groups, unbacked, checks):
     return items
 
 
+# ------------------------------------------------------------------ assemble
+def assemble_report(result_path, outdir, resolved, checks, svg_path, search_dirs, t0, pre):
+    """Stages 3-7 of the main path, shared by render_svg.py (after a build)
+    and scifig_verify.py --embed-result (re-verify an EXISTING output without
+    re-rendering, so source-preserving edits are not overwritten):
+
+      3. three machine-check groups (item triples + four-state gates)
+      4. render_evidence: export artifacts re-read from disk (verbatim
+         PNG OK / CHECK OK lines + size + sha256)
+      5. numeric verbatim back-check -> numeric_unbacked
+      6. registry_evidence with gain evidence (+ double-run comparison)
+      7. finalize: verification list, honest status bubbling, stage done
+
+    Missing artifacts degrade the gates to not_found/unreadable (never a
+    false "pass") and never raise. Prints a one-screen summary and returns
+    (result, groups, unbacked).
+    """
+    result = _read_json(result_path) or {}
+    # locate the exported SVG (re-check the CURRENT file on disk; it may be
+    # an edited SVG that must not be re-rendered)
+    if not svg_path:
+        for e in result.get("export_files", []):
+            if e.get("format") == "svg":
+                cand = os.path.join(outdir, e["path"])
+                if os.path.isfile(cand):
+                    svg_path = cand
+                    break
+    try:
+        import scifig_verify as V
+        svg_model = V.Svg(svg_path) if (svg_path and os.path.isfile(svg_path)) else None
+    except Exception:  # noqa: BLE001
+        svg_model = None
+
+    # 3. three machine-check groups with four-state gates
+    stage = "machine"
+    svg_texts = svg_model.texts if svg_model else []
+    groups = [
+        svg_geometry_checks(resolved, checks),
+        svg_text_checks(resolved, svg_texts),
+        legend_checks(resolved, svg_texts),
+    ]
+    if svg_model is None:
+        exists = bool(svg_path and os.path.isfile(svg_path))
+        state = "unreadable" if exists else "not_found"
+        for g in groups:
+            g["gate"] = state
+            g["warn"] = True
+            g["gate_note"] = ("核对对象（导出 SVG）找不到，下游不得宣称几何/文字/图例已核对"
+                              if not exists else
+                              "核对对象（导出 SVG）无法解析，下游不得宣称几何/文字/图例已核对")
+    machine_checks = {}
+    for g in groups:
+        machine_checks[g["id"]] = {k: v for k, v in g.items() if k != "id"}
+    result["machine_checks"] = machine_checks
+
+    # 4. render_evidence: re-read artifacts, verbatim PNG OK / CHECK OK lines
+    stage = "evidence"
+    lines, artifacts = [], []
+    png_line = pdf_line = svg_line = check_line = None
+    for e in result.get("export_files", []):
+        p = os.path.join(outdir, e["path"])
+        exists = os.path.isfile(p)
+        art = {"path": e.get("path"), "format": e.get("format"),
+               "bytes": os.path.getsize(p) if exists else None,
+               "sha256": _sha(p) if exists else None,
+               "status": "ok" if exists else "missing"}
+        if e.get("format") == "png" and exists:
+            st = png_stats(p)
+            if st is not None and st["width"] > 0 and st["nonbg_ratio"] > 0.01:
+                png_line = "PNG OK: %s %s" % (e["path"], st)
+                check_line = "CHECK OK %s" % (st,)
+            elif st is not None:
+                png_line = "PNG OK: %s %s" % (e["path"], st)
+                check_line = "CHECK SUSPECT %s" % (st,)
+            else:
+                png_line = "PNG FAIL: cannot parse PNG %s" % e["path"]
+                check_line = "CHECK FAIL: cannot parse PNG %s" % e["path"]
+            art.update({"pixels": [st["width"], st["height"]] if st else None,
+                        "nonbg_ratio": st["nonbg_ratio"] if st else None,
+                        "png_line": png_line, "check_line": check_line})
+            lines += [png_line, check_line]
+        elif e.get("format") == "pdf":
+            if exists and (os.path.getsize(p) or 0) > 1024:
+                pdf_line = "PDF OK: %s" % e["path"]
+            else:
+                pdf_line = "PDF FAIL: %s" % e["path"]
+            lines.append(pdf_line)
+        elif e.get("format") == "svg":
+            if exists and (os.path.getsize(p) or 0) > 1024:
+                svg_line = "SVG OK: %s %d bytes" % (e["path"], os.path.getsize(p))
+            else:
+                svg_line = "SVG FAIL: %s" % e["path"]
+            lines.append(svg_line)
+        artifacts.append(art)
+    result["render_evidence"] = {
+        "lines": lines, "artifacts": artifacts,
+        "png_line": png_line, "check_line": check_line,
+        "pdf_line": pdf_line, "svg_line": svg_line,
+        "note": "lines above are the verbatim output of this run's artifact re-read; sizes and sha256 are per artifact",
+    }
+    C.dump_json(result, result_path)  # incremental write after evidence
+
+    # 5. numeric verbatim back-check + numeric_unbacked
+    stage = "numerics"
+    n_items, unbacked = numeric_back_check(resolved, svg_texts, search_dirs)
+    missing_files = _missing_data_files(resolved, search_dirs)
+    if missing_files and n_items:
+        numeric_gate = {"gate": "not_found", "warn": True,
+                        "gate_note": "数字回证的核对对象（源数据文件）找不到：%s；下游不得宣称数字已核对" % (
+                            ", ".join(sorted(missing_files))[:200])}
+    else:
+        numeric_gate = _gate(n_items, skipped_reason="no numeric marks/stats in this figure")
+    result["numeric_checks"] = _group(numeric_gate, n_items, "numeric_checks")
+    result["numeric_unbacked"] = unbacked
+    if unbacked:
+        result.setdefault("uncertainty", []).append(
+            "%d rendered numbers were not found verbatim in their evidence (see numeric_unbacked); "
+            "attach a source quote for data.inline values" % len(unbacked))
+    C.dump_json(result, result_path)  # incremental write after numerics
+
+    # 6. gain evidence embedded as registry_evidence (with double-run comparison)
+    stage = "gain"
+    prev_registry = (pre or {}).get("registry_evidence")
+    result["registry_evidence"] = registry_evidence(resolved, checks, groups, unbacked, t0, result,
+                                                    n_numeric=len(n_items), prev_registry=prev_registry)
+
+    # 7. finalize: verification list, honest status, single exit
+    stage = "finalize"
+    result["verification"] = build_verification(result, groups, unbacked, checks)
+    sumry = (checks or {}).get("summary", {})
+    fail_checks = sumry.get("fail", 0) > 0
+    unmatched_hard = any(
+        i["match"] is False and i.get("check_id") and fail_checks
+        for g in groups for i in g["items"])
+    if result.get("status") == "complete" and (fail_checks or unmatched_hard):
+        result["status"] = "partial"
+        result.setdefault("uncertainty", []).append(
+            "status downgraded by render_svg.py: check failures bubbled into status")
+    result["stage"] = "done"
+    result["_f83_stages"] = (pre.get("_f83_stages") or []) + ["machine", "evidence", "numerics", "gain", "finalize"]
+    result["_f83"] = F83
+    C.dump_json(result, result_path)
+    print("== RENDER DONE ==")
+    print("status: %s | checks: pass %d, warn %d, fail %d" % (
+        result.get("status"), sumry.get("pass", 0), sumry.get("warn", 0), sumry.get("fail", 0)))
+    for g in groups:
+        s = g["summary"]
+        print("machine %s: gate=%s %d/%d matched" % (g["id"], g["gate"], s["matched"], s["total"]))
+    print("render_evidence: %s | %s" % (png_line or "no PNG", check_line or "no CHECK"))
+    print("numeric_unbacked: %d | registry_evidence.reduction: %s" % (
+        len(unbacked), result["registry_evidence"]["baseline_comparison"]["reduction"]))
+    print("exit code: 0")
+    return result, groups, unbacked
+
+
 # ------------------------------------------------------------------ main
 def main():
     t0 = time.time()
@@ -712,7 +871,7 @@ def main():
             print("RENDER DEGRADED: build produced no figure_spec.json (honest status written, exit 0)")
             return 0
 
-        # locate the exported SVG
+        # locate the exported SVG and copy it to the requested -o path
         svg_path = None
         for e in result.get("export_files", []):
             if e.get("format") == "svg":
@@ -725,131 +884,11 @@ def main():
                 shutil.copyfile(svg_path, args.out)
             except Exception:  # noqa: BLE001
                 pass
-        try:
-            import scifig_verify as V
-            svg_model = V.Svg(svg_path) if (svg_path and os.path.isfile(svg_path)) else None
-        except Exception:  # noqa: BLE001
-            svg_model = None
 
-        # 3. three machine-check groups with four-state gates
-        stage = "machine"
-        svg_texts = svg_model.texts if svg_model else []
-        groups = [
-            svg_geometry_checks(resolved, checks),
-            svg_text_checks(resolved, svg_texts),
-            legend_checks(resolved, svg_texts),
-        ]
-        if svg_model is None:
-            exists = bool(svg_path and os.path.isfile(svg_path))
-            state = "unreadable" if exists else "not_found"
-            for g in groups:
-                g["gate"] = state
-                g["warn"] = True
-                g["gate_note"] = ("核对对象（导出 SVG）找不到，下游不得宣称几何/文字/图例已核对"
-                                  if not exists else
-                                  "核对对象（导出 SVG）无法解析，下游不得宣称几何/文字/图例已核对")
-        machine_checks = {}
-        for g in groups:
-            machine_checks[g["id"]] = {k: v for k, v in g.items() if k != "id"}
-        result["machine_checks"] = machine_checks
-
-        # 4. render_evidence: re-read artifacts, verbatim PNG OK / CHECK OK lines
-        stage = "evidence"
-        lines, artifacts = [], []
-        png_line = pdf_line = svg_line = check_line = None
-        for e in result.get("export_files", []):
-            p = os.path.join(outdir, e["path"])
-            exists = os.path.isfile(p)
-            art = {"path": e.get("path"), "format": e.get("format"),
-                   "bytes": os.path.getsize(p) if exists else None,
-                   "sha256": _sha(p) if exists else None,
-                   "status": "ok" if exists else "missing"}
-            if e.get("format") == "png" and exists:
-                st = png_stats(p)
-                if st is not None and st["width"] > 0 and st["nonbg_ratio"] > 0.01:
-                    png_line = "PNG OK: %s %s" % (e["path"], st)
-                    check_line = "CHECK OK %s" % (st,)
-                elif st is not None:
-                    png_line = "PNG OK: %s %s" % (e["path"], st)
-                    check_line = "CHECK SUSPECT %s" % (st,)
-                else:
-                    png_line = "PNG FAIL: cannot parse PNG %s" % e["path"]
-                    check_line = "CHECK FAIL: cannot parse PNG %s" % e["path"]
-                art.update({"pixels": [st["width"], st["height"]] if st else None,
-                            "nonbg_ratio": st["nonbg_ratio"] if st else None,
-                            "png_line": png_line, "check_line": check_line})
-                lines += [png_line, check_line]
-            elif e.get("format") == "pdf":
-                if exists and (os.path.getsize(p) or 0) > 1024:
-                    pdf_line = "PDF OK: %s" % e["path"]
-                else:
-                    pdf_line = "PDF FAIL: %s" % e["path"]
-                lines.append(pdf_line)
-            elif e.get("format") == "svg":
-                if exists and (os.path.getsize(p) or 0) > 1024:
-                    svg_line = "SVG OK: %s %d bytes" % (e["path"], os.path.getsize(p))
-                else:
-                    svg_line = "SVG FAIL: %s" % e["path"]
-                lines.append(svg_line)
-            artifacts.append(art)
-        result["render_evidence"] = {
-            "lines": lines, "artifacts": artifacts,
-            "png_line": png_line, "check_line": check_line,
-            "pdf_line": pdf_line, "svg_line": svg_line,
-            "note": "lines above are the verbatim output of this run's artifact re-read; sizes and sha256 are per artifact",
-        }
-        C.dump_json(result, result_path)  # incremental write after evidence
-
-        # 5. numeric verbatim back-check + numeric_unbacked
-        stage = "numerics"
-        n_items, unbacked = numeric_back_check(resolved, svg_texts, search_dirs)
-        missing_files = _missing_data_files(resolved, search_dirs)
-        if missing_files and n_items:
-            numeric_gate = {"gate": "not_found", "warn": True,
-                            "gate_note": "数字回证的核对对象（源数据文件）找不到：%s；下游不得宣称数字已核对" % (
-                                ", ".join(sorted(missing_files))[:200])}
-        else:
-            numeric_gate = _gate(n_items, skipped_reason="no numeric marks/stats in this figure")
-        result["numeric_checks"] = _group(numeric_gate, n_items, "numeric_checks")
-        result["numeric_unbacked"] = unbacked
-        if unbacked:
-            result.setdefault("uncertainty", []).append(
-                "%d rendered numbers were not found verbatim in their evidence (see numeric_unbacked); "
-                "attach a source quote for data.inline values" % len(unbacked))
-        C.dump_json(result, result_path)  # incremental write after numerics
-
-        # 6. gain evidence embedded as registry_evidence (with double-run comparison)
-        stage = "gain"
-        prev_registry = (pre or {}).get("registry_evidence")
-        result["registry_evidence"] = registry_evidence(resolved, checks, groups, unbacked, t0, result,
-                                                        n_numeric=len(n_items), prev_registry=prev_registry)
-
-        # 7. finalize: verification list, honest status, single exit
-        stage = "finalize"
-        result["verification"] = build_verification(result, groups, unbacked, checks)
-        sumry = (checks or {}).get("summary", {})
-        fail_checks = sumry.get("fail", 0) > 0
-        unmatched_hard = any(
-            i["match"] is False and i.get("check_id") and fail_checks
-            for g in groups for i in g["items"])
-        if result.get("status") == "complete" and (fail_checks or unmatched_hard):
-            result["status"] = "partial"
-            result.setdefault("uncertainty", []).append(
-                "status downgraded by render_svg.py: check failures bubbled into status")
-        result["stage"] = "done"
-        result["_f83_stages"] = (pre.get("_f83_stages") or []) + ["render", "machine", "evidence", "numerics", "gain", "finalize"]
-        result["_f83"] = F83
-        C.dump_json(result, result_path)
-        print("== RENDER DONE ==")
-        print("status: %s | checks: pass %d, warn %d, fail %d" % (
-            result.get("status"), sumry.get("pass", 0), sumry.get("warn", 0), sumry.get("fail", 0)))
-        for g in groups:
-            s = g["summary"]
-            print("machine %s: gate=%s %d/%d matched" % (g["id"], g["gate"], s["matched"], s["total"]))
-        print("render_evidence: %s | %s" % (png_line or "no PNG", check_line or "no CHECK"))
-        print("numeric_unbacked: %d | registry_evidence.reduction: %s" % (
-            len(unbacked), result["registry_evidence"]["baseline_comparison"]["reduction"]))
-        print("exit code: 0")
+        # 3-7. machine triples + artifact evidence + numerics + gain + finalize
+        stage = "assemble"
+        assemble_report(result_path, outdir, resolved, checks, svg_path,
+                        search_dirs, t0, pre)
         return 0
     except Exception as e:  # noqa: BLE001
         try:
