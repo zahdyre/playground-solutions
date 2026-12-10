@@ -70,17 +70,17 @@ def collect_text(sources):
     root = Path(sources)
     if not root.exists():
         return texts
-    for p in sorted(root.rglob("*")):
+    for p in ([root] if root.is_file() else sorted(root.rglob("*"))):
         if not p.is_file():
             continue
         if p.suffix.lower() in PDF_EXTS:
             txt = pdf_text(p)
             if txt:
-                texts[str(p.relative_to(root))] = txt
+                texts[(p.name if root.is_file() else str(p.relative_to(root)))] = txt
             continue
         if p.suffix.lower() in TEXT_EXTS or p.stat().st_size < 2_000_000:
             try:
-                texts[str(p.relative_to(root))] = p.read_text(encoding="utf-8", errors="ignore")
+                texts[(p.name if root.is_file() else str(p.relative_to(root)))] = p.read_text(encoding="utf-8", errors="ignore")
             except Exception:
                 continue
     return texts
@@ -378,12 +378,13 @@ def main():
     for s in series:
         rows.append((s.get("id", "?"), "series name", s.get("name", "") or "",
                      ev_text(s.get("evidence"))))
+    source_numbers = {n.casefold() for text in texts.values() for n in numbers_in(text)}
     for eid, field, text, ev in rows:
         for tok in numbers_in(text):
             tn = norm(tok)
             if not tn:
                 continue
-            if tn in norm(ev) or (has_sources and tn in hay):
+            if tok.casefold() in source_numbers:
                 continue
             numeric_unbacked.append({"element_id": eid, "field": field,
                                      "number": tok, "value": text})
@@ -519,7 +520,7 @@ def main():
         data["numeric_unbacked"] = numeric_unbacked
         data["outputs_manifest"] = manifest
         # fail 必须冒泡：绝不把 success 留给带 FAIL 自检的案例
-        if report["status"] == "fail" and data.get("status") == "success":
+        if report["status"] == "fail" and data.get("status") not in ("failed", "blocked"):
             data["status"] = "partial"
         rp.parent.mkdir(parents=True, exist_ok=True)
         rp.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")

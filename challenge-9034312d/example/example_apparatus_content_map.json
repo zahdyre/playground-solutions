@@ -1,234 +1,234 @@
 [
- {
-  "element_id": "e_n2",
-  "text": "氮气钢瓶",
-  "source": "example_apparatus.md:装置清单",
-  "evidence": "氮气由氮气钢瓶经管路进入三口烧瓶",
-  "quote": "氮气由氮气钢瓶经管路进入三口烧瓶",
-  "source_loc": "example_apparatus.md:装置清单"
- },
- {
-  "element_id": "e_funnel",
-  "text": "恒压滴液漏斗",
-  "source": "example_apparatus.md:装置清单",
-  "evidence": "前驱体B的乙醇溶液（0.5 mol/L，100 mL）装入恒",
-  "quote": "前驱体B的乙醇溶液（0.5 mol/L，100 mL）装入恒",
-  "source_loc": "example_apparatus.md:装置清单"
- },
- {
-  "element_id": "e_flask",
-  "text": "三口烧瓶",
-  "source": "example_apparatus.md:装置清单",
-  "evidence": "三口烧瓶（1 L）",
-  "quote": "三口烧瓶（1 L）",
-  "source_loc": "example_apparatus.md:装置清单"
- },
- {
-  "element_id": "e_cond",
-  "text": "球形冷凝管",
-  "source": "example_apparatus.md:装置清单",
-  "evidence": "反应蒸汽经三口烧瓶进入球形冷凝管",
-  "quote": "反应蒸汽经三口烧瓶进入球形冷凝管",
-  "source_loc": "example_apparatus.md:装置清单"
- },
- {
-  "element_id": "e_abs",
-  "text": "尾气吸收瓶",
-  "source": "example_apparatus.md:装置清单",
-  "evidence": "未冷凝尾气从冷凝管顶部进入尾气吸收瓶",
-  "quote": "未冷凝尾气从冷凝管顶部进入尾气吸收瓶",
-  "source_loc": "example_apparatus.md:装置清单"
- },
- {
-  "element_id": "e_stir",
-  "text": "磁力搅拌器",
-  "source": "example_apparatus.md:装置清单",
-  "evidence": "磁力搅拌器位于三口烧瓶下方",
-  "quote": "磁力搅拌器位于三口烧瓶下方",
-  "source_loc": "example_apparatus.md:装置清单"
- },
- {
-  "element_id": "e_bath",
-  "text": "油浴",
-  "source": "example_apparatus.md:装置清单",
-  "evidence": "三口烧瓶置于油浴中",
-  "quote": "三口烧瓶置于油浴中",
-  "source_loc": "example_apparatus.md:装置清单"
- },
- {
-  "element_id": "e_thermo",
-  "text": "温度计",
-  "source": "example_apparatus.md:装置清单",
-  "evidence": "温度计插在三口烧瓶侧口",
-  "quote": "温度计插在三口烧瓶侧口",
-  "source_loc": "example_apparatus.md:装置清单"
- },
- {
-  "element_id": "e_cwin",
-  "text": "冷却水入口管",
-  "source": "example_apparatus.md:装置清单",
-  "evidence": "冷凝管夹套接冷却水入口管与冷却水出口管",
-  "quote": "冷凝管夹套接冷却水入口管与冷却水出口管",
-  "source_loc": "example_apparatus.md:装置清单"
- },
- {
-  "element_id": "e_cwout",
-  "text": "冷却水出口管",
-  "source": "example_apparatus.md:装置清单",
-  "evidence": "冷凝管夹套接冷却水入口管与冷却水出口管",
-  "quote": "冷凝管夹套接冷却水入口管与冷却水出口管",
-  "source_loc": "example_apparatus.md:装置清单"
- },
- {
-  "element_id": "e_sa",
-  "text": "前驱体A水溶液",
-  "source": "example_apparatus.md:装置清单",
-  "evidence": "前驱体A水溶液（0.5 mol/L，100 mL）与去离子水",
-  "quote": "前驱体A水溶液（0.5 mol/L，100 mL）与去离子水",
-  "source_loc": "example_apparatus.md:装置清单"
- },
- {
-  "element_id": "e_water",
-  "text": "去离子水",
-  "source": "example_apparatus.md:装置清单",
-  "evidence": "与去离子水（200 mL）加入三口烧瓶",
-  "quote": "与去离子水（200 mL）加入三口烧瓶",
-  "source_loc": "example_apparatus.md:装置清单"
- },
- {
-  "element_id": "e_sb",
-  "text": "前驱体B乙醇溶液",
-  "source": "example_apparatus.md:装置清单",
-  "evidence": "前驱体B的乙醇溶液（0.5 mol/L，100 mL）装入恒",
-  "quote": "前驱体B的乙醇溶液（0.5 mol/L，100 mL）装入恒",
-  "source_loc": "example_apparatus.md:装置清单"
- },
- {
-  "element_id": "e_fil",
-  "text": "滤液",
-  "source": "example_apparatus.md:装置清单",
-  "evidence": "反应液过滤得滤液（废液，交废液桶）与滤饼（粗产物）",
-  "quote": "反应液过滤得滤液（废液，交废液桶）与滤饼（粗产物）",
-  "source_loc": "example_apparatus.md:装置清单"
- },
- {
-  "element_id": "e_prod",
-  "text": "滤饼",
-  "source": "example_apparatus.md:装置清单",
-  "evidence": "反应液过滤得滤液（废液，交废液桶）与滤饼（粗产物）",
-  "quote": "反应液过滤得滤液（废液，交废液桶）与滤饼（粗产物）",
-  "source_loc": "example_apparatus.md:装置清单"
- },
- {
-  "element_id": "r1",
-  "text": "e_n2->e_flask(氮气)",
-  "source": "example_apparatus.md:装置清单",
-  "evidence": "氮气由氮气钢瓶经管路进入三口烧瓶",
-  "quote": "氮气由氮气钢瓶经管路进入三口烧瓶",
-  "source_loc": "example_apparatus.md:装置清单"
- },
- {
-  "element_id": "r2",
-  "text": "e_funnel->e_flask(前驱体B)",
-  "source": "example_apparatus.md:工艺步骤3",
-  "evidence": "前驱体B乙醇溶液经恒压滴液漏斗在 30 min 内匀速滴入三",
-  "quote": "前驱体B乙醇溶液经恒压滴液漏斗在 30 min 内匀速滴入三",
-  "source_loc": "example_apparatus.md:工艺步骤3"
- },
- {
-  "element_id": "r3",
-  "text": "e_flask->e_cond(反应蒸汽)",
-  "source": "example_apparatus.md:装置清单",
-  "evidence": "反应蒸汽经三口烧瓶进入球形冷凝管",
-  "quote": "反应蒸汽经三口烧瓶进入球形冷凝管",
-  "source_loc": "example_apparatus.md:装置清单"
- },
- {
-  "element_id": "r4",
-  "text": "e_cond->e_abs(尾气)",
-  "source": "example_apparatus.md:装置清单",
-  "evidence": "未冷凝尾气从冷凝管顶部进入尾气吸收瓶",
-  "quote": "未冷凝尾气从冷凝管顶部进入尾气吸收瓶",
-  "source_loc": "example_apparatus.md:装置清单"
- },
- {
-  "element_id": "r5",
-  "text": "e_cwin->e_cond(冷却水进)",
-  "source": "example_apparatus.md:工艺步骤4",
-  "evidence": "冷凝管夹套通冷却水",
-  "quote": "冷凝管夹套通冷却水",
-  "source_loc": "example_apparatus.md:工艺步骤4"
- },
- {
-  "element_id": "r6",
-  "text": "e_cond->e_cwout(冷却水出)",
-  "source": "example_apparatus.md:装置清单",
-  "evidence": "冷凝管夹套接冷却水入口管与冷却水出口管",
-  "quote": "冷凝管夹套接冷却水入口管与冷却水出口管",
-  "source_loc": "example_apparatus.md:装置清单"
- },
- {
-  "element_id": "r7",
-  "text": "e_bath->e_flask(加热)",
-  "source": "example_apparatus.md:工艺步骤4",
-  "evidence": "油浴加热至 110 °C",
-  "quote": "油浴加热至 110 °C",
-  "source_loc": "example_apparatus.md:工艺步骤4"
- },
- {
-  "element_id": "r8",
-  "text": "e_sa->e_flask(加料)",
-  "source": "example_apparatus.md:工艺步骤1",
-  "evidence": "将前驱体A水溶液与去离子水加入三口烧瓶",
-  "quote": "将前驱体A水溶液与去离子水加入三口烧瓶",
-  "source_loc": "example_apparatus.md:工艺步骤1"
- },
- {
-  "element_id": "r9",
-  "text": "e_water->e_flask(加料)",
-  "source": "example_apparatus.md:工艺步骤1",
-  "evidence": "将前驱体A水溶液与去离子水加入三口烧瓶",
-  "quote": "将前驱体A水溶液与去离子水加入三口烧瓶",
-  "source_loc": "example_apparatus.md:工艺步骤1"
- },
- {
-  "element_id": "r10",
-  "text": "e_sb->e_funnel(装入)",
-  "source": "example_apparatus.md:装置清单",
-  "evidence": "前驱体B的乙醇溶液（0.5 mol/L，100 mL）装入恒",
-  "quote": "前驱体B的乙醇溶液（0.5 mol/L，100 mL）装入恒",
-  "source_loc": "example_apparatus.md:装置清单"
- },
- {
-  "element_id": "r11",
-  "text": "e_flask->e_fil(滤液)",
-  "source": "example_apparatus.md:装置清单",
-  "evidence": "反应液过滤得滤液（废液，交废液桶）与滤饼（粗产物）",
-  "quote": "反应液过滤得滤液（废液，交废液桶）与滤饼（粗产物）",
-  "source_loc": "example_apparatus.md:装置清单"
- },
- {
-  "element_id": "r12",
-  "text": "e_flask->e_prod(滤饼)",
-  "source": "example_apparatus.md:装置清单",
-  "evidence": "反应液过滤得滤液（废液，交废液桶）与滤饼（粗产物）",
-  "quote": "反应液过滤得滤液（废液，交废液桶）与滤饼（粗产物）",
-  "source_loc": "example_apparatus.md:装置清单"
- },
- {
-  "element_id": "r13",
-  "text": "e_thermo->e_flask()",
-  "source": "example_apparatus.md:装置清单",
-  "evidence": "温度计插在三口烧瓶侧口",
-  "quote": "温度计插在三口烧瓶侧口",
-  "source_loc": "example_apparatus.md:装置清单"
- },
- {
-  "element_id": "r14",
-  "text": "e_stir->e_flask(搅拌)",
-  "source": "example_apparatus.md:装置清单",
-  "evidence": "磁力搅拌器位于三口烧瓶下方",
-  "quote": "磁力搅拌器位于三口烧瓶下方",
-  "source_loc": "example_apparatus.md:装置清单"
- }
+  {
+    "element_id": "e_n2",
+    "text": "氮气钢瓶",
+    "source": "example_apparatus.md:装置清单",
+    "evidence": "氮气由氮气钢瓶经管路进入三口烧瓶",
+    "quote": "氮气由氮气钢瓶经管路进入三口烧瓶",
+    "source_loc": "example_apparatus.md:装置清单"
+  },
+  {
+    "element_id": "e_funnel",
+    "text": "恒压滴液漏斗",
+    "source": "example_apparatus.md:装置清单",
+    "evidence": "前驱体B的乙醇溶液（0.5 mol/L，100 mL）装入恒",
+    "quote": "前驱体B的乙醇溶液（0.5 mol/L，100 mL）装入恒",
+    "source_loc": "example_apparatus.md:装置清单"
+  },
+  {
+    "element_id": "e_flask",
+    "text": "三口烧瓶",
+    "source": "example_apparatus.md:装置清单",
+    "evidence": "三口烧瓶（1 L）",
+    "quote": "三口烧瓶（1 L）",
+    "source_loc": "example_apparatus.md:装置清单"
+  },
+  {
+    "element_id": "e_cond",
+    "text": "球形冷凝管",
+    "source": "example_apparatus.md:装置清单",
+    "evidence": "反应蒸汽经三口烧瓶进入球形冷凝管",
+    "quote": "反应蒸汽经三口烧瓶进入球形冷凝管",
+    "source_loc": "example_apparatus.md:装置清单"
+  },
+  {
+    "element_id": "e_abs",
+    "text": "尾气吸收瓶",
+    "source": "example_apparatus.md:装置清单",
+    "evidence": "未冷凝尾气从冷凝管顶部进入尾气吸收瓶",
+    "quote": "未冷凝尾气从冷凝管顶部进入尾气吸收瓶",
+    "source_loc": "example_apparatus.md:装置清单"
+  },
+  {
+    "element_id": "e_stir",
+    "text": "磁力搅拌器",
+    "source": "example_apparatus.md:装置清单",
+    "evidence": "磁力搅拌器位于三口烧瓶下方",
+    "quote": "磁力搅拌器位于三口烧瓶下方",
+    "source_loc": "example_apparatus.md:装置清单"
+  },
+  {
+    "element_id": "e_bath",
+    "text": "油浴",
+    "source": "example_apparatus.md:装置清单",
+    "evidence": "三口烧瓶置于油浴中",
+    "quote": "三口烧瓶置于油浴中",
+    "source_loc": "example_apparatus.md:装置清单"
+  },
+  {
+    "element_id": "e_thermo",
+    "text": "温度计",
+    "source": "example_apparatus.md:装置清单",
+    "evidence": "温度计插在三口烧瓶侧口",
+    "quote": "温度计插在三口烧瓶侧口",
+    "source_loc": "example_apparatus.md:装置清单"
+  },
+  {
+    "element_id": "e_cwin",
+    "text": "冷却水入口管",
+    "source": "example_apparatus.md:装置清单",
+    "evidence": "冷凝管夹套接冷却水入口管与冷却水出口管",
+    "quote": "冷凝管夹套接冷却水入口管与冷却水出口管",
+    "source_loc": "example_apparatus.md:装置清单"
+  },
+  {
+    "element_id": "e_cwout",
+    "text": "冷却水出口管",
+    "source": "example_apparatus.md:装置清单",
+    "evidence": "冷凝管夹套接冷却水入口管与冷却水出口管",
+    "quote": "冷凝管夹套接冷却水入口管与冷却水出口管",
+    "source_loc": "example_apparatus.md:装置清单"
+  },
+  {
+    "element_id": "e_sa",
+    "text": "前驱体A水溶液",
+    "source": "example_apparatus.md:装置清单",
+    "evidence": "前驱体A水溶液（0.5 mol/L，100 mL）与去离子水",
+    "quote": "前驱体A水溶液（0.5 mol/L，100 mL）与去离子水",
+    "source_loc": "example_apparatus.md:装置清单"
+  },
+  {
+    "element_id": "e_water",
+    "text": "去离子水",
+    "source": "example_apparatus.md:装置清单",
+    "evidence": "与去离子水（200 mL）加入三口烧瓶",
+    "quote": "与去离子水（200 mL）加入三口烧瓶",
+    "source_loc": "example_apparatus.md:装置清单"
+  },
+  {
+    "element_id": "e_sb",
+    "text": "前驱体B乙醇溶液",
+    "source": "example_apparatus.md:装置清单",
+    "evidence": "前驱体B的乙醇溶液（0.5 mol/L，100 mL）装入恒",
+    "quote": "前驱体B的乙醇溶液（0.5 mol/L，100 mL）装入恒",
+    "source_loc": "example_apparatus.md:装置清单"
+  },
+  {
+    "element_id": "e_fil",
+    "text": "滤液",
+    "source": "example_apparatus.md:装置清单",
+    "evidence": "反应液过滤得滤液（废液，交废液桶）与滤饼（粗产物）",
+    "quote": "反应液过滤得滤液（废液，交废液桶）与滤饼（粗产物）",
+    "source_loc": "example_apparatus.md:装置清单"
+  },
+  {
+    "element_id": "e_prod",
+    "text": "滤饼",
+    "source": "example_apparatus.md:装置清单",
+    "evidence": "反应液过滤得滤液（废液，交废液桶）与滤饼（粗产物）",
+    "quote": "反应液过滤得滤液（废液，交废液桶）与滤饼（粗产物）",
+    "source_loc": "example_apparatus.md:装置清单"
+  },
+  {
+    "element_id": "r1",
+    "text": "e_n2->e_flask(氮气)",
+    "source": "example_apparatus.md:装置清单",
+    "evidence": "氮气由氮气钢瓶经管路进入三口烧瓶",
+    "quote": "氮气由氮气钢瓶经管路进入三口烧瓶",
+    "source_loc": "example_apparatus.md:装置清单"
+  },
+  {
+    "element_id": "r2",
+    "text": "e_funnel->e_flask(前驱体B)",
+    "source": "example_apparatus.md:工艺步骤3",
+    "evidence": "前驱体B乙醇溶液经恒压滴液漏斗在 30 min 内匀速滴入三",
+    "quote": "前驱体B乙醇溶液经恒压滴液漏斗在 30 min 内匀速滴入三",
+    "source_loc": "example_apparatus.md:工艺步骤3"
+  },
+  {
+    "element_id": "r3",
+    "text": "e_flask->e_cond(反应蒸汽)",
+    "source": "example_apparatus.md:装置清单",
+    "evidence": "反应蒸汽经三口烧瓶进入球形冷凝管",
+    "quote": "反应蒸汽经三口烧瓶进入球形冷凝管",
+    "source_loc": "example_apparatus.md:装置清单"
+  },
+  {
+    "element_id": "r4",
+    "text": "e_cond->e_abs(尾气)",
+    "source": "example_apparatus.md:装置清单",
+    "evidence": "未冷凝尾气从冷凝管顶部进入尾气吸收瓶",
+    "quote": "未冷凝尾气从冷凝管顶部进入尾气吸收瓶",
+    "source_loc": "example_apparatus.md:装置清单"
+  },
+  {
+    "element_id": "r5",
+    "text": "e_cwin->e_cond(冷却水进)",
+    "source": "example_apparatus.md:工艺步骤4",
+    "evidence": "冷凝管夹套通冷却水",
+    "quote": "冷凝管夹套通冷却水",
+    "source_loc": "example_apparatus.md:工艺步骤4"
+  },
+  {
+    "element_id": "r6",
+    "text": "e_cond->e_cwout(冷却水出)",
+    "source": "example_apparatus.md:装置清单",
+    "evidence": "冷凝管夹套接冷却水入口管与冷却水出口管",
+    "quote": "冷凝管夹套接冷却水入口管与冷却水出口管",
+    "source_loc": "example_apparatus.md:装置清单"
+  },
+  {
+    "element_id": "r7",
+    "text": "e_bath->e_flask(加热)",
+    "source": "example_apparatus.md:工艺步骤4",
+    "evidence": "油浴加热至 110 °C",
+    "quote": "油浴加热至 110 °C",
+    "source_loc": "example_apparatus.md:工艺步骤4"
+  },
+  {
+    "element_id": "r8",
+    "text": "e_sa->e_flask(加料)",
+    "source": "example_apparatus.md:工艺步骤1",
+    "evidence": "将前驱体A水溶液与去离子水加入三口烧瓶",
+    "quote": "将前驱体A水溶液与去离子水加入三口烧瓶",
+    "source_loc": "example_apparatus.md:工艺步骤1"
+  },
+  {
+    "element_id": "r9",
+    "text": "e_water->e_flask(加料)",
+    "source": "example_apparatus.md:工艺步骤1",
+    "evidence": "将前驱体A水溶液与去离子水加入三口烧瓶",
+    "quote": "将前驱体A水溶液与去离子水加入三口烧瓶",
+    "source_loc": "example_apparatus.md:工艺步骤1"
+  },
+  {
+    "element_id": "r10",
+    "text": "e_sb->e_funnel(装入)",
+    "source": "example_apparatus.md:装置清单",
+    "evidence": "前驱体B的乙醇溶液（0.5 mol/L，100 mL）装入恒",
+    "quote": "前驱体B的乙醇溶液（0.5 mol/L，100 mL）装入恒",
+    "source_loc": "example_apparatus.md:装置清单"
+  },
+  {
+    "element_id": "r11",
+    "text": "e_flask->e_fil(滤液)",
+    "source": "example_apparatus.md:装置清单",
+    "evidence": "反应液过滤得滤液（废液，交废液桶）与滤饼（粗产物）",
+    "quote": "反应液过滤得滤液（废液，交废液桶）与滤饼（粗产物）",
+    "source_loc": "example_apparatus.md:装置清单"
+  },
+  {
+    "element_id": "r12",
+    "text": "e_flask->e_prod(滤饼)",
+    "source": "example_apparatus.md:装置清单",
+    "evidence": "反应液过滤得滤液（废液，交废液桶）与滤饼（粗产物）",
+    "quote": "反应液过滤得滤液（废液，交废液桶）与滤饼（粗产物）",
+    "source_loc": "example_apparatus.md:装置清单"
+  },
+  {
+    "element_id": "r13",
+    "text": "e_thermo->e_flask()",
+    "source": "example_apparatus.md:装置清单",
+    "evidence": "温度计插在三口烧瓶侧口",
+    "quote": "温度计插在三口烧瓶侧口",
+    "source_loc": "example_apparatus.md:装置清单"
+  },
+  {
+    "element_id": "r14",
+    "text": "e_stir->e_flask(搅拌)",
+    "source": "example_apparatus.md:装置清单",
+    "evidence": "磁力搅拌器位于三口烧瓶下方",
+    "quote": "磁力搅拌器位于三口烧瓶下方",
+    "source_loc": "example_apparatus.md:装置清单"
+  }
 ]

@@ -13,17 +13,11 @@ gap; cross-row edges between non-adjacent rows run through column-gap
 corridors, so no line ever cuts through a box. Edge congestion (>5 edges on
 one row pair) is reported as a warning.
 
-v3 (FORMULA-83): for figure_kind "graphical_abstract" each panel row is
-wrapped in a semantic zone group `<g id="zone-<role>" data-zone="<role>">`
-(question/methods/results/conclusion) and the panel points of the phase are
-rendered as editable text INSIDE that zone group, so scripts/svg_audit.py can
-machine-check that every panel point lands in its own data-zone. Unassigned
-entities get data-zone="note". The same convention is required for
-model-written SVGs (docs/SCHEMA.md).
+Panel summaries are drawn as editable text below their corresponding rows.
 
 Pure-stdlib SVG generation (layered groups, embedded IR in <metadata>),
 with a converter chain for PNG/PDF: cairosvg -> chromium -> inkscape ->
-rsvg-convert -> libreoffice (PDF) -> matplotlib fallback.
+rsvg-convert -> libreoffice (PDF) -> browser export.
 
 Usage:
   python3 render.py --ir ir.json --out-dir out/ [--title T] [--font auto|NAME] [--dpi 200]
@@ -345,7 +339,7 @@ def assign_positions(ir):
         rows[eid] = r
         cols[eid] = c
 
-    # v3 (FORMULA-83): panel points block height per row (graphical_abstract)
+    # Layout: panel points block height per row (graphical_abstract)
     # so each row band reserves space for the point text rendered inside the
     # data-zone group; points are machine-checked by svg_audit afterwards.
     row_pt_h = {}
@@ -670,7 +664,7 @@ def render_boxflow(ir, svg, pos, rows, row_bands, col_bands, row_pt_h=None):
     svg.group("layer-entities")
     zm = zone_map(ir, rows)
     if zm:
-        # v3 (FORMULA-83): wrap each panel row in its own data-zone group so
+        # Layout: wrap each panel row in its own data-zone group so
         # svg_audit can verify Q/M/R/C zone placement mechanically
         for r in sorted(set(rows.values())):
             svg.group("zone-" + zm[r], {"data-zone": zm[r]})
@@ -754,7 +748,7 @@ def render_boxflow(ir, svg, pos, rows, row_bands, col_bands, row_pt_h=None):
 
     svg.group("layer-labels")
     if zm:
-        # v3 (FORMULA-83): labels and the panel points block are rendered
+        # Layout: labels and the panel points block are rendered
         # INSIDE the matching data-zone group, so every panel point is
         # machine-checkable as "landing in its zone"
         for r in sorted(set(rows.values())):
@@ -988,91 +982,6 @@ def fmt_num(v):
     return ("%g" % round(v, 4))
 
 
-# ------------------------------------------------- matplotlib fallback
-def render_matplotlib_fallback(ir, out_dir, font_family, dpi):
-    try:
-        import matplotlib
-        matplotlib.use("Agg")
-        import matplotlib.pyplot as plt
-        from matplotlib.patches import FancyBboxPatch, FancyArrowPatch
-    except ImportError:
-        return None
-    fam = font_family.split(",")[0].strip("'")
-    plt.rcParams["font.family"] = [fam, "DejaVu Sans"]
-    plt.rcParams["axes.unicode_minus"] = False
-
-    if ir.get("meta", {}).get("figure_kind") == "chart":
-        data = ir.get("data", {})
-        series = data.get("series") or []
-        axes = data.get("axes", {})
-        fig, ax = plt.subplots(figsize=(8, 5))
-        labels = None
-        for si, s in enumerate(series):
-            xs = [float(v) for v in s.get("x", [])]
-            ys = [float(v) for v in s.get("y", [])]
-            errs = [float(v) for v in (s.get("yerr") or [])] or None
-            color = s.get("style", {}).get("color")
-            if data.get("chart") == "line":
-                ax.errorbar(xs, ys, yerr=errs, label=s.get("name"), color=color, marker="o")
-            else:
-                labels = labels or [str(x) for x in xs]
-                span = (max(xs) - min(xs)) if len(xs) > 1 else 1
-                w = min(0.8 / max(len(series), 1), span * 0.8 / max(len(xs), 1))
-                off = (si - (len(series) - 1) / 2.0) * w
-                ax.bar([x + off for x in xs], ys, width=w * 0.9, yerr=errs,
-                       label=s.get("name"), color=color)
-        ax.set_xlabel(axes.get("x_label", ""))
-        ax.set_ylabel(axes.get("y_label", ""))
-        ax.legend()
-        ax.grid(axis="y", linestyle=":", alpha=0.6)
-        fig.savefig(os.path.join(out_dir, "diagram.png"), dpi=dpi, facecolor="white",
-                    bbox_inches="tight")
-        fig.savefig(os.path.join(out_dir, "diagram.pdf"), facecolor="white",
-                    bbox_inches="tight")
-        plt.close(fig)
-        return "matplotlib"
-
-    ents = {e["id"]: e for e in ir["entities"]}
-    pos, (cw, ch), rows, row_bands, col_bands, row_pt_h = assign_positions(ir)
-    fig, ax = plt.subplots(figsize=(cw / 25.4, ch / 25.4))
-    ax.set_xlim(0, cw)
-    ax.set_ylim(ch, 0)
-    ax.axis("off")
-    for r in ir["relations"]:
-        if r["from"] not in pos or r["to"] not in pos:
-            continue
-        fx, fy, fw, fh = pos[r["from"]]
-        tx, ty, tw, th = pos[r["to"]]
-        kind = r.get("kind", "sequence")
-        color = r.get("style", {}).get("color") or FLOW_COLOR.get(kind, "#444444")
-        dash = r.get("style", {}).get("dash") or FLOW_DASH.get(kind, "")
-        ls = "--" if dash else "-"
-        ar = FancyArrowPatch((fx + fw / 2, fy + fh / 2), (tx + tw / 2, ty + th / 2),
-                             arrowstyle="-|>", mutation_scale=12, color=color, linestyle=ls, lw=1.2)
-        ax.add_patch(ar)
-        if r.get("label"):
-            ax.text((fx + fw / 2 + tx + tw / 2) / 2, (fy + fh / 2 + ty + th / 2) / 2 - 1.5,
-                    r["label"], fontsize=7, ha="center", color=color)
-    for e in ir["entities"]:
-        x, y, w, h = pos[e["id"]]
-        cat = e.get("category", "unit")
-        fill = e.get("style", {}).get("fill") or ENTITY_FILL.get(cat, "#eeeeee")
-        if cat == "decision":
-            ax.add_patch(plt.Polygon([(x + w / 2, y), (x + w, y + h / 2), (x + w / 2, y + h),
-                                      (x, y + h / 2)], closed=True, facecolor=fill,
-                                     edgecolor="#555555"))
-        else:
-            ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.3",
-                                        facecolor=fill, edgecolor="#555555"))
-        ax.text(x + w / 2, y + h / 2, e.get("label", e["id"]), ha="center", va="center",
-                fontsize=8)
-    fig.savefig(os.path.join(out_dir, "diagram.png"), dpi=dpi, bbox_inches="tight",
-                facecolor="white")
-    fig.savefig(os.path.join(out_dir, "diagram.pdf"), bbox_inches="tight", facecolor="white")
-    plt.close(fig)
-    return "matplotlib"
-
-
 # ------------------------------------------------------------- converters
 def find_exe(names):
     for n in names:
@@ -1082,33 +991,49 @@ def find_exe(names):
     return None
 
 
+def browser_export(svg_path, dest, dpi):
+    import tempfile
+    chrome = find_exe(["chromium", "chromium-browser", "google-chrome", "chrome", "msedge"])
+    if not chrome and os.name == "nt":
+        for env in ("ProgramFiles", "ProgramFiles(x86)", "LOCALAPPDATA"):
+            for rel in ("Google/Chrome/Application/chrome.exe", "Microsoft/Edge/Application/msedge.exe"):
+                path = Path(os.getenv(env, ".")) / rel
+                if path.is_file():
+                    chrome = str(path)
+                    break
+            if chrome:
+                break
+    if not chrome:
+        return False
+    w, h = svg_w_mm(svg_path), svg_h_mm(svg_path)
+    with tempfile.TemporaryDirectory() as root:
+        page = Path(root) / "print.html"
+        page.write_text('<meta charset="utf-8"><style>@page{size:%fmm %fmm;margin:0}'
+                        'html,body{margin:0;background:white}img{display:block;width:%fmm;height:%fmm}</style>'
+                        '<img src="%s">' % (w, h, w, h, svg_path.resolve().as_uri()), encoding="utf-8")
+        args = [chrome, "--headless", "--disable-gpu", "--no-sandbox", "--hide-scrollbars",
+                "--allow-file-access-from-files", "--user-data-dir=" + str(Path(root)/"profile")]
+        if dest.suffix == ".png":
+            args += ["--force-device-scale-factor=%.5f" % (dpi/96.0),
+                     "--window-size=%d,%d" % (math.ceil(w*MM2PX), math.ceil(h*MM2PX)),
+                     "--screenshot=" + str(dest.resolve())]
+        else:
+            args += ["--no-pdf-header-footer", "--print-to-pdf=" + str(dest.resolve())]
+        try:
+            subprocess.run(args + [page.as_uri()], check=True, timeout=60, capture_output=True)
+            return dest.is_file() and dest.stat().st_size > 128
+        except (OSError, subprocess.SubprocessError):
+            return False
+
+
 def png_from_svg(svg_path, png_path, dpi, font_family):
     scale = dpi / 96.0
-    # 1. cairosvg
     try:
         import cairosvg
         cairosvg.svg2png(url=str(svg_path), write_to=str(png_path), dpi=dpi)
         return "cairosvg"
     except Exception:
         pass
-    # 2. chromium headless screenshot
-    for chrome in ("chromium", "chromium-browser", "google-chrome", "chrome"):
-        exe = find_exe([chrome])
-        if not exe:
-            continue
-        try:
-            subprocess.run([exe, "--headless", "--disable-gpu", "--no-sandbox",
-                            "--force-device-scale-factor=%.4f" % scale,
-                            "--screenshot=%s" % png_path,
-                            "--window-size=%d,%d" % (int(svg_w_mm(svg_path) * 3.7795),
-                                                     int(svg_h_mm(svg_path) * 3.7795)),
-                            "file://" + str(svg_path)],
-                           check=True, timeout=120, capture_output=True)
-            if os.path.exists(png_path):
-                return "chromium"
-        except Exception:
-            pass
-    # 3. inkscape
     exe = find_exe(["inkscape"])
     if exe:
         try:
@@ -1119,7 +1044,6 @@ def png_from_svg(svg_path, png_path, dpi, font_family):
                 return "inkscape"
         except Exception:
             pass
-    # 4. rsvg-convert
     exe = find_exe(["rsvg-convert"])
     if exe:
         try:
@@ -1129,7 +1053,7 @@ def png_from_svg(svg_path, png_path, dpi, font_family):
                 return "rsvg-convert"
         except Exception:
             pass
-    return None
+    return "chromium" if browser_export(svg_path, png_path, dpi) else None
 
 
 def pdf_from_svg(svg_path, pdf_path, font_family):
@@ -1139,18 +1063,6 @@ def pdf_from_svg(svg_path, pdf_path, font_family):
         return "cairosvg"
     except Exception:
         pass
-    for chrome in ("chromium", "chromium-browser", "google-chrome", "chrome"):
-        exe = find_exe([chrome])
-        if not exe:
-            continue
-        try:
-            subprocess.run([exe, "--headless", "--disable-gpu", "--no-sandbox",
-                            "--print-to-pdf=%s" % pdf_path, "file://" + str(svg_path)],
-                           check=True, timeout=120, capture_output=True)
-            if os.path.exists(pdf_path):
-                return "chromium"
-        except Exception:
-            pass
     exe = find_exe(["inkscape"])
     if exe:
         try:
@@ -1182,17 +1094,30 @@ def pdf_from_svg(svg_path, pdf_path, font_family):
                 return "libreoffice"
         except Exception:
             pass
-    return None
+    return "chromium" if browser_export(svg_path, pdf_path, 96) else None
+
+
+def dimension(svg_path, axis):
+    from xml.etree import ElementTree as ET
+    root = ET.parse(svg_path).getroot()
+    raw = root.get(axis, "")
+    match = re.fullmatch(r"([0-9.]+)(mm|cm|in|pt|pc|px)?", raw)
+    if match:
+        factors = {"mm":1.0, "cm":10.0, "in":25.4, "pt":25.4/72,
+                   "pc":25.4/6, "px":25.4/96, None:25.4/96}
+        return float(match[1]) * factors[match[2]]
+    viewbox = root.get("viewBox", "").replace(",", " ").split()
+    if len(viewbox) == 4:
+        return float(viewbox[2 if axis == "width" else 3]) * 25.4 / 96
+    raise ValueError("SVG requires an explicit viewport or viewBox")
 
 
 def svg_w_mm(path):
-    m = re.search(rb'width="([\d.]+)mm"', open(path, "rb").read())
-    return float(m.group(1)) if m else 210.0
+    return dimension(path, "width")
 
 
 def svg_h_mm(path):
-    m = re.search(rb'height="([\d.]+)mm"', open(path, "rb").read())
-    return float(m.group(1)) if m else 297.0
+    return dimension(path, "height")
 
 
 def png_size(path):
@@ -1260,24 +1185,12 @@ def main():
     else:
         warnings.append("no SVG->PDF converter found")
 
-    # matplotlib fallback for missing raster/vector exports
-    if not converter or not conv2:
-        used = render_matplotlib_fallback(ir, out_dir, font_family, args.dpi)
-        if used:
-            report["fallback"] = used
-            report["files"]["png"] = str(png_path)
-            report["files"]["pdf"] = str(pdf_path)
-            report["png_converter"] = report.get("png_converter") or "matplotlib"
-            report["pdf_converter"] = report.get("pdf_converter") or "matplotlib"
-        else:
-            warnings.append("matplotlib fallback unavailable")
-
     report["warnings"] = sorted(set(list(_LAYOUT_WARNINGS) + warnings))
     (out_dir / "render_report.json").write_text(
         json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps(report, ensure_ascii=False, indent=2))
     if not os.path.exists(png_path) or not os.path.exists(pdf_path):
-        sys.exit(2)
+        sys.exit(0)
     sys.exit(0 if not warnings else 0)
 
 

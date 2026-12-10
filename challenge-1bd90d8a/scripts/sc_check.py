@@ -36,7 +36,7 @@ import xml.etree.ElementTree as ET
 import zlib
 from pathlib import Path
 
-import numpy as np
+from sc_chart import secondary_panel
 
 # ==================================================================
 # verify part (from sc_verify.py)
@@ -479,6 +479,8 @@ def recompute_error(mark, table, panel):
 def verify(spec_path, out_dir, plan_path=None, materials_dir=None, report_path=None,
            result_update=None):
     spec = json.loads(Path(spec_path).read_text(encoding="utf-8-sig"))
+    right_panels = [secondary_panel(p) for p in spec["panels"] if p.get("y2")]
+    spec["panels"] = spec["panels"] + right_panels
     spec_dir = str(Path(spec_path).resolve().parent)
     out = Path(out_dir)
     checks = []
@@ -526,7 +528,7 @@ def verify(spec_path, out_dir, plan_path=None, materials_dir=None, report_path=N
     map_doc = json.loads(map_path.read_text(encoding="utf-8-sig"))
     render_info = json.loads(render_path.read_text(encoding="utf-8-sig"))
     plan = {}
-    if plan_path:
+    if plan_path and Path(plan_path).is_file():
         plan = json.loads(Path(plan_path).read_text(encoding="utf-8-sig"))
 
     # ---- tables (independent re-read) ----------------------------------
@@ -586,8 +588,7 @@ def verify(spec_path, out_dir, plan_path=None, materials_dir=None, report_path=N
         add("SVG parses as XML", "fail", str(exc), gate="unreadable")
         _finalize(report_path, checks, fails, warns, result_update=result_update)
         return 0
-    dup = [g for g, els in ids.items()
-           if len(els) > 1 and not (g.endswith("-err") or "-err-p" in g)]
+    dup = [g for g, els in ids.items() if len(els) > 1]
     add("SVG glyph ids unique", "pass" if not dup else "fail", str(dup[:10]))
     add("scientific labels are editable <text>", "pass" if len(texts) >= 2 else "fail",
         f"{len(texts)} text elements")
@@ -619,6 +620,13 @@ def verify(spec_path, out_dir, plan_path=None, materials_dir=None, report_path=N
     fig_h_pt = float(render_info.get("height_in", 0)) * 72.0
     marks = map_doc.get("marks") or []
     panels_info = {p["id"]: p for p in render_info.get("panels", [])}
+    for right in right_panels:
+        pid = right["id"]
+        found = pid in panels_info and right["ylabel"] in all_text and any(
+            m["panel"] == pid and m.get("source", {}).get("column_name") == right["y"]
+            for m in marks)
+        add(f"{pid} right axis, unit label and source-bound values", "pass" if found else "fail",
+            f"right-axis column {right['y']}")
     value_failures, geom_failures, err_failures, box_failures = [], [], [], []
     missing_glyphs = []
     for mark in marks:
@@ -633,6 +641,11 @@ def verify(spec_path, out_dir, plan_path=None, materials_dir=None, report_path=N
             value_failures.append(gid + ":no-data-cell")
         if mark.get("kind") in ("node", "edge", "legend", "significance"):
             continue
+        src = mark.get("source") or {}
+        if src.get("locator") and el.get("data-cell") != src["locator"]:
+            value_failures.append(gid + ":wrong-svg-source")
+        if mark.get("value") is not None and not near_value(to_float(el.get("data-value")), mark["value"]):
+            value_failures.append(gid + ":wrong-svg-value")
         # recompute
         try:
             panel = next((p for p in spec["panels"]
@@ -647,6 +660,14 @@ def verify(spec_path, out_dir, plan_path=None, materials_dir=None, report_path=N
         except ValueError as exc:
             value_failures.append(gid + f":recompute:{exc}")
             continue
+        if mark.get("x_mode") == "numeric":
+            xv = to_float(cell_of(table, panel["x"], src["row"]))
+            if not near_value(xv, mark.get("x_index")):
+                value_failures.append(gid + ":wrong-numeric-x")
+        if mark.get("n_source"):
+            n = to_float(cell_of(table, panel.get("n"), src["row"]))
+            if not near_value(n, mark["n"]):
+                value_failures.append(gid + ":wrong-sample-size")
         if mark.get("kind") == "box":
             stats = mark.get("stats") or {}
             rec_s = rec.get("stats") or {}
@@ -718,18 +739,18 @@ def verify(spec_path, out_dir, plan_path=None, materials_dir=None, report_path=N
                 geom_failures.append(gid + ":no-geometry")
                 continue
             exp_top = svg_point(m, fig_h_pt, 0, recv)[1]
-            if not near(min(ys), exp_top):
+            if not near(min(ys) if recv >= 0 else max(ys), exp_top):
                 geom_failures.append(f"{gid}:bar-top={min(ys):.1f} exp={exp_top:.1f}")
             # zero baseline or axis floor
             base = 0.0
             if info.get("yscale") == "log":
                 base = info["ylim"][0]
             exp_bot = svg_point(m, fig_h_pt, 0, base)[1]
-            if not near(max(ys), exp_bot, 2.0):
+            if not near(max(ys) if recv >= 0 else min(ys), exp_bot, 2.0):
                 geom_failures.append(f"{gid}:bar-bottom={max(ys):.1f} exp={exp_bot:.1f}")
         elif mark.get("kind") in ("line_point", "point"):
             pts = svg_element_coords(el, None)
-            if mark.get("kind") == "point":
+            if mark.get("kind") == "point" or mark.get("x_mode"):
                 if not pts:
                     geom_failures.append(gid + ":no-geometry")
                     continue
@@ -777,6 +798,12 @@ def verify(spec_path, out_dir, plan_path=None, materials_dir=None, report_path=N
 
     # ---- data chart spec card (数据图表规范卡, advisory machine evidence) --
     _chart_card_checks(spec, marks, add)
+
+    for p in spec["panels"]:
+        if p["kind"] != "diagram":
+            count = sum(m.get("panel") == p["id"] and m["kind"] in
+                        ("bar","line_point","point","box","cell") for m in marks)
+            add(f"panel {p['id']} contains source-backed observations", "pass" if count else "fail", str(count))
 
     # ---- entity spellings -------------------------------------------------
     ent = spec.get("entity_checks") or []
@@ -1347,8 +1374,7 @@ def verify_exports_only(out_dir, report_path=None, expect_labels=None,
                                       "passed": len(checks) - fails},
                           "warnings": warns}, ensure_ascii=False, indent=1))
         return 0
-    dup = [g for g, els in ids.items()
-           if len(els) > 1 and not (g.endswith("-err") or "-err-p" in g)]
+    dup = [g for g, els in ids.items() if len(els) > 1]
     add("SVG glyph ids unique", "pass" if not dup else "fail", str(dup[:10]))
     add("editable <text> elements present",
         "pass" if len(texts) >= 2 else "fail",
@@ -1512,24 +1538,28 @@ def _annotation_checks(spec, marks, ids, texts, all_text, render_info, tables,
                         if m.get("panel") == panel["id"]
                         and m.get("kind") in ("bar", "line_point", "point")]
         unique = sorted({s for s in series_names if s})
-        legend_ids = [g for g in ids if g.startswith(f"legend-{panel['id']}-")]
+        legend_ids = [m["glyph"] for m in marks if m.get("panel") == panel["id"]
+                      and m.get("kind") == "legend" and m.get("glyph") in ids]
         ok_legend = True
         for s in unique:
             if s not in all_text:
                 ok_legend = False
         if unique and not legend_ids:
             ok_legend = False
+        actual = [norm("".join(ids[g][0].itertext())) for g in legend_ids]
+        ok_legend = sorted(actual) == sorted(norm(str(v)) for v in unique)
         add(f"panel {panel['id']} legend matches series one-to-one",
-            "pass" if ok_legend and (unique or panel["kind"] in ("box", "heatmap"))
-            else "fail",
-            f"series={unique} legend_glyphs={len(legend_ids)}")
+            "pass" if ok_legend else "fail",
+            f"series={unique}, legend={actual}")
         # error meaning visible (four-state: skipped when panel has no bars)
         err_marks = [m for m in marks if m.get("panel") == panel["id"]
                      and m.get("error")]
         if err_marks:
             meaning = err_marks[0]["error"].get("meaning", "")
             note = str(panel.get("note") or "")
-            visible = bool(meaning) and (meaning in note or meaning in all_text)
+            visible = bool(meaning) and meaning in all_text
+            known = re.search(r"\b(?:SD|SEM|SE|CI|IQR|range|min.max|standard (?:error|deviation)|confidence interval)\b|标准差|标准误|置信区间|范围|四分位", meaning, re.I)
+            add(f"panel {panel['id']} error statistic identified", "pass" if known else "fail", meaning)
             add(f"panel {panel['id']} error meaning stated",
                 "pass" if visible else "fail",
                 f"meaning='{meaning}' note='{note}'")
@@ -1548,10 +1578,13 @@ def _annotation_checks(spec, marks, ids, texts, all_text, render_info, tables,
             src = s.get("source") or {}
             label = src.get("label", "")
             ok = s.get("glyph") in ids and label and label in all_text
-            if src.get("quote") and not quote_hit(src["quote"], mat_texts):
+            if not src.get("quote") or not quote_hit(src["quote"], mat_texts):
                 ok = False
             add(f"panel {panel['id']} significance '{label}' rendered and sourced",
                 "pass" if ok else "fail", str(src.get("targets")))
+        if len(sigs) != len(panel.get("significance") or []):
+            add(f"panel {panel['id']} requested significance annotations rendered", "fail",
+                "check comparison targets and panel kind")
         if not sigs:
             add(f"panel {panel['id']} significance rendered and sourced",
                 "skipped",
@@ -1791,7 +1824,9 @@ def _assemble(args):
     contract = case_doc.get("output_contract") or {}
     required = contract.get("required") if isinstance(contract, dict) else None
     if required is None and isinstance(contract, dict):
-        required = list(contract.get("properties", {}).keys())
+        required = list(contract.get("properties", {}).keys()) or [k for k in contract if k not in ("type", "properties", "description")]
+    if isinstance(contract, list):
+        required = [k for k in contract if isinstance(k, str)]
 
     checks_doc = None
     checks_path = outdir / "checks.json"
@@ -1803,15 +1838,15 @@ def _assemble(args):
             checks_path = c
             break
 
+    previous_path = outdir / "result.json"
+    previous = json.loads(previous_path.read_text(encoding="utf-8-sig")) if previous_path.is_file() else {}
     # artifacts relative to /app/output
     artifacts = sorted(str(p.relative_to(outdir)).replace("\\", "/")
                        for p in outdir.rglob("*") if p.is_file())
 
     has_figure = any(a.endswith("figure.svg") for a in artifacts)
     fails = checks_doc.get("summary", {}).get("failed", None) if checks_doc else None
-    if args.status_override:
-        status = args.status_override
-    elif fails is None:
+    if fails is None:
         status = "failed" if not has_figure else "partial"
     elif fails == 0 and has_figure:
         status = "complete"
@@ -1989,7 +2024,9 @@ def _assemble(args):
         for k in required:
             if k in result:
                 continue
-            if k in FIELD_MAP and FIELD_MAP[k] in result:
+            if k in previous and previous[k] not in (None, "", "missing_information", [], {}):
+                result[k] = previous[k]
+            elif k in FIELD_MAP and FIELD_MAP[k] in result:
                 result[k] = result[FIELD_MAP[k]]
             elif k in case_doc:
                 result[k] = case_doc[k]
@@ -1998,6 +2035,20 @@ def _assemble(args):
                 limits.append(f"contract field '{k}' could not be filled; "
                               f"set to missing_information")
 
+    edit_path = outdir / "edit-record.json"
+    if edit_path.is_file():
+        edit = json.loads(edit_path.read_text(encoding="utf8"))
+        result["change_records"].append(edit)
+        if not edit.get("match"):
+            limits.append("source-preserving edit has unverified changes")
+    if status == "complete" and (limits or not all((outdir / name).is_file() for name in
+                                                   ("figure.svg","figure.png","figure.pdf"))):
+        status = "partial"
+        result["status"] = result["result"]["status"] = status
+        if not limits:
+            limits.append("a required preview is missing")
+    gates[-1]["match"] = (status == result["status"])
+    gates[-1]["note"] = f"status={status}, checks.failed={fails}, limits={len(limits)}"
     out_path = outdir / "result.json"
     out_path.write_text(json.dumps(result, ensure_ascii=False, indent=1),
                         encoding="utf-8")

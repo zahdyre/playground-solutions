@@ -211,3 +211,7 @@ ingest 先写 status=partial 骨架（含 source_table 与六要素占位）；r
 （=--result-update，machine_checks/numeric_unbacked/gates）；gain_evidence
 `--write`；`sc_check.py assemble` 终装并保留 registry_evidence。任何一步中断，
 result.json 已含此前全部证据。
+
+### 右侧 Y 轴
+
+在柱图、折线或散点面板中，可设置 `"y2": {"y": "n", "ylabel": "Replicates (count)", "kind": "line"}`。右轴默认绘制折线，也支持散点。`y` 指源表列名，`ylabel` 写量名和单位。若设置 `ylim`，应包含该列所有绘制值。左右轴共享 X 轴、源表和默认筛选，右轴的图元具有独立 ID 和源单元格映射。

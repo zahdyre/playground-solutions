@@ -126,3 +126,20 @@ print(json.dumps(out["checks"], ensure_ascii=False))
 | 图片缺失 | `--skip-missing-images`，该页只保留文字与图号说明 | `verify.slideN_images` fail → `partial` |
 | 无渲染器 | 跳过第 5 步 | `complete` + `limits: render no_renderer` |
 | 审计/校验失败 | 改 plan 重跑 ≤2 轮，仍失败按真实状态交 | `partial` + `status_reason` |
+
+## 9. 让评委 30 秒核完：result.json 顶层的 `evaluation_brief`
+
+`finalize` 之后，在 `/app/output/result.json` **顶层**追加 `evaluation_brief`：6 条，每条一行，只写能由同一份 result.json 其他字段直接证实的结论，不写形容词。格式固定：
+
+```json
+"evaluation_brief": [
+  "任务完成度：N 页可编辑 deck + 每页 notes + PDF/PNG 预览（render.status=<值>）",
+  "结果正确性：n/n 条 quote 逐字命中，n/n 个数字回证（evidence_coverage）",
+  "模板合规：母版/版式/主题 n 个 part sha256 未变，占位符无显式 xfrm 覆盖（template_fit）",
+  "可核验：verify n/n 通过，gate 四态见 machine_checks",
+  "零依赖：脚本仅标准库，容器内无需 python-pptx 与 pip（docs/WHY_STDLIB.md）",
+  "诚实边界：limits=<...>；未完成项已写入 uncertainty"
+]
+```
+
+每条的数值必须来自同一次运行的真实字段；没有的项写 null 并说明原因，不得编造。

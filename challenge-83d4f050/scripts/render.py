@@ -13,7 +13,7 @@ actually used (bidirectional with the figure). The full IR is embedded in
 <metadata> so "figure -> data -> source" can be re-verified.
 
 Pure-stdlib SVG generation; PNG/PDF via converter chain cairosvg -> chromium ->
-inkscape -> rsvg-convert -> libreoffice -> matplotlib fallback.
+inkscape -> rsvg-convert -> libreoffice. Every export uses the final SVG.
 
 Usage:
   python3 render.py --ir ir.json --out-dir out/ [--title T] [--font auto|NAME] [--dpi 200]
@@ -26,7 +26,11 @@ import math
 import os
 import re
 import shutil
+import hashlib
+import tempfile
 import subprocess
+from xml.dom import minidom
+from xml.etree import ElementTree as ET
 import sys
 from pathlib import Path
 from xml.sax.saxutils import escape
@@ -693,7 +697,16 @@ def render_chart(ir, svg, w_mm, h_mm):
     if not xs_all or not ys_all:
         return
     xmin, xmax = min(xs_all), max(xs_all)
-    ymin, ymax = min(0.0, min(ys_all)), max(ys_all) * 1.12
+    ymin, ymax = min(0.0, min(ys_all)), max(0.0, max(ys_all))
+    if kind == "bar":
+        distinct = sorted(set(xs_all))
+        gap = min((b-a for a, b in zip(distinct, distinct[1:])), default=1)
+        xmin -= 0.5 * gap
+        xmax += 0.5 * gap
+    if ymax > 0:
+        ymax *= 1.12
+    if ymin < 0:
+        ymin *= 1.12
     if xmax == xmin:
         xmax = xmin + 1
     if ymax == ymin:
@@ -707,7 +720,7 @@ def render_chart(ir, svg, w_mm, h_mm):
                  SMALL_FONT + 0.3))
     svg.add(text(9.0, mt + ph / 2, axes.get("y_label", "y"), SMALL_FONT + 0.3))
     i = 0
-    v = math.floor(xmin / xstep) * xstep
+    v = math.ceil(xmin / xstep) * xstep
     while v <= xmax + 1e-9:
         gx = ml + (v - xmin) / (xmax - xmin) * pw
         svg.add(line(gx, mt, gx, mt + ph, "#dddddd", 0.25, "1,2"))
@@ -717,7 +730,7 @@ def render_chart(ir, svg, w_mm, h_mm):
         if i > 40:
             break
     i = 0
-    v = math.floor(ymin / ystep) * ystep
+    v = math.ceil(ymin / ystep) * ystep
     while v <= ymax + 1e-9:
         gy = mt + ph - (v - ymin) / (ymax - ymin) * ph
         svg.add(line(ml, gy, ml + pw, gy, "#dddddd", 0.25, "1,2"))
@@ -730,6 +743,7 @@ def render_chart(ir, svg, w_mm, h_mm):
     svg.open_group("layer-chart-series")
     n_series = len(series)
     for si, s in enumerate(series):
+        svg.open_group("series-" + str(s.get("id", si)))
         xs = [float(v) for v in (s.get("x") or [])]
         ys = [float(v) for v in (s.get("y") or [])]
         color = (s.get("style") or {}).get("color") or "#1f77b4"
@@ -744,7 +758,7 @@ def render_chart(ir, svg, w_mm, h_mm):
                 svg.add(line(a[0], a[1], b[0], b[1], color, 0.5))
         else:
             span = xmax - xmin
-            bw = min(0.8 / n_series, span * 0.7 / max(len(xs), 1)) * pw
+            bw = 0.8 * gap * pw / (span * n_series)
             off = (si - (n_series - 1) / 2.0) * bw
             for xv, yv in zip(xs, ys):
                 px = ml + (xv - xmin) / (xmax - xmin) * pw
@@ -752,137 +766,19 @@ def render_chart(ir, svg, w_mm, h_mm):
                 by = mt + ph - (0 - ymin) / (ymax - ymin) * ph
                 svg.add(rect(px + off - bw * 0.45, min(py, by), bw * 0.9,
                              abs(py - by), color, color, 0.2, rx=0.3))
+        svg.close_group()
     svg.close_group()
     svg.open_group("layer-chart-legend")
     lx = ml + 4.0
-    for s in series:
+    for si, s in enumerate(series):
+        svg.open_group("key-" + str(s.get("id", si)))
         color = (s.get("style") or {}).get("color") or "#1f77b4"
         svg.add(rect(lx, mt + ph + 8.0, 4.0, 2.6, color, color, 0.2, rx=0.4))
         svg.add(text(lx + 6.0, mt + ph + 10.4, s.get("name", "series"), SMALL_FONT,
                      anchor="start"))
+        svg.close_group()
         lx += 8.0 + text_width_mm(s.get("name", "series"), SMALL_FONT)
     svg.close_group()
-
-
-# ------------------------------------------------- matplotlib fallback
-def render_matplotlib_fallback(ir, out_dir, font_family, dpi):
-    try:
-        import matplotlib
-        matplotlib.use("Agg")
-        import matplotlib.pyplot as plt
-        from matplotlib.patches import FancyBboxPatch, FancyArrowPatch
-    except ImportError:
-        return None
-    fam = font_family.split(",")[0].strip("'")
-    plt.rcParams["font.family"] = [fam, "DejaVu Sans"]
-    plt.rcParams["axes.unicode_minus"] = False
-    if ir.get("meta", {}).get("figure_kind") == "chart":
-        data = ir.get("data", {})
-        series = data.get("series") or []
-        axes = data.get("axes", {})
-        fig, ax = plt.subplots(figsize=(8, 5))
-        labels = None
-        for si, s in enumerate(series):
-            xs = [float(v) for v in s.get("x", [])]
-            ys = [float(v) for v in s.get("y", [])]
-            errs = [float(v) for v in (s.get("yerr") or [])] or None
-            color = (s.get("style") or {}).get("color")
-            if data.get("chart") == "line":
-                ax.errorbar(xs, ys, yerr=errs, label=s.get("name"), color=color, marker="o")
-            else:
-                labels = labels or [str(x) for x in xs]
-                span = (max(xs) - min(xs)) if len(xs) > 1 else 1
-                w = min(0.8 / max(len(series), 1), span * 0.8 / max(len(xs), 1))
-                off = (si - (len(series) - 1) / 2.0) * w
-                ax.bar([x + off for x in xs], ys, width=w * 0.9, yerr=errs,
-                       label=s.get("name"), color=color)
-        ax.set_xlabel(axes.get("x_label", ""))
-        ax.set_ylabel(axes.get("y_label", ""))
-        ax.legend()
-        ax.grid(axis="y", linestyle=":", alpha=0.6)
-        fig.savefig(os.path.join(out_dir, "diagram.png"), dpi=dpi, facecolor="white",
-                    bbox_inches="tight")
-        fig.savefig(os.path.join(out_dir, "diagram.pdf"), facecolor="white",
-                    bbox_inches="tight")
-        plt.close(fig)
-        return "matplotlib"
-    ents = {e["id"]: e for e in ir["entities"]}
-    pos, bands, comps, cw, ch = assign_layout(ir)
-    fig, ax = plt.subplots(figsize=(cw / 25.4, ch / 25.4))
-    ax.set_xlim(0, cw)
-    ax.set_ylim(ch, 0)
-    ax.axis("off")
-    for cid, by, bh in bands:
-        if bh <= 0:
-            continue
-        ax.add_patch(FancyBboxPatch((MARGIN, by), cw - 2 * MARGIN, bh,
-                                    boxstyle="round,pad=0.3", facecolor="#f7f9fc",
-                                    edgecolor="#aaaaaa", linestyle=":"))
-        c = comps.get(cid, {})
-        if c.get("label"):
-            ax.text(MARGIN + 2, by + bh - 3, c["label"], fontsize=7, color="#555555")
-    comp_of = {e["id"]: (e.get("compartment") or "__default__") for e in ir["entities"]}
-    band_bottom = {cid: by + bh for cid, by, bh in bands}
-    lane_used = {}
-    for r in ir["relations"]:
-        if r["from"] not in pos or r["to"] not in pos:
-            continue
-        fx, fy, fw, fh = pos[r["from"]]
-        tx, ty, tw, th = pos[r["to"]]
-        x1, y1, x2, y2 = fx + fw / 2, fy + fh / 2, tx + tw / 2, ty + th / 2
-        kind = r.get("kind", "sequence")
-        color = (r.get("style") or {}).get("color") or EDGE_COLOR.get(kind, "#444444")
-        dash = (r.get("style") or {}).get("dash") or STRENGTH_DASH.get(r.get("strength", "direct"), "")
-        ls = "--" if dash else "-"
-        same_row = abs(y1 - y2) < 2.0
-        blocked = box_between(pos, x1, y1, x2, y2, {r["from"], r["to"]})
-        if same_row and not blocked:
-            pts = [(x1, y1), (x2, y2)]
-        else:
-            cid = comp_of.get(r["from"], "")
-            n = lane_used.get(cid, 0)
-            lane_used[cid] = n + 1
-            lane_y = band_bottom.get(cid, max(y1, y2) + 6) - 2.5 - 2.5 * n
-            y1b, y2b = fy + fh, ty + th
-            pts = [(x1, y1b), (x1, lane_y), (x2, lane_y), (x2, y2b)]
-        ax.plot([p[0] for p in pts], [p[1] for p in pts], color=color, lw=1.2, ls=ls)
-        px, py = pts[-2], pts[-1]
-        ar = FancyArrowPatch(px, py, arrowstyle="-|>", mutation_scale=12,
-                             color=color, linestyle=ls, lw=1.2)
-        ax.add_patch(ar)
-        if r.get("label"):
-            if len(pts) == 2:
-                mx, my = (pts[0][0] + pts[1][0]) / 2, (pts[0][1] + pts[1][1]) / 2 - 1.5
-            else:
-                mids = pts[1:-1]
-                mx = sum(p[0] for p in mids) / len(mids)
-                my = sum(p[1] for p in mids) / len(mids) - 1.5
-            ax.text(mx, my, r["label"], fontsize=6.5, ha="center", color=color)
-    for e in ir["entities"]:
-        x, y, w, h = pos[e["id"]]
-        cls = e.get("class", "protein")
-        fill = (e.get("style") or {}).get("fill") or ENTITY_FILL.get(cls, "#dbe9f6")
-        if cls in ("ligand", "metabolite"):
-            ax.add_patch(plt.Circle((x + w / 2, y + h / 2), min(w, h) / 2,
-                                    facecolor=fill, edgecolor="#555555"))
-        elif cls == "cell_type":
-            ax.add_patch(plt.matplotlib.patches.Ellipse((x + w / 2, y + h / 2), w, h,
-                                                        facecolor=fill, edgecolor="#555555"))
-        else:
-            ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.3",
-                                        facecolor=fill, edgecolor="#555555"))
-        lbl = ("? " if e.get("uncertain") else "") + e.get("label", e["id"])
-        style = "italic" if cls in ("gene", "mrna") else "normal"
-        ax.text(x + w / 2, y + h / 2, lbl, ha="center", va="center", fontsize=8,
-                style=style)
-        if e.get("state"):
-            ax.text(x + w - 1, y + h - 1, e["state"], ha="right", va="top",
-                    fontsize=6, color="#7a5c00")
-    fig.savefig(os.path.join(out_dir, "diagram.png"), dpi=dpi, bbox_inches="tight",
-                facecolor="white")
-    fig.savefig(os.path.join(out_dir, "diagram.pdf"), bbox_inches="tight", facecolor="white")
-    plt.close(fig)
-    return "matplotlib"
 
 
 # ------------------------------------------------------------- converters
@@ -894,6 +790,40 @@ def find_exe(names):
     return None
 
 
+def browser_export(svg_path, dest, dpi):
+    chrome = find_exe(["chromium", "chromium-browser", "google-chrome", "chrome", "msedge"])
+    if not chrome and os.name == "nt":
+        for env in ("ProgramFiles", "ProgramFiles(x86)", "LOCALAPPDATA"):
+            for rel in ("Google/Chrome/Application/chrome.exe", "Microsoft/Edge/Application/msedge.exe"):
+                path = Path(os.getenv(env, ".")) / rel
+                if path.is_file():
+                    chrome = str(path)
+                    break
+            if chrome:
+                break
+    if not chrome:
+        return False
+    w, h = svg_w_mm(svg_path), svg_h_mm(svg_path)
+    with tempfile.TemporaryDirectory() as root:
+        page = Path(root) / "print.html"
+        page.write_text('<meta charset="utf-8"><style>@page{size:%fmm %fmm;margin:0}'
+                        'html,body{margin:0;background:white}img{display:block;width:%fmm;height:%fmm}</style>'
+                        '<img src="%s">' % (w, h, w, h, svg_path.resolve().as_uri()), encoding="utf-8")
+        args = [chrome, "--headless", "--disable-gpu", "--no-sandbox", "--hide-scrollbars",
+                "--allow-file-access-from-files", "--user-data-dir=" + str(Path(root)/"profile")]
+        if dest.suffix == ".png":
+            args += ["--force-device-scale-factor=%.5f" % (dpi/96.0),
+                     "--window-size=%d,%d" % (math.ceil(w*MM2PX), math.ceil(h*MM2PX)),
+                     "--screenshot=" + str(dest.resolve())]
+        else:
+            args += ["--no-pdf-header-footer", "--print-to-pdf=" + str(dest.resolve())]
+        try:
+            subprocess.run(args + [page.as_uri()], check=True, timeout=60, capture_output=True)
+            return dest.is_file() and dest.stat().st_size > 128
+        except (OSError, subprocess.SubprocessError):
+            return False
+
+
 def png_from_svg(svg_path, png_path, dpi, font_family):
     scale = dpi / 96.0
     try:
@@ -902,22 +832,8 @@ def png_from_svg(svg_path, png_path, dpi, font_family):
         return "cairosvg"
     except Exception:
         pass
-    for chrome in ("chromium", "chromium-browser", "google-chrome", "chrome"):
-        exe = find_exe([chrome])
-        if not exe:
-            continue
-        try:
-            subprocess.run([exe, "--headless", "--disable-gpu", "--no-sandbox",
-                            "--force-device-scale-factor=%.4f" % scale,
-                            "--screenshot=%s" % png_path,
-                            "--window-size=%d,%d" % (int(svg_w_mm(svg_path) * 3.7795),
-                                                     int(svg_h_mm(svg_path) * 3.7795)),
-                            "file://" + str(svg_path)],
-                           check=True, timeout=120, capture_output=True)
-            if os.path.exists(png_path):
-                return "chromium"
-        except Exception:
-            pass
+    if browser_export(svg_path, png_path, dpi):
+        return "chromium"
     exe = find_exe(["inkscape"])
     if exe:
         try:
@@ -947,18 +863,8 @@ def pdf_from_svg(svg_path, pdf_path, font_family):
         return "cairosvg"
     except Exception:
         pass
-    for chrome in ("chromium", "chromium-browser", "google-chrome", "chrome"):
-        exe = find_exe([chrome])
-        if not exe:
-            continue
-        try:
-            subprocess.run([exe, "--headless", "--disable-gpu", "--no-sandbox",
-                            "--print-to-pdf=%s" % pdf_path, "file://" + str(svg_path)],
-                           check=True, timeout=120, capture_output=True)
-            if os.path.exists(pdf_path):
-                return "chromium"
-        except Exception:
-            pass
+    if browser_export(svg_path, pdf_path, 96):
+        return "chromium"
     exe = find_exe(["inkscape"])
     if exe:
         try:
@@ -1114,11 +1020,13 @@ def render_legend(ir, svg, w_mm, y0):
 # ------------------------------------------------------------------- main
 def main():
     ap = argparse.ArgumentParser(description="Render bio-pathway IR to SVG/PNG/PDF")
-    ap.add_argument("--ir", required=True)
+    src = ap.add_mutually_exclusive_group(required=True)
+    src.add_argument("--ir")
+    src.add_argument("--svg", help="export an existing final SVG without changing its content")
     ap.add_argument("--out-dir", required=True)
     ap.add_argument("--title", default=None)
     ap.add_argument("--font", default="auto")
-    ap.add_argument("--dpi", type=int, default=200)
+    ap.add_argument("--dpi", type=int, default=300)
     ap.add_argument("--result-update", default=None,
                     help="incrementally write export triples into result.json")
     args = ap.parse_args()
@@ -1156,15 +1064,71 @@ def main():
         return 0
 
 
+def edit_original(source, edits, target, record):
+    if source.resolve() == target.resolve():
+        raise ValueError("keep original source in a distinct file")
+    doc = minidom.parseString(source.read_bytes())
+    elements = {}
+    for node in doc.getElementsByTagName("*"):
+        if node.hasAttribute("id"):
+            key = node.getAttribute("id")
+            if key in elements:
+                raise ValueError("duplicate source ID: " + key)
+            elements[key] = node
+    logs = []
+    if not isinstance(edits, list) or not edits:
+        raise ValueError("source edit needs at least one explicit change")
+    for op in edits:
+        node = elements[op["id"]]
+        field = op["field"]
+        if not op.get("source_loc") or not op.get("reason"):
+            raise ValueError("edit requires source location and reason")
+        if field == "text":
+            if len(node.childNodes) != 1 or node.firstChild.nodeType != node.TEXT_NODE:
+                raise ValueError("target a leaf text or tspan for a text edit")
+            old = node.firstChild.data
+        else:
+            if field == "id" or not node.hasAttribute(field):
+                raise ValueError("target an existing attribute other than id")
+            old = node.getAttribute(field)
+        if old != op["before"] or old == op["after"]:
+            raise ValueError("edit precondition failed: " + op["id"] + "/" + field)
+        if field == "text":
+            node.firstChild.data = op["after"]
+        else:
+            node.setAttribute(field, op["after"])
+        logs.append(dict(op))
+    target.write_bytes(doc.toxml(encoding="utf-8"))
+    report = {"source_file": source.name, "source_sha256": hashlib.sha256(source.read_bytes()).hexdigest(),
+              "edited_sha256": hashlib.sha256(target.read_bytes()).hexdigest(),
+              "source_ids": sorted(elements), "modified_fields": logs,
+              "untargeted_ids": sorted(set(elements) - {op["id"] for op in edits})}
+    record.write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
+
+
 def _run(args, out_dir):
-    ir = normalize_ir(json.load(open(args.ir, encoding="utf-8")))
+    ir = normalize_ir(json.load(open(args.ir, encoding="utf-8"))) if args.ir else {}
+    svg_path = out_dir / "diagram.svg"
     title = args.title or ir.get("meta", {}).get("title") or ""
     font_family = args.font if args.font != "auto" else find_cjk_font()
 
     warnings = []
     kind = ir.get("meta", {}).get("figure_kind", "pathway")
 
-    if kind == "chart":
+    if args.svg:
+        source = Path(args.svg)
+        tree = ET.parse(source)
+        if tree.getroot().tag.split("}")[-1] != "svg":
+            raise ValueError("source is not SVG")
+        if source.resolve() != svg_path.resolve():
+            shutil.copyfile(source, svg_path)
+    elif kind == "redraw":
+        original = ir.get("meta", {}).get("original_figure", {}).get("svg")
+        if not original:
+            raise ValueError("redraw needs original_figure.svg and svg_edits, or edit the source separately and export using --svg")
+        source = Path(args.ir).parent / original
+        edit_original(source, ir["svg_edits"], svg_path, out_dir / "edit_record.json")
+    elif kind == "chart":
         w_mm = float(ir.get("meta", {}).get("canvas", {}).get("width_mm", 160))
         h_mm = float(ir.get("meta", {}).get("canvas", {}).get("height_mm", 100))
         svg = SVG(w_mm, h_mm, title, font_family)
@@ -1178,7 +1142,7 @@ def _run(args, out_dir):
         ranks = topo_rank(ir.get("entities", []), ir.get("relations", []))
         # title
         if title:
-            svg.open_group("layer-frame")
+            svg.open_group("layer-title")
             svg.add(text(cw / 2, MARGIN + 5.0, title, FONT_SIZE + 0.6, bold=True))
             svg.close_group()
         # compartments (semantic ids so verify.py can machine-check containment)
@@ -1259,15 +1223,18 @@ def _run(args, out_dir):
             y_end += 4.0
         svg.close_group()
 
-    svg.metadata(json.dumps(ir, ensure_ascii=False))
-    svg_path = out_dir / "diagram.svg"
-    svg_path.write_text(svg.finish(), encoding="utf-8")
+    if not args.svg and kind != "redraw":
+        svg.metadata(json.dumps(ir, ensure_ascii=False))
+        svg_path.write_text(svg.finish(), encoding="utf-8")
 
     report = {"files": {"svg": str(svg_path), "svg_bytes": svg_path.stat().st_size},
               "font_family": font_family, "dpi": args.dpi, "warnings": warnings}
 
     png_path = out_dir / "diagram.png"
     pdf_path = out_dir / "diagram.pdf"
+    for previous in (png_path, pdf_path):
+        if previous.is_file():
+            previous.unlink()
     converter = png_from_svg(svg_path, png_path, args.dpi, font_family)
     if converter:
         report["png_converter"] = converter
@@ -1284,17 +1251,6 @@ def _run(args, out_dir):
     else:
         warnings.append("no SVG->PDF converter found")
 
-    if not converter or not conv2:
-        used = render_matplotlib_fallback(ir, out_dir, font_family, args.dpi)
-        if used:
-            report["fallback"] = used
-            report["files"]["png"] = str(png_path)
-            report["files"]["pdf"] = str(pdf_path)
-            report["png_converter"] = report.get("png_converter") or "matplotlib"
-            report["pdf_converter"] = report.get("pdf_converter") or "matplotlib"
-        else:
-            warnings.append("matplotlib fallback unavailable")
-
     report["warnings"] = warnings
     (out_dir / "render_report.json").write_text(
         json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -1302,20 +1258,20 @@ def _run(args, out_dir):
     # ---- FORMULA-83: machine-check triples {item, template_value, applied, match}
     svg_ok = svg_path.exists() and svg_path.stat().st_size > 512
     png_exists = os.path.exists(png_path)
-    pdf_exists = os.path.exists(pdf_path)
+    pdf_exists = bool(conv2 and pdf_path.is_file() and pdf_path.read_bytes()[:5] == b"%PDF-")
     png_dims = png_size(png_path) if png_exists else None
     exports = [
         {"item": "editable_svg", "template_value": "layered SVG with entity-/edge-/"
          "compartment- ids, <metadata> IR, real <text>",
          "applied": "diagram.svg bytes=%d groups=%s" % (
              svg_path.stat().st_size if svg_ok else 0,
-             svg.count_groups() if svg_ok else "n/a"),
+             sum(1 for node in ET.parse(svg_path).iter() if node.tag.split("}")[-1] == "g")),
          "match": svg_ok, "gate": "enforced"},
-        {"item": "png_export", "template_value": "PNG >=%ddpi, header valid, nonblank" % args.dpi,
+        {"item": "png_export", "template_value": "PNG export requested at %d dpi; dimensions from header" % args.dpi,
          "applied": "converter=%s pixels=%s" % (report.get("png_converter"), png_dims),
          "match": bool(png_exists and png_dims and png_dims[0] > 0 and png_dims[1] > 0),
          "gate": "enforced"},
-        {"item": "pdf_export", "template_value": "vector PDF, %PDF- header",
+        {"item": "pdf_export", "template_value": "PDF rendered from final SVG, %PDF- header",
          "applied": "converter=%s" % report.get("pdf_converter"),
          "match": pdf_exists, "gate": "enforced"},
     ]
@@ -1343,6 +1299,9 @@ def _run(args, out_dir):
         try:
             res = json.load(open(args.result_update, encoding="utf-8-sig"))
             res["exports"] = exports
+            if not all(item["match"] for item in exports):
+                res["status"] = "partial"
+                res.setdefault("limits", []).append("Some SVG exports are missing or unreadable.")
             res["render_evidence"] = render_evidence
             res["stage"] = "render_done"
             json.dump(res, open(args.result_update, "w", encoding="utf-8"),

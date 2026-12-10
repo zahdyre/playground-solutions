@@ -1,4 +1,4 @@
-﻿mark_gid,panel,mark_kind,series,x_label,value,err_lo,err_hi,n,source_file,source_row,source_x_column,source_value_column,source_error_column
+mark_gid,panel,mark_kind,series,x_label,value,err_lo,err_hi,n,source_file,source_row,source_x_column,source_value_column,source_error_column
 cp-a-0,a,compartment,,细胞膜,,,,,,,,,
 cp-a-1,a,compartment,,细胞质,,,,,,,,,
 nd-a-0,a,node,,配体 L,,,,,,,,,

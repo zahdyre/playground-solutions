@@ -36,7 +36,6 @@ import xml.etree.ElementTree as ET
 import zlib
 from pathlib import Path
 
-import numpy as np
 
 # ==================================================================
 # ingest part (from sc_ingest.py)
@@ -140,7 +139,7 @@ def probe_tools() -> dict:
         try:
             m = __import__(mod)
             out[mod] = getattr(m, "__version__", "present")
-        except ImportError:
+        except (ImportError, OSError):
             out[mod] = "missing"
     for tool in ("pdftotext", "pdftoppm", "pdffonts", "inkscape", "rsvg-convert",
                  "soffice", "libreoffice"):
@@ -317,9 +316,7 @@ def embed_table(path: Path) -> dict | None:
             mode = "full"
         else:
             embed = [{"row": i + 2, "cells": dict(zip(header, r))}
-                     for i, r in enumerate((data_rows[0],
-                                            data_rows[n // 2],
-                                            data_rows[-1]))]
+                     for i, r in ((i, data_rows[i]) for i in (0, n // 2, n-1))]
             mode = "sampled_first_middle_last"
         return {"file": path.name, "sha256": sha256_of(path),
                 "header": header, "n_rows": n, "n_cols": len(header),
@@ -354,6 +351,7 @@ def early_result(case_id: str, contract: dict, out_path: Path, ingest_note: str,
         for k in (contract.get("required") or list(contract.get("properties", {}).keys())):
             if k not in doc:
                 doc[k] = "missing_information"
+    out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(doc, ensure_ascii=False, indent=1),
                         encoding="utf-8")
     return doc
@@ -397,7 +395,7 @@ def _run(args):
     case_id = contract["case_id"] or case.stem
     input_dir = case.parent
     files = []
-    for f in sorted(input_dir.iterdir()):
+    for f in sorted(input_dir.rglob("*")):
         if f.is_file():
             files.append(f)
     inventory = []
@@ -549,8 +547,7 @@ class Table:
         sheet_names = wb.sheetnames
         if self.sheet not in sheet_names:
             if self.sheet is not None:
-                self.sheet_warning = (f"sheet '{self.sheet}' not found; "
-                                      f"using '{sheet_names[0]}'")
+                raise ValueError(f"sheet {self.sheet!r} missing in {self.path}")
             self.sheet = sheet_names[0]
         ws = wb[self.sheet]
         rows = [[cell.value if cell.value is not None else ""
@@ -576,7 +573,7 @@ class Table:
                 seen[name] = 0
             self.columns[name] = {"letter": _col_letter(i), "index": i}
         for r, row in enumerate(rows):
-            if r == h:
+            if r <= h:
                 continue
             cells = {}
             for name, col in self.columns.items():
@@ -606,7 +603,7 @@ class Table:
     def locator(self, colname: str, row: int) -> str:
         letter = self.columns.get(colname, {}).get("letter", "?")
         sheet = f"{self.sheet}!" if self.sheet else ""
-        return f"{Path(self.path).name}{sheet}{letter}{row}"
+        return f"{Path(self.path).name}!{sheet}{letter}{row}"
 
 
 def _to_float(v) -> float | None:
@@ -883,20 +880,10 @@ def compute_box_stats(vals: list[float]):
 def _tag_errorbar_artists(eline, gid: str):
     """Set gid on the non-empty artists of an errorbar container.
     Works for Line2D (vertical line, caps) and LineCollection (barcols)."""
-    for artist in eline.lines:
-        items = artist if isinstance(artist, tuple) else [artist]
-        for a in items:
-            if a is None:
-                continue
-            if hasattr(a, "get_segments"):
-                if len(a.get_segments()) == 0:
-                    continue
-            elif hasattr(a, "get_xdata") and len(a.get_xdata()) == 0:
-                continue
-            a.set_gid(gid)
-    for cap in eline[1]:
-        if cap is not None:
-            cap.set_gid(gid)
+    for i, artist in enumerate(eline[1]):
+        artist.set_gid(f"{gid}-cap{i}")
+    for i, artist in enumerate(eline[2]):
+        artist.set_gid(gid if i == 0 else f"{gid}-{i}")
 
 
 def _fmt(v: float) -> str:
@@ -916,7 +903,7 @@ def _line_kind(edge: dict) -> tuple:
     kind = edge.get("kind", "flow")
     style = {"flow": ("-|>", "arc3,rad=0.0", "solid"),
              "activation": ("-|>", "arc3,rad=0.0", "solid"),
-             "inhibition": ("-|>", "arc3,rad=0.0", "solid"),
+             "inhibition": ("-[", "arc3,rad=0.0", "solid"),
              "association": ("-", "arc3,rad=0.0", "solid"),
              "hypothesis": ("-", "arc3,rad=0.0", (0, (4, 3)))}
     return style.get(kind, style["flow"])
@@ -943,6 +930,14 @@ class PanelRenderer:
         if kind == "diagram":
             self._diagram(ax, panel)
             return
+        required = [panel.get(k) for k in ("x", "y", "value", "n") if panel.get(k)]
+        series = panel.get("series")
+        required.extend((series.get("columns") or []) if isinstance(series, dict) else [series] if series else [])
+        required.extend((panel.get("error") or {}).get("columns") or [])
+        required.extend(f["column"] for f in panel.get("filters") or [])
+        for name in required:
+            if name not in self.table.columns:
+                raise ValueError(f"panel {self.panel_id}: missing column {name!r}")
         xvals, snames, scol, rename = resolve_series(self.table, panel)
         self.xvals, self.snames, self.scol, self.rename = xvals, snames, scol, rename
         if kind == "bar":
@@ -1011,10 +1006,13 @@ class PanelRenderer:
                 color = panel["series_colors"][si]
             for xi, xval in enumerate(xvals):
                 rows = _matching_rows(self.table, panel, xval, sname if snames else None)
+                rows = [r for r in rows if _to_float(r["cells"].get(panel["y"])) is not None]
                 values = [_to_float(r["cells"].get(panel["y"], "")) for r in rows]
                 values = [v for v in values if v is not None]
                 if not values:
                     continue
+                if len(values) > 1 and agg is None:
+                    raise ValueError(f"multiple rows at {xval}/{sname}: specify aggregation or filters")
                 value, _ = _agg(values, agg)
                 err = compute_error(panel, rows, agg)
                 x = xi - 0.4 + (si + 0.5) * width
@@ -1031,6 +1029,20 @@ class PanelRenderer:
                                      "meaning": err["meaning"]} if err else None,
                     extra={"group_rows": [r["row"] for r in rows],
                            "n": len(values)})
+                if panel.get("n"):
+                    if len(rows) != 1:
+                        raise ValueError("resolve the sample size of pooled groups before plotting")
+                    n_val = _to_float(src_row["cells"][panel["n"]])
+                    if n_val is None or not n_val.is_integer() or n_val < 1:
+                        raise ValueError(f"invalid sample size at {mark['source']['locator']}")
+                    mark["n"] = int(n_val)
+                    mark["n_source"] = self.table.locator(panel["n"], src_row["row"])
+                    if panel.get("show_n"):
+                        ax.annotate(f"n={int(n_val)}", (x, value), xytext=(0, -2),
+                                    textcoords="offset points", ha="center", va="top",
+                                    fontsize=self.style["font_size_pt"] - 1)
+                elif not agg:
+                    mark["n"] = None
                 mark["x_device"] = x
                 mark["color"] = color
                 if err:
@@ -1066,80 +1078,50 @@ class PanelRenderer:
 
     def _line_scatter(self, ax, panel, xvals, snames, line: bool):
         agg = panel.get("aggregation")
-        ax.set_xticks(list(range(len(xvals))))
-        ax.set_xticklabels([str(v) for v in xvals])
-        for si, sname in enumerate(snames or [""]):
-            color = self.style["colors"][si % len(self.style["colors"])]
-            if panel.get("series_colors") and si < len(panel["series_colors"]):
-                color = panel["series_colors"][si]
-            xs, ys, rows_sel = [], [], []
-            for xi, xval in enumerate(xvals):
-                rows = _matching_rows(self.table, panel, xval, sname if snames else None)
-                values = [_to_float(r["cells"].get(panel["y"], "")) for r in rows]
-                values = [v for v in values if v is not None]
-                if not values:
-                    continue
-                if agg in ("mean", "median"):
-                    v, _ = _agg(values, agg)
-                    xs.append(float(xi)); ys.append(v); rows_sel.append(rows[0])
-                else:
-                    for r, v in zip(rows, values):
-                        xs.append(float(xi)); ys.append(v); rows_sel.append(r)
-            if not ys:
-                continue
-            gid = self._glyph(("line" if line else "pt"), panel["id"], f"s{si}")
-            if line:
-                art = ax.plot(xs, ys, color=color, linewidth=1.2)
-                for a in art:
-                    a.set_gid(gid)
-            else:
-                for pi, (xv, yv) in enumerate(zip(xs, ys)):
-                    a = ax.plot([xv], [yv], marker="o", markersize=3.5,
-                                color=color, linestyle="None", linewidth=0.6,
-                                markeredgecolor="white")
-                    for el in a:
-                        el.set_gid(f"{gid}-p{pi}")
-            # one provenance record per plotted point
-            for pi, (xv, yv, r) in enumerate(zip(xs, ys, rows_sel)):
-                glyph = gid if line else f"{gid}-p{pi}"
-                grp_rows = None
-                if agg in ("mean", "median"):
-                    xval = xvals[int(xv)] if float(xv).is_integer() \
-                        and int(xv) < len(xvals) else None
-                    grp_rows = [rr["row"] for rr in
-                                _matching_rows(self.table, panel, xval,
-                                               sname if snames else None)]
-                self._add_mark(glyph, panel,
-                               "line_point" if line else "point",
-                               sname, str(xvals[int(xv)]) if float(xv).is_integer()
-                               and int(xv) < len(xvals) else str(xv), float(yv),
-                               r, panel["y"],
-                               extra={"x_index": xv,
-                                      "point_index": pi,
-                                      "group_rows": grp_rows})
-                for m in self.marks:
-                    if m["glyph"] == glyph:
-                        m["color"] = color
-                        m["series_index"] = si
-            err = compute_error(panel, rows_sel, agg)
-            if err and agg in ("mean", "median"):
-                for pi, (xv, yv) in enumerate(zip(xs, ys)):
-                    eline = ax.errorbar(xv, yv, yerr=[[err["lo"]], [err["hi"]]],
-                                        fmt="none", ecolor=color,
-                                        elinewidth=0.9, capsize=2)
-                    _tag_errorbar_artists(eline, gid + f"-err-p{pi}")
-                    for m in self.marks:
-                        if m["glyph"] == (gid if line else f"{gid}-p{pi}") \
-                                and m.get("point_index") == pi:
-                            m["error"] = {"lo": err["lo"], "hi": err["hi"],
-                                          "meaning": err["meaning"]}
-                            m["error_glyph"] = gid + f"-err-p{pi}"
-                            m["error_device"] = {"lo": yv - err["lo"],
-                                                 "hi": yv + err["hi"]}
-                            m["error_source"] = {
-                                "columns": err.get("columns") or [],
-                                "rows": [rr["row"] for rr in rows_sel],
-                                "type": err.get("type")}
+        scale = panel.get("x_mode", "auto")
+        numeric = scale == "numeric" or (scale == "auto" and not panel.get("x_order")
+                  and all(_to_float(x) is not None for x in xvals))
+        if numeric:
+            xvals = sorted(xvals, key=float)
+        else:
+            ax.set_xticks(range(len(xvals)), [str(v) for v in xvals])
+        colors = panel.get("series_colors") or self.style["colors"]
+        for si, series in enumerate(snames or [""]):
+            color = colors[si % len(colors)]
+            points = []
+            line_id = self._glyph("line" if line else "pt", panel["id"], f"s{si}")
+            for xi, category in enumerate(xvals):
+                rows = _matching_rows(self.table, panel, category, series if snames else None)
+                rows = [r for r in rows if _to_float(r["cells"].get(panel["y"])) is not None]
+                groups = ([rows] if rows else []) if agg else [[r] for r in rows]
+                for group in groups:
+                    row = group[0]
+                    value, _ = _agg([_to_float(r["cells"][panel["y"]]) for r in group], agg)
+                    x = float(category) if numeric else xi
+                    gid = f"{line_id}-p{len(points)}"
+                    points.append((x, value))
+                    artist, = ax.plot([x], [value], marker="o", markersize=3.5,
+                                      color=color, linestyle="none")
+                    artist.set_gid(gid)
+                    mark = self._add_mark(gid, panel, "line_point" if line else "point",
+                                          series, category, value, row, panel["y"],
+                                          extra={"x_index": x, "x_mode": "numeric" if numeric else "categorical",
+                                                 "x_cell": self.table.locator(panel["x"], row["row"]),
+                                                 "point_index": len(points)-1, "color":color,
+                                                 "group_rows": [r["row"] for r in group]})
+                    err = compute_error(panel, group, agg)
+                    if err:
+                        eline = ax.errorbar(x, value, yerr=[[err["lo"]], [err["hi"]]],
+                                            fmt="none", ecolor=color, elinewidth=.9, capsize=2)
+                        _tag_errorbar_artists(eline, gid + "-err")
+                        mark.update(error=err, error_glyph=gid+"-err",
+                                    error_device={"lo":value-err["lo"], "hi":value+err["hi"]},
+                                    error_source={"rows":mark["group_rows"], "columns":err.get("columns") or [],
+                                                  "type":err["type"]})
+            if line and points:
+                xs, ys = zip(*points)
+                artist, = ax.plot(xs, ys, color=color, linewidth=1.2, zorder=1)
+                artist.set_gid(line_id)
 
     def _box(self, ax, panel, xvals):
         show_obs = bool(panel.get("show_observations"))
@@ -1354,10 +1336,12 @@ class PanelRenderer:
                         "value": None,
                         "source": {"label": sig["label"],
                                    "quote": sig.get("quote", ""),
+                                   "method": sig.get("method"), "n": sig.get("n"),
                                    "targets": [a, b]}})
         if kind != "heatmap" and (hasattr(self, "snames") and self.snames):
             from matplotlib.lines import Line2D
-            handles = [Line2D([0], [0], color=self.style["colors"][i % len(self.style["colors"])],
+            colors = panel.get("series_colors") or self.style["colors"]
+            handles = [Line2D([0], [0], color=colors[i % len(colors)],
                               marker="s" if kind in ("bar",) else "o",
                               markersize=5, linestyle="None")
                        for i in range(len(self.snames))]
@@ -1367,11 +1351,11 @@ class PanelRenderer:
                             loc=panel.get("legend_loc") or "best")
             for i, txt in enumerate(leg.get_texts()):
                 txt.set_gid(self._glyph("legend", panel["id"], f"s{i}"))
-            self.marks.append({
+                self.marks.append({
                 "glyph": self._glyph("legend", panel["id"], f"s{i}"),
                 "panel": panel["id"], "kind": "legend", "series": "",
                 "category": "", "value": None,
-                "source": {"series_names": [str(s) for s in self.snames]}})
+                "source": {"series_names": [str(self.snames[i])]}})
 
 
 def _ensure_opaque_rgb_png(png_path: Path, dpi: float):
@@ -1430,8 +1414,30 @@ def attach_data_attrs(svg_path: str, marks: list) -> None:
 # render command
 # --------------------------------------------------------------------------
 
+def secondary_panel(panel):
+    """A second measure on the same rows, filters and x scale."""
+    y2 = panel.get("y2")
+    if not y2:
+        return None
+    cfg = {"y": y2, "ylabel": panel.get("y2label", y2)} if isinstance(y2, str) else dict(y2)
+    if not cfg.get("y") or not cfg.get("ylabel"):
+        raise ValueError("y2 must name both its value column and its right-axis label")
+    if panel.get("kind") not in ("bar", "line", "scatter"):
+        raise ValueError("y2 is supported on bar, line and scatter panels")
+    right = {k: panel[k] for k in ("data","x","xlabel","x_order","x_mode","filters","series","aggregation")
+             if k in panel}
+    if panel["kind"] == "bar":
+        right["x_mode"] = "categorical"
+    right.update(cfg, id=panel["id"] + "-right", kind=cfg.get("kind","line"))
+    if right["kind"] not in ("line", "scatter"):
+        raise ValueError("right axis supports line or scatter")
+    return right
+
+
 def render(spec_path: str, out_dir: str, repro: bool = False,
            result_update: str | None = None) -> dict:
+    global np
+    import numpy as np
     spec = json.loads(Path(spec_path).read_text(encoding="utf-8-sig"))
     spec_dir = str(Path(spec_path).resolve().parent)
     out = Path(out_dir)
@@ -1487,6 +1493,7 @@ def render(spec_path: str, out_dir: str, repro: bool = False,
                   header_row=data.get("header_row") or 1)
         tables["main"] = t
 
+    axes_to_record = []
     for i, panel in enumerate(panels):
         ax = axes.flat[i]
         kind = panel["kind"]
@@ -1509,43 +1516,38 @@ def render(spec_path: str, out_dir: str, repro: bool = False,
         if kind == "diagram":
             render_info["panels"].append({"id": panel["id"], "kind": "diagram"})
             continue
-        xlim = ax.get_xlim()
-        ylim = ax.get_ylim()
-        bbox = ax.get_window_extent()
-        bbox_pt = [float(bbox.x0) * pt_scale, float(bbox.y0) * pt_scale,
-                   float(bbox.x1) * pt_scale, float(bbox.y1) * pt_scale]
-        matrix = ax.transData.get_matrix()
-        render_info["panels"].append({
-            "id": panel["id"], "kind": kind,
-            "xlim": [float(x) for x in xlim], "ylim": [float(y) for y in ylim],
-            "xscale": ax.get_xscale(), "yscale": ax.get_yscale(),
-            "axes_bbox_pt": bbox_pt,
-            "transform_matrix": [[float(matrix[i, j]) * pt_scale for j in range(3)]
-                                 for i in range(3)],
-            "xlabel": panel.get("xlabel", ""), "ylabel": panel.get("ylabel", ""),
-        })
+        axes_to_record.append((ax, panel))
+        right = secondary_panel(panel)
+        if right:
+            rax = ax.twinx()
+            colors = style["colors"]
+            right.setdefault("series_colors", colors[1:] + colors[:1])
+            right.setdefault("legend_loc", "upper right")
+            left_legend = ax.get_legend()
+            if left_legend is not None and not panel.get("legend_loc"):
+                left_legend.set_loc("upper left")
+            pr.render(rax, right)
+            rax.spines["right"].set_visible(True)
+            rax.set_ylabel(right["ylabel"], color=right["series_colors"][0])
+            rax.tick_params(axis="y", colors=right["series_colors"][0])
+            axes_to_record.append((rax, right))
         render_info["warnings"].extend(pr.warnings)
 
+    for ax in axes.flat[len(panels):]:
+        ax.set_visible(False)
     fig.tight_layout(w_pad=0.4, h_pad=1.2)
-    # after tight_layout the bbox/matrix may change: refresh
-    for i, panel in enumerate(panels):
-        ax = axes.flat[i]
-        if panel["kind"] == "diagram":
-            continue
+    for ax, panel in axes_to_record:
         bbox = ax.get_window_extent()
         matrix = ax.transData.get_matrix()
-        info = next((p for p in render_info["panels"] if p["id"] == panel["id"]), None)
-        if info:
-            info["axes_bbox_pt"] = [float(bbox.x0) * pt_scale,
-                                    float(bbox.y0) * pt_scale,
-                                    float(bbox.x1) * pt_scale,
-                                    float(bbox.y1) * pt_scale]
-            info["transform_matrix"] = [[float(matrix[i, j]) * pt_scale
-                                         for j in range(3)] for i in range(3)]
-            # record actual tick values so verification can back-trace every
-            # printed number on the axes (numeric verbatim back-check)
-            info["xticks"] = [float(t) for t in ax.get_xticks()]
-            info["yticks"] = [float(t) for t in ax.get_yticks()]
+        render_info["panels"].append({
+            "id": panel["id"], "kind": panel["kind"],
+            "xlim": list(ax.get_xlim()), "ylim": list(ax.get_ylim()),
+            "xscale": ax.get_xscale(), "yscale": ax.get_yscale(),
+            "axes_bbox_pt": [v * pt_scale for v in (bbox.x0,bbox.y0,bbox.x1,bbox.y1)],
+            "transform_matrix": (matrix * pt_scale).tolist(),
+            "xlabel": ax.get_xlabel(), "ylabel": ax.get_ylabel(),
+            "xticks": [float(v) for v in ax.get_xticks()], "yticks": [float(v) for v in ax.get_yticks()]
+        })
 
     svg_path = out / "figure.svg"
     png_path = out / "figure.png"

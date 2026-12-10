@@ -104,17 +104,18 @@ def collect_text(sources):
     root = Path(sources)
     if not root.exists():
         return texts
-    for p in sorted(root.rglob("*")):
+    paths = [root] if root.is_file() else sorted(root.rglob("*"))
+    for p in paths:
         if not p.is_file():
             continue
         if p.suffix.lower() in PDF_EXTS:
             txt = pdf_text(p)
             if txt:
-                texts[str(p.relative_to(root))] = txt
+                texts[str(p.name if root.is_file() else p.relative_to(root))] = txt
             continue
-        if p.suffix.lower() in TEXT_EXTS or p.stat().st_size < 2_000_000:
+        if p.suffix.lower() in TEXT_EXTS:
             try:
-                texts[str(p.relative_to(root))] = p.read_text(encoding="utf-8",
+                texts[str(p.name if root.is_file() else p.relative_to(root))] = p.read_text(encoding="utf-8",
                                                               errors="ignore")
             except Exception:
                 continue
@@ -202,6 +203,9 @@ def main():
     ir_err = None
     try:
         ir = json.load(open(args.ir, encoding="utf-8"))
+        if not isinstance(ir, dict):
+            ir = None
+            raise ValueError("IR must be a JSON object")
     except Exception as e:
         ir_err = str(e)
     texts = collect_text(args.sources)
@@ -703,7 +707,7 @@ def run_svg_verify(checks, ir, texts, hay, arts):
             dir_bad.append("%s: data-kind=%s vs IR kind=%s" % (
                 gid, d_kind, r.get("kind")))
         exp = KIND_GLYPH.get(r.get("kind"))
-        if r.get("kind") == "feedback" and r.get("sign") == "-1":
+        if r.get("kind") == "feedback" and str(r.get("sign")) == "-1":
             exp = "line_bar"
         if d_glyph != exp:
             glyph_bad.append("%s: data-glyph=%s vs expected %s (kind=%s)" % (
@@ -738,7 +742,10 @@ def run_svg_verify(checks, ir, texts, hay, arts):
             cid = gid[len("compartment-"):]
             cx, cy, yr = _geom_center(info["geom"])
             if yr is not None:
-                band_rects[cid] = (yr[0], yr[1])
+                geom = info["geom"]
+                x0 = _num(geom.get("x"))
+                w = _num(geom.get("width"))
+                band_rects[cid] = (x0, x0 + w, yr[0], yr[1]) if w else (None, None, yr[0], yr[1])
         misplaced = []
         no_band = []
         comp_mismatch = []
@@ -758,7 +765,9 @@ def run_svg_verify(checks, ir, texts, hay, arts):
             if ey is None:
                 misplaced.append("%s: no geometry" % eid)
                 continue
-            y0, y1 = band_rects[cid]
+            x0, x1, y0, y1 = band_rects[cid]
+            if x0 is not None and (ex is None or not x0 - 1e-6 <= ex <= x1 + 1e-6):
+                misplaced.append("%s: center outside compartment x-range" % eid)
             if not (y0 - 1e-6 <= ey <= y1 + 1e-6):
                 misplaced.append("%s: center y=%.1f outside %s band %.1f-%.1f" % (
                     eid, ey, cid, y0, y1))
@@ -912,6 +921,21 @@ def legend_bidirectional(ir, groups, fk):
         unlisted_used = sorted({k for k in used
                                 if k and k not in legend_norm
                                 and k not in {norm(x) for x in EDGE_NAME.values()}})
+        colors_bad = []
+        for si, series in enumerate(ir.get("data", {}).get("series", [])):
+            sid = str(series.get("id", si))
+            mark = groups.get("series-" + sid)
+            key = groups.get("key-" + sid)
+            if not mark or not key:
+                colors_bad.append(sid + ": series or legend group missing")
+                continue
+            def ink(group):
+                return {el.get("fill", "").lower() for el in group["elem"].iter()
+                        if el.tag.rsplit("}", 1)[-1] in ("rect","circle") and el.get("fill")}
+            expected = (series.get("style") or {}).get("color", "#1f77b4").lower()
+            if ink(mark) != {expected} or ink(key) != {expected}:
+                colors_bad.append(sid + ": mark/swatch/source colors differ")
+        unlisted_used.extend(colors_bad)
         ok = not (unused_legend or unlisted_used)
         return {"ok": ok, "detail":
                 ("legend entries unused: %s; used series unlisted: %s"
@@ -986,12 +1010,11 @@ def relation_table_check(checks, ir, hay, texts, result_path):
             idx = dir_str.find(nf)
             # same-label entities (e.g. TFN cytosol -> TFN nucleus) share the
             # label; direction order still holds as long as both occur
-            ok_dir = idx >= 0 and nt in dir_str[idx:]
+            ok_dir = idx >= 0 and nt in dir_str[idx+len(nf):]
         else:
             ok_dir = False
         ok_kind = row.get("kind") == r.get("kind")
-        ok_ev = bool(row.get("evidence")) and (not hay or norm(row["evidence"]) in hay
-                                               or norm(row["evidence"]) in norm(r.get("evidence", "")))
+        ok_ev = bool(row.get("evidence")) and any("".join(row["evidence"].split()) in "".join(src.split()) for src in texts.values())
         ok_src = norm(row.get("source", "")) == norm(f_label)
         ok_tgt = norm(row.get("target", "")) == norm(t_label)
         ok = ok_dir and ok_kind and ok_ev and ok_src and ok_tgt
@@ -1004,6 +1027,11 @@ def relation_table_check(checks, ir, hay, texts, result_path):
                      "match": ok, "gate": "enforced",
                      "detail": {"direction_ok": ok_dir, "kind_ok": ok_kind,
                                 "evidence_ok": ok_ev, "endpoints_ok": ok_src and ok_tgt}})
+    recorded = [row.get("id") for row in table if isinstance(row, dict)]
+    for rid in rels:
+        if recorded.count(rid) != 1:
+            rows.append({"item": rid, "match": False, "gate": "enforced",
+                         "template_value": "one direction row per relation", "applied": recorded.count(rid)})
     fail = [r for r in rows if not r["match"]]
     mk(checks, "RT", "relation_table direction rows vs IR",
        "each relation_table row (起点/kind/终点/方向/证据) equals IR from/kind/to "

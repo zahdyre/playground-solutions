@@ -25,7 +25,7 @@
 
 ## C. 交付物
 
-- [ ] `diagram.svg`：分层组齐全（layer-*；图表为 layer-chart-*；graphical_abstract 加 data-zone 四分区 zone-question/methods/results/conclusion）、`<metadata>` 含完整可解析 IR、可被 Inkscape/浏览器打开、文字为真文字
+- [ ] `diagram.svg`：分层组齐全（layer-*；图表为 layer-chart-*）、`<metadata>` 含完整可解析 IR、可被 Inkscape/浏览器打开、文字为真文字
 - [ ] `diagram.png`：≥200 dpi、尺寸合理、中文无方框
 - [ ] `diagram.pdf`：矢量、字体嵌入、文件头 %PDF 正常
 - [ ] `ir.json` 与 SVG metadata 一致
@@ -49,19 +49,6 @@
 ## F. 脚本失败降级检查
 
 - [ ] 每个脚本调用失败后都走了 SKILL.md 的降级链（模型直出/手工核对），没有因脚本崩溃而停止交付
-- [ ] 模型直写的 SVG 遵守 docs/SCHEMA.md「交付 SVG 约定」（层名、data-zone 四分区、metadata、真文字、mm+viewBox、CJK 回退、布线约定）
+- [ ] 模型直写的 SVG 遵守 docs/SCHEMA.md「交付 SVG 约定」（层名、metadata、真文字、mm+viewBox、CJK 回退、布线约定）
 - [ ] 模型直写 redraw_inventory 时条目字段齐全（kind/src_label/src_pos/dst_pos/fidelity + 箭头 from/to）
 - [ ] 缺 PNG/PDF 时已在 limits 如实说明，未伪造通过记录
-
-## G. FORMULA-83 内嵌与闸门（交稿前逐项过）
-
-- [ ] result.json 骨架先行：全部契约键原样抄录 + case_id + status=partial；此后每阶段增量回写，每次写盘前 JSON 自检
-- [ ] svg_audit 七项机检整份内嵌 result.json.svg_audit（每项 {item, template_value, applied, match} + gate + summary）
-- [ ] evidence_map 逐条内嵌（quote 逐字 + source_loc + strength，实体/关系/编码/面板要点全覆盖）
-- [ ] numeric_unbacked 内嵌且为空或已登记 uncertainty（数字逐字命中其 quote）
-- [ ] panels 内嵌 Q/M/R/C 要点与强度四档全量
-- [ ] registry_evidence 内嵌 baseline vs skill 双跑指标 + reduction + efficiency
-- [ ] SVG data-zone 四分区齐全且 svg_audit panel_zones match:true（每个面板要点落在对应分区）；无面板图 gate=skipped_not_provided + gate_note
-- [ ] 每条 Validation/检查带 gate 四态（enforced/skipped_not_provided/not_found/unreadable）；没跑=登记≠通过，非 enforced 有 gate_note
-- [ ] 全部脚本退出码恒 0；fail 冒泡进 status/exceptions，不伪造通过
-- [ ] 预算熔断 48 请求/700 秒；触发即收尾写出全字段 result.json

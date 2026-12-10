@@ -93,10 +93,16 @@ def _digits(s):
 
 
 def _hits(fmt, cell):
-    f, c = _digits(fmt), _digits(cell)
-    if not f or not c:
+    from decimal import Decimal, InvalidOperation
+    try:
+        expected = Decimal(str(fmt))
+    except InvalidOperation:
         return False
-    return f in c or c in f
+    number = r"[-+−]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][-+]?\d+)?"
+    for token in re.findall(number, str(cell or "")):
+        if Decimal(token.replace("−", "-")) == expected:
+            return True
+    return False
 
 
 def _gate(items, not_found_reason=None, skipped_reason=None, unreadable_reason=None):
@@ -353,26 +359,6 @@ def legend_checks(resolved, svg_texts):
 def numeric_back_check(resolved, svg_texts, search_dirs):
     spec = resolved.get("spec", {})
     marks = resolved.get("marks", [])
-    quotes = []
-    for e in spec.get("entities", []) or []:
-        q = ((e.get("source") or {}).get("quote") or "")
-        if q:
-            quotes.append(q)
-    for p in spec.get("panels", []) or []:
-        for ed in p.get("edges", []) or []:
-            q = ((ed.get("source") or {}).get("quote") or "")
-            if q:
-                quotes.append(q)
-        for nd in p.get("nodes", []) or []:
-            q = ((nd.get("source") or {}).get("quote") or "")
-            if q:
-                quotes.append(q)
-        for s in p.get("stats", []) or []:
-            q = ((s.get("source") or {}).get("quote") or (s.get("source") or {}).get("note") or "")
-            if q:
-                quotes.append(q)
-    hay_quotes = "\n".join(quotes)
-
     # cache re-read data tables: file -> raw text lines of the used rows
     tables = {}
     def cell_text(src, colkey="y"):
@@ -415,7 +401,7 @@ def numeric_back_check(resolved, svg_texts, search_dirs):
             fmt = C.format_float(v)
             src = mk.get("source") or {}
             cell = cell_text(src, colkey) if src.get("file") else None
-            quote_hit = _hits(fmt, str(src.get("quote") or "")) or _hits(fmt, hay_quotes)
+            quote_hit = not src.get("file") and _hits(fmt, src.get("quote"))
             cell_hit = _hits(fmt, cell) if cell else False
             if key == "value":
                 if src.get("file"):
@@ -443,7 +429,7 @@ def numeric_back_check(resolved, svg_texts, search_dirs):
             txt = str(s.get("text") or "")
             for m in re.findall(r"\d+(?:\.\d+)?", txt):
                 q = ((s.get("source") or {}).get("quote") or (s.get("source") or {}).get("note") or "")
-                hit = _hits(m, q) or _hits(m, hay_quotes)
+                hit = _hits(m, q)
                 items.append({"item": "significance/stats text %r (panel %s)" % (txt[:40], p.get("id")),
                               "template_value": "number %s from stats source note" % m,
                               "applied": "drawn %s" % m,
@@ -494,14 +480,6 @@ def registry_evidence(resolved, checks, groups, unbacked, t0, result, n_numeric=
     n_items = sum(g.get("summary", {}).get("total", 0) for g in groups) + n_numeric
     n_relation_matched = sum(1 for g in groups if g["id"] == "svg_geometry_checks"
                              for i in g["items"] if i["item"].startswith("edge") and i["match"])
-    manual_with = (n_inline + len(unbacked)
-                   + triples.get("svg_geometry_checks", {}).get("unmatched", 0)
-                   + triples.get("svg_text_checks", {}).get("unmatched", 0)
-                   + triples.get("legend_checks", {}).get("unmatched", 0))
-    manual_base = len(marks) + n_edges + n_entities + n_legend
-    if manual_base <= 0:
-        manual_base = 1
-    reduction = max(0.0, min(1.0, 1.0 - manual_with / manual_base))
     runtime = round(time.time() - t0, 1)
     ev = {
         "schema": "registry-evidence/1",
@@ -516,14 +494,7 @@ def registry_evidence(resolved, checks, groups, unbacked, t0, result, n_numeric=
             "checks_fail": sumry.get("fail", 0),
             "n_numeric_unbacked": len(unbacked),
             "runtime_seconds": runtime},
-        "baseline_comparison": {
-            "baseline_without_skill": {"items_requiring_manual_verification": manual_base,
-                                       "note": "naive path: every mark/entity/relation/legend entry must be checked by hand against the material"},
-            "with_this_skill": {"items_still_requiring_manual_verification": manual_with},
-            "reduction": round(reduction, 3),
-            "error_count_with_skill": int(sumry.get("fail", 0)),
-            "error_count_baseline": None,
-            "note": "baseline error count is not measured here; platform whiteboard comparison is authoritative"},
+        "baseline_comparison": {"status": "not_measured", "source": "organizer paired runs"},
         "efficiency": {"steps_automated_in_one_command": 7,
                        "model_requests_needed_for_these_steps": 0,
                        "script_seconds": runtime},
@@ -532,8 +503,6 @@ def registry_evidence(resolved, checks, groups, unbacked, t0, result, n_numeric=
                 "marks_backed_by_data_file_ratio": round(n_backed / len(marks), 3) if marks else None,
                 "machine_check_items_total": n_items,
                 "numeric_verbatim_ratio": round(1.0 - len(unbacked) / max(1, n_numeric), 3) if n_numeric else None},
-            "manual_check_reduction": {"baseline_items": manual_base, "remaining_items": manual_with,
-                                       "reduction_ratio": round(reduction, 3)},
             "note": "quality/efficiency gains are evidenced by the embedded machine-check triples and this registry; the authoritative gain verdict is the platform's fixed-case comparison"},
     }
     # double-run evidence: compare with the previous completed run's registry in
@@ -790,7 +759,7 @@ def assemble_report(result_path, outdir, resolved, checks, svg_path, search_dirs
     unmatched_hard = any(
         i["match"] is False and i.get("check_id") and fail_checks
         for g in groups for i in g["items"])
-    if result.get("status") == "complete" and (fail_checks or unmatched_hard):
+    if result.get("status") == "complete" and (fail_checks or unmatched_hard or unbacked):
         result["status"] = "partial"
         result.setdefault("uncertainty", []).append(
             "status downgraded by render_svg.py: check failures bubbled into status")
@@ -805,8 +774,8 @@ def assemble_report(result_path, outdir, resolved, checks, svg_path, search_dirs
         s = g["summary"]
         print("machine %s: gate=%s %d/%d matched" % (g["id"], g["gate"], s["matched"], s["total"]))
     print("render_evidence: %s | %s" % (png_line or "no PNG", check_line or "no CHECK"))
-    print("numeric_unbacked: %d | registry_evidence.reduction: %s" % (
-        len(unbacked), result["registry_evidence"]["baseline_comparison"]["reduction"]))
+    print("numeric_unbacked: %d | baseline: %s" % (
+        len(unbacked), result["registry_evidence"]["baseline_comparison"]["status"]))
     print("exit code: 0")
     return result, groups, unbacked
 
@@ -851,16 +820,19 @@ def main():
             if k not in result and k not in ("output_contract", "unfilled_contract_fields"):
                 result[k] = v
 
+        for name, value in result.get("output_contract", {}).items():
+            result.setdefault(name, value)
+        C.dump_json(result, result_path)
         resolved = _read_json(os.path.join(outdir, "figure_spec.json"))
         checks = _read_json(os.path.join(outdir, "checks.json"))
-        if resolved is None:
+        if result.get("status") == "failed" or resolved is None:
             err = str(result.get("error") or "")
             if "data file not found" in err:
                 reason = "数据文件缺失（%s）；机检核对对象不存在，逐组登记 not_found" % err[:140]
             else:
                 reason = "build 未产出 figure_spec.json（%s）；机检核对对象不存在，逐组登记 not_found" % err[:140]
             result.update({"status": "failed", "stage": stage,
-                           "error": "figure_spec.json missing after build"})
+                           "error": err or "figure_spec.json missing after build"})
             result["machine_checks"] = {g["id"]: {k: v for k, v in g.items() if k != "id"}
                                         for g in _degenerate_groups("not_found", reason)}
             result["numeric_checks"] = {k: v for k, v in

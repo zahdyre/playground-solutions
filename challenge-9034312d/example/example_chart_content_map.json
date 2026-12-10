@@ -1,18 +1,18 @@
 [
- {
-  "element_id": "d1",
-  "text": "催化剂A",
-  "source": "example_chart.md:数据表第2列",
-  "evidence": "催化剂A 转化率列",
-  "quote": "催化剂A 转化率列",
-  "source_loc": "example_chart.md:数据表第2列"
- },
- {
-  "element_id": "d2",
-  "text": "催化剂B",
-  "source": "example_chart.md:数据表第4列",
-  "evidence": "催化剂B 转化率列",
-  "quote": "催化剂B 转化率列",
-  "source_loc": "example_chart.md:数据表第4列"
- }
+  {
+    "element_id": "d1",
+    "text": "催化剂A",
+    "source": "example_chart.md:数据表第2列",
+    "evidence": "催化剂A 转化率 (%)",
+    "quote": "催化剂A 转化率 (%)",
+    "source_loc": "example_chart.md:数据表第2列"
+  },
+  {
+    "element_id": "d2",
+    "text": "催化剂B",
+    "source": "example_chart.md:数据表第4列",
+    "evidence": "催化剂B 转化率 (%)",
+    "quote": "催化剂B 转化率 (%)",
+    "source_loc": "example_chart.md:数据表第4列"
+  }
 ]

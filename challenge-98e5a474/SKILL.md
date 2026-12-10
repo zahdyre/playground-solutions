@@ -173,7 +173,7 @@ result.json（verification 补一条 visual 检查）。数据图顺手过「图
 
   ```sh
   "$PY" -B "$S/scripts/svg_edit.py" apply --in <原始SVG> --ops "$W/ops.json" \
-    --out "$OUT/figure.svg" --ledger "$OUT/edit-record.json"   # 失败→手工改 SVG 文本 + diff 核对 + change_log
+    --out "$OUT/figure.svg" --ledger "$OUT/edit-record.json" --preview   # 失败→手工改 SVG 文本 + diff 核对 + change_log
   ```
 
   ops 逐条 `{"id","attribute","before","after","source"}`（attribute:

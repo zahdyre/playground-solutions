@@ -383,9 +383,15 @@ def read_text_file(path):
             try:
                 import fitz as pymupdf
             except ImportError:
+                import shutil, subprocess
+                if shutil.which("pdftotext"):
+                    res = subprocess.run(["pdftotext", "-layout", "-enc", "UTF-8", path, "-"],
+                                         capture_output=True, timeout=45)
+                    if res.returncode == 0:
+                        return res.stdout.decode("utf-8", "replace").split("\f")
                 return None
-        doc = pymupdf.open(path)
-        return [page.get_text() for page in doc]
+        with pymupdf.open(path) as doc:
+            return [page.get_text() for page in doc]
     if ext in (".txt", ".md", ".csv", ".tsv", ".json", ".xml", ".html", ".htm", ""):
         with open(path, "rb") as f:
             raw = f.read()
@@ -868,55 +874,44 @@ def _check_legend(resolved, svg, add):
 
 
 def _check_entities(resolved, svg, reader, add):
-    ents = resolved["spec"].get("entities") or []
-    if not ents:
-        return
-    norm_text = {normalize_name(t["text"]) for t in svg.texts}
-    full = normalize_name(" ".join(t["text"] for t in svg.texts))
-    missing_draw, missing_src, style_bad = [], [], []
-    for e in ents:
-        name = str(e.get("name") or "")
-        n = normalize_name(name)
-        drawn = bool(n) and (n in full or any(n in t for t in norm_text if t))
-        if not drawn:
-            missing_draw.append(name)
-        src = e.get("source") or {}
-        if e.get("confirmed_by_agent"):
+    spec = resolved["spec"]
+    drawn = {normalize_name(t["text"]) for t in svg.texts}
+    entities = spec.get("entities") or []
+    missing = [e.get("name") for e in entities if normalize_name(e.get("name", "")) not in drawn]
+    if entities:
+        add("entities_drawn", "fail" if missing else "pass",
+            "Matched complete labels; missing: %s" % missing)
+    cache = {}
+    refs = [(e.get("name", ""), e.get("source") or {}) for e in entities]
+    for mark in resolved.get("marks", []):
+        if mark.get("kind") in ("node", "edge", "compartment"):
+            refs.append((mark["gid"], mark.get("source") or {}))
+    for item, src in refs:
+        file = src.get("file") or spec.get("source_file")
+        quote = src.get("quote")
+        if not file or not quote:
+            add("source:" + item, "warn", "Provide the original file and quoted passage or record visual review")
             continue
-        text = None
-        if src.get("file"):
-            pages = read_text_file(src["file"]) if os.path.isabs(src["file"]) else None
-            if pages is None:
-                for d in reader.search_dirs:
-                    cand = os.path.join(d, str(src["file"]))
-                    if os.path.isfile(cand):
-                        pages = read_text_file(cand)
-                        break
-            text = pages
-        elif src.get("quote"):
-            text = [str(src["quote"])]
-        if text is None:
+        if file not in cache:
+            path = next((os.path.join(d, file) for d in reader.search_dirs if os.path.isfile(os.path.join(d, file))), None)
+            try:
+                cache[file] = read_text_file(path) if path else None
+            except (OSError, ValueError, RuntimeError):
+                cache[file] = None
+        pages = cache[file]
+        if not pages:
+            add("source:" + item, "fail", "Cited source cannot be opened or extracted: " + file)
             continue
-        hay = normalize_name(" ".join(text))
-        if n and n not in hay:
-            missing_src.append(name)
-        if e.get("style") == "italic":
-            ok = any(normalize_name(t["text"]) == n and "italic" in t["style"] for t in svg.texts)
-            if not ok:
-                style_bad.append(name)
-    if missing_draw:
-        add("entities_drawn", "warn", "declared entities not drawn: %s" % ", ".join(missing_draw))
-    else:
-        add("entities_drawn", "pass", "all %d declared entities appear in the figure" % len(ents))
-    if missing_src:
-        add("entities_in_source", "warn",
-            "entity names not found verbatim in the cited source text (check spelling or cite the page): %s"
-            % ", ".join(missing_src))
-    elif ents:
-        add("entities_in_source", "pass", "all entity names occur in the cited source text")
-    if style_bad:
-        add("gene_italics", "warn", "gene names drawn without italics: %s" % ", ".join(style_bad))
-
+        page = src.get("page")
+        if str(page).isdigit() and str(file).lower().endswith(".pdf"):
+            pages = pages[int(page)-1:int(page)]
+        norm = lambda value: "".join(str(value).split())
+        hit = any(norm(quote) in norm(text) for text in pages)
+        add("source:" + item, "pass" if hit else "fail", "Quote located in %s: %s" % (file, hit))
+    for e in entities:
+        if e.get("style") == "italic" and not any(normalize_name(t["text"]) == normalize_name(e["name"]) and
+                                                   "italic" in t["style"] for t in svg.texts):
+            add("gene_italics", "warn", "Check the font style for " + e["name"])
 
 def _check_schematic(resolved, svg, add):
     marks = resolved.get("marks", [])

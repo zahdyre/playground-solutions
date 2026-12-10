@@ -968,7 +968,9 @@ def draw_schematic(ax, panel, fig):
         ra, rb = rects["nd-%s-%d" % (pid, _index(nodes, a))], rects["nd-%s-%d" % (pid, _index(nodes, b))]
         start = tuple(ed["start"]) if ed.get("start") else (ra[0] + ra[2] / 2.0, ra[1] + ra[3] / 2.0)
         end = tuple(ed["end"]) if ed.get("end") else (rb[0] + rb[2] / 2.0, rb[1] + rb[3] / 2.0)
-        kind = ed.get("kind", "arrow")
+        kind = ed.get("kind", "line")
+        if kind not in ARROW_STYLE:
+            raise C.ScifigError("unknown relation kind %r for %s -> %s" % (kind, a, b))
         p = FancyArrowPatch(start, end, arrowstyle=ARROW_STYLE.get(kind, "-|>"),
                             mutation_scale=ss["arrow_scale"], lw=ss["edge_lw"],
                             color=ed.get("color", "#222222"),

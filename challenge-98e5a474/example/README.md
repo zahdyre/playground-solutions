@@ -54,7 +54,7 @@ python3 ../../scripts/render_svg.py spec.json -o output/example_schematic.svg --
 ```bash
 cd example/edit
 python3 ../../scripts/svg_edit.py apply --in original.svg --ops ops.json \
-    --out output/edited.svg --ledger output/edit-record.json
+    --out output/edited.svg --ledger output/edit-record.json --preview
 python3 ../../scripts/scifig_build.py audit --svg output/edited.svg \
     --out output/audit.json
 ```

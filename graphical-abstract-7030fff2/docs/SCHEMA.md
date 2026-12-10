@@ -1,4 +1,4 @@
-# 图形摘要中间表示（IR）Schema v1.2
+# 图形摘要中间表示（IR）Schema v1.1
 
 IR 是材料与图稿之间的唯一中间层：Agent **按本 schema 直接写出 IR JSON**
 （模型直出，1 次调用）；`render.py`（确定性渲染）与 `verify.py`（独立自检）
@@ -8,11 +8,6 @@ IR 是材料与图稿之间的唯一中间层：Agent **按本 schema 直接写�
 v1.1 增量：phases 要点带证据强度四档（direct/indirect/inferred/unreported）；
 新增 `redraw_inventory`（来源保留式重绘的原图元素清单，figure_kind=redraw
 必填，verify.py 机械检查 RI1-RI4）。
-
-v1.2 增量（FORMULA-83）：交付 SVG 约定新增 **data-zone 四分区**（Q/M/R/C
-面板要点落在对应分区组，svg_audit.py 机检）；新增「result.json 内嵌
-Schema」——svg_audit 七项机检三元组、evidence_map、numeric_unbacked、
-panels、registry_evidence 全量内嵌 result.json 本体。
 
 ## 顶层结构
 
@@ -207,20 +202,11 @@ fidelity 标签合法（RI4）。
 {"item": "对照组数量", "issue": "材料未给出", "decision": "图上标「?」，不画数值"}
 ```
 
-## 交付 SVG 约定（模型直写时也必须遵守，保证 verify.py / svg_audit.py 可检查）
+## 交付 SVG 约定（模型直写时也必须遵守，保证 verify.py 可检查）
 
 - 分层组 id：非图表用 `layer-frame / layer-relations / layer-entities /
   layer-labels / layer-legend / layer-annotations`；图表用
   `layer-chart-frame / layer-chart-series / layer-chart-legend`。
-- **data-zone 四分区（graphical_abstract 必做，FORMULA-83）**：每个面板行
-  用一个语义组包住面板盒与该面板全部内容实体：
-  `<g id="zone-question" data-zone="question">`、
-  `<g id="zone-methods" data-zone="methods">`、
-  `<g id="zone-results" data-zone="results">`、
-  `<g id="zone-conclusion" data-zone="conclusion">`
-  （层内嵌套在 layer-entities / layer-labels 下各一份）；**该面板的要点文字
-  必须写在对应分区组内**，svg_audit.py 会机检「每个要点落在对应分区」。
-  无面板归属的实体用 `data-zone="note"`。
 - `<metadata id="ir-metadata">` 内嵌完整 IR JSON（可解析）。
 - 文字为真文字（text 元素），不用描边/路径化；`width`/`height` 用 mm 并给
   `viewBox`；`font-family` 含 CJK 回退。
@@ -229,57 +215,3 @@ fidelity 标签合法（RI4）。
 - 连线布线（模型直写时与 render.py v2 同规则）：同行边纵向错位（每条约
   ±1.5 mm 级差）防重叠；同行走线被中间盒子阻挡时绕行行间隙；跨多行边走
   列间隙走廊，任何线段不得穿过实体盒；无面板归属的实体放面板下方的独立行。
-
-## result.json 内嵌 Schema（FORMULA-83：评分器只读 result.json）
-
-骨架先行（scripts/result_init.py），此后每阶段增量回写；以下键必须**全量
-内嵌在 result.json 本体**（附件只是副本）：
-
-```jsonc
-{
-  "case_id": "case.json 抄录",
-  "status": "complete | partial | failed | blocked（由自检决定）",
-  "svg_audit": {                  // svg_audit.py 整份原样内嵌（七项）
-    "checks": {
-      "canvas": {"item": "...", "template_value": "...", "applied": "...",
-                 "match": true, "gate": "enforced"},
-      "font_floor": {"item": "...", "template_value": "...",
-                     "applied": {"text_nodes": 33, "violations": []},
-                     "match": true, "gate": "enforced"}
-      // text_edit / layers / panel_zones / overflow / edit_diff 同构
-    },
-    "summary": {"fail": 0, "gates": {"canvas": "enforced", "...": "..."}}
-  },
-  "evidence_map": [               // 实体/关系/编码/面板要点逐条全量
-    {"element": "Fe-N-C 单原子催化剂", "quote": "材料原文逐字",
-     "source_loc": "文件名:段落", "strength": "direct"}
-  ],
-  "numeric_unbacked": [           // 数字回证未命中清单（须为空或已登记）
-    {"number": "88", "where": "encodings.cB", "evidence_matches": false}
-  ],
-  "panels": {                     // Q/M/R/C 面板要点与强度四档全量
-    "question": {"title": "研究问题", "points": ["..."],
-      "point_evidence": [{"quote": "...", "source_loc": "...",
-                          "strength": "direct"}]}
-    // methods / results / conclusion 同构
-  },
-  "registry_evidence": {          // gain_evidence.py 双跑写回
-    "baseline": {"manual_review_items": 180, "...": "..."},
-    "skill": {"registry_items_total": 30, "evidence_verbatim_rate": 0.9,
-              "numeric_backcheck_rate": 1.0, "manual_review_items": 4},
-    "baseline_comparison": {"reduction": 176, "reduction_rate": 0.978},
-    "efficiency": {"registered_items": 30, "mechanical_check_items": 36,
-                   "manual_review_items": 4}
-  },
-  "verification": [               // 每条检查 {check, status, gate}
-    {"check": "V01 叙事配方", "status": "pass", "gate": "enforced"},
-    {"check": "T01 实体溯源", "status": "skip",
-     "gate": "skipped_not_provided", "gate_note": "材料目录为空"}
-  ]
-}
-```
-
-gate 四态：`enforced`=跑了且出结论 / `skipped_not_provided`=所需输入未提供未跑
-/ `not_found`=检查对象缺失 / `unreadable`=不可解析。**没跑 = 登记 ≠ 通过**；
-非 enforced 项必须带 gate_note。全部脚本退出码恒 0，fail 只冒泡进 JSON 与
-status。

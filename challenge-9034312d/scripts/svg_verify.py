@@ -90,7 +90,7 @@ def parse_svg(path):
 
 
 def semantic_ids(data):
-    return sorted(set(data["elem_ids"]) | set(data["ir_ids"]))
+    return sorted((set(data["elem_ids"]) | set(data["ir_ids"])) & set(data["all_ids"]))
 
 
 def verify(svg_path, map_path):
@@ -144,15 +144,17 @@ def verify(svg_path, map_path):
                    "part-*/edge-*/stage-* or metadata-IR ids, unique",
                    "applied": {"count": len(sem), "sample": sem[:8],
                                "duplicated_ids": list(data["dups"])},
-                   "match": len(sem) > 0 and not data["dups"],
+                   "match": len(sem) > 0 and not data["dups"] and not (set(data["ir_ids"]) - set(data["all_ids"])),
                    "state": GATE_ENFORCED})
     checks.append({"item": "text_editable", "template_value":
                    "text nodes as <text>/<tspan>, no rasterized <image> text",
                    "applied": {"text_nodes": data["texts"], "image_nodes": data["images"]},
                    "match": data["texts"] > 0 and data["images"] == 0,
                    "state": GATE_ENFORCED})
-    legend_nonempty = any(l.startswith(("layer-legend", "layer-chart-legend"))
-                          for l in layers)
+    legend_nonempty = any(
+        el.get("id") in ("layer-legend", "layer-chart-legend")
+        and any(strip_ns(child.tag) in ("text", "tspan") and (child.text or "").strip()
+                for child in el.iter()) for el in data["root"].iter())
     checks.append({"item": "legend_present", "template_value":
                    "legend layer exists and non-empty",
                    "applied": {"present": legend_nonempty},
@@ -183,13 +185,13 @@ def verify(svg_path, map_path):
         checks.append({"item": "map_consistency", "template_value":
                        "content_map <-> SVG ids bidirectional (needs --map)",
                        "applied": {"note": "no --map provided"},
-                       "match": False, "state": GATE_SKIPPED})
+                       "match": False, "state": GATE_NOT_FOUND if map_path else GATE_SKIPPED})
     fails = [c for c in checks if c["match"] is False and c["state"] == GATE_ENFORCED]
     hard = [c for c in checks if c["state"] in (GATE_NOT_FOUND, GATE_UNREADABLE)]
     return {"svg": os.path.basename(svg_path),
             "map": os.path.basename(map_path) if map_path else None,
             "checks": checks,
-            "fail_count": len(fails),
+            "fail_count": len(fails) + len(hard),
             "gate_notes": ["%s: %s" % (c["item"], c["state"]) for c in checks
                            if c["state"] != GATE_ENFORCED],
             "status": ("pass" if not fails and not hard else "fail")}
@@ -241,6 +243,11 @@ def embed_result(report, result_path, key):
     if not isinstance(result, dict):
         result = {}
     result[key] = report
+    if key == "svg_verify":
+        result["machine_checks"] = report["checks"]
+        if report["status"] == "fail":
+            result["status"] = "partial"
+
     try:
         with open(result_path, "w", encoding="utf-8") as f:
             json.dump(result, f, ensure_ascii=False, indent=1)
@@ -268,6 +275,9 @@ def main():
         json.dump(report, f, ensure_ascii=False, indent=1)
     embedded = False
     if args.embed_result:
+        if key == "svg_verify" and args.map and report.get("status") == "pass":
+            with open(args.map, encoding="utf-8") as source_map:
+                embed_result(json.load(source_map), args.embed_result, "content_map")
         embedded = embed_result(report, args.embed_result, key)
     print("REPORT OK:", out, "-> status =", report.get("status"),
           "fail_count =", report.get("fail_count", "-"),

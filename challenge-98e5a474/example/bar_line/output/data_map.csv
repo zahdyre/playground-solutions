@@ -1,4 +1,4 @@
-﻿mark_gid,panel,mark_kind,series,x_label,value,err_lo,err_hi,n,source_file,source_row,source_x_column,source_value_column,source_error_column
+mark_gid,panel,mark_kind,series,x_label,value,err_lo,err_hi,n,source_file,source_row,source_x_column,source_value_column,source_error_column
 eb-a-0-0,a,errorbar,溶剂对照,野生型,1.02,0.15,0.15,,example_source_data.csv,0,组别,均值,标准差
 mk-a-0-0,a,bar,溶剂对照,野生型,1.02,,,6,example_source_data.csv,0,组别,均值,标准差
 eb-a-0-1,a,errorbar,溶剂对照,敲除型,0.98,0.12,0.12,,example_source_data.csv,2,组别,均值,标准差
