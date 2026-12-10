@@ -1,18 +1,32 @@
 {
-  "case_id": "example_meeting",
-  "task": "把示例论文组织成 15 分钟、≤10 页的组会汇报，交付可编辑 PPTX（使用模板版式）、页级证据映射与导出预览。",
-  "materials": ["example_paper.md"],
-  "template": "template_demo.pptx",
-  "start_deck": "start_deck_demo.pptx",
-  "audience": {"type": "group_meeting", "time_minutes": 15, "max_slides": 10},
+  "case_id": "example-synthetic-tomato-plasma",
+  "example": true,
+  "synthetic": true,
+  "task": "EXAMPLE ONLY: turn the synthetic paper in example_paper.md into a 10-page academic deck with per-page verbatim evidence. This is not an official test case and its data are invented.",
   "output_contract": {
-    "case_id": "案例标识",
-    "status": "success/partial/failed",
-    "deck": "可编辑演示文件路径",
-    "evidence_map": "页级证据映射文件路径",
-    "preview_pdf": "渲染预览 PDF 路径",
-    "slides": "逐页主张与证据清单",
-    "coverage": "六要素覆盖",
-    "uncertainty": "不确定点与处置"
-  }
+    "type": "object",
+    "required": [
+      "case_id",
+      "status",
+      "artifacts",
+      "sources",
+      "evidence",
+      "checks",
+      "uncertainty",
+      "change_log"
+    ],
+    "properties": {
+      "case_id": {"const": "example-synthetic-tomato-plasma"},
+      "status": {"enum": ["complete", "partial", "failed"]},
+      "artifacts": {"type": "array", "items": {"type": "string"}},
+      "sources": {"type": "array", "items": {"type": "string"}},
+      "evidence": {"type": "array"},
+      "checks": {"type": "object"},
+      "uncertainty": {"type": "array", "items": {"type": "string"}},
+      "change_log": {"type": "array"}
+    }
+  },
+  "materials": [
+    {"name": "example_paper", "filename": "example_paper.md", "path": "example_paper.md"}
+  ]
 }
