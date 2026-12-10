@@ -38,6 +38,7 @@
 | `order` | `{"x":[...],"series":[...]}` 固定显示顺序 |
 | `x_labels`/`series_labels` | `{原始值:显示值}`，只改显示不改映射 |
 | `axes` | 坐标轴设置（xlabel/ylabel 必须带单位、ylim、rot、dimensionless 等） |
+| `legend` | 面板图例 `{"hide":false,"loc":"upper right","ncol":1,"title":"..."}`；`loc` 默认数据区内右上（出版级规范卡），遮挡数据时改左上/右下 |
 | `stats` | 显著性标记（只照录来源，不重算） |
 | `annotations` | 自由标注 `{"x","y","text","source"}` |
 | `compartments`/`nodes`/`edges` | 示意图（见下） |
@@ -132,4 +133,9 @@ source_row/各来源列）。
 文件清单+sha256、样式、字体、软件版本、重跑命令）、`change_record`（首次
 构建或保源编辑比较）、`checks`（全部校验项与汇总）、`issues`、`uncertainty`、
 `output_contract`（按案例字段名逐项填写）、`unfilled_contract_fields`、
-`caption_draft`。
+`caption_draft`。此外 verify 报告**全量内嵌**：`machine_checks`（三组三元组
++ gate 四态）、`render_evidence`（PNG OK/CHECK OK 逐字 + 尺寸/sha256）、
+`numeric_checks`/`numeric_unbacked`、`registry_evidence`（含 gain_evidence
+与 double_run）、`verification`（七项逐项 pass/fail/skipped）；结构细节见
+docs/CHECKLIST.md。`scifig_verify.py --embed-result` 可对既有产物重跑自检并
+把报告写回 result.json（不重新渲染）。
