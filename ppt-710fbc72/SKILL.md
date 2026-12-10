@@ -1,7 +1,8 @@
 ---
 name: deck-template-adapt
 description: "Adapt a deck or paper onto a given PPTX master/layout template: read the case contract, inspect template layouts and the starting deck, plan pages (layout/content/tradeoffs), rebuild ON the template with a pure-stdlib engine (no python-pptx, no pip), render PDF/PNG, and audit every page as {template_value, applied, match} triples. 学术 PPT 模板适配 / 版式继承 / 字号阶梯 / 图表等比."
-version: 1.0.0---
+version: 1.1.0
+---
 
 # deck-template-adapt — 把材料或旧稿适配到指定 PPT 模板
 
@@ -9,7 +10,7 @@ version: 1.0.0---
 `python3 /skills/weekly-skill/scripts/deck.py case --case /input/case.json` 归一化输入（模板/起始 deck/材料/听众/时长/页数），
 再跑 `/skills/weekly-skill/scripts/deck.py skeleton --case /input/case.json --out /app/output/result.json` 落盘骨架。**result.json 不存在之前，不要开始写 plan 或建 deck。**
 
-引擎只有一个文件 `/skills/weekly-skill/scripts/deck.py`，**纯 Python 标准库**：不 import `python-pptx`、不需要 `pip`、不联网。
+引擎只有一个文件 `/skills/weekly-skill/scripts/deck.py`，**纯 Python 标准库**：不 import `python-pptx`、不需要 `pip`、不联网。评测容器为什么没有它们、这条路线的能力边界见 `docs/WHY_STDLIB.md`，实测证据见 `docs/EVIDENCE.md`。
 所有命令**退出码恒 0**，失败写在 JSON 的 `ok / error / status / verdict / limits` 里；自检失败也要跑完交付。
 
 ## 硬性规则（8 条，每条都有机器检查项）
