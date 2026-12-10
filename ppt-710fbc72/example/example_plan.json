@@ -1,0 +1,254 @@
+{
+  "schema_version": "1.0",
+  "example": true,
+  "example_note": "示例，非正式案例答案：内容来自提交包外的替身起始 deck（8 页业务回顾）。image 路径相对本文件；先运行 example/make_example_images.py --out-dir example/img 生成两张占位图。",
+  "case_id": "example-deck-adaptation",
+  "audience": "季度业务回顾会（管理层 + 三条业务线负责人）",
+  "minutes": 10,
+  "max_slides": 9,
+  "lang": "zh-CN",
+  "defaults": {
+    "footer": "工程效能平台 · 2026 年度回顾",
+    "slide_number": true
+  },
+  "tradeoffs": [
+    {
+      "dropped": "起始 deck 第 4 页正文里的竖排软换行（a:br）",
+      "reason": "软换行在模板项目符号下会变成悬空行；改为独立段落，文字与顺序不变",
+      "source": "start.pptx 第 4 页排版"
+    },
+    {
+      "dropped": "起始 deck 的占位备注（“第 N 页备注：讲稿要点 N。”）",
+      "reason": "占位文本没有信息量；9 页备注全部改写为口语讲解，原页码索引保留在 migrated_from",
+      "source": "start.pptx notes"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "Title Slide",
+      "title": "季度业务回顾",
+      "subtitle": "2026 财年 · 工程效能平台",
+      "claim": "用一个财年的数据回答三件事：交付是否变快、风险在哪里、下一步做什么。",
+      "migrated_from": [
+        0
+      ],
+      "evidence": [
+        {
+          "quote": "季度业务回顾",
+          "source_loc": "start.pptx#slide1"
+        },
+        {
+          "quote": "2026 财年 · 工程效能平台",
+          "source_loc": "start.pptx#slide1"
+        }
+      ],
+      "notes": "开场先用一句话交代范围：这是一个财年的工程效能回顾，重点看三条指标和两类风险。每一页都会给出处，方便会后核对；如果时间紧，附录两页可以直接跳过。"
+    },
+    {
+      "layout": "Title and Content",
+      "title": "议程",
+      "body": [
+        "背景与目标",
+        "关键指标",
+        "第二段说明",
+        "下一步计划"
+      ],
+      "claim": "十分钟走完背景、指标、风险、下一步四段。",
+      "migrated_from": [
+        1
+      ],
+      "evidence": [
+        {
+          "quote": "背景与目标",
+          "source_loc": "start.pptx#slide2"
+        },
+        {
+          "quote": "下一步计划",
+          "source_loc": "start.pptx#slide2"
+        }
+      ],
+      "notes": "先把路线图说清楚：从背景讲到指标，再讨论风险，最后收敛到下一步。全程控制在十分钟以内，中间可以随时打断提问。"
+    },
+    {
+      "layout": "Title and Content",
+      "title": "关键指标",
+      "body": [
+        "收入同比增长 23%",
+        "活跃客户 1,284 家",
+        "交付周期缩短 31%",
+        "见图 1"
+      ],
+      "caption": "图 1 收入与交付周期趋势（示意图）",
+      "image": "img/chart_16x9.png",
+      "claim": "三项核心指标同向改善：收入、客户数、交付周期。",
+      "migrated_from": [
+        2
+      ],
+      "evidence": [
+        {
+          "quote": "收入同比增长 23%",
+          "source_loc": "start.pptx#slide3"
+        },
+        {
+          "quote": "活跃客户 1,284 家",
+          "source_loc": "start.pptx#slide3"
+        },
+        {
+          "quote": "交付周期缩短 31%",
+          "source_loc": "start.pptx#slide3"
+        }
+      ],
+      "notes": "这一页只强调三个数：收入、活跃客户和交付周期。图一展示的是同一组数据的时间趋势，纵轴从零开始，避免视觉上夸大增幅。"
+    },
+    {
+      "layout": "Two Content",
+      "title": "双栏对比",
+      "body": [
+        "左侧：现状",
+        "流程分散",
+        "工具链割裂"
+      ],
+      "body2": [
+        "右侧：目标",
+        "统一引擎",
+        "标准模板"
+      ],
+      "claim": "现状与目标一一对应：流程对引擎、工具链对模板。",
+      "migrated_from": [
+        3
+      ],
+      "evidence": [
+        {
+          "quote": "流程分散",
+          "source_loc": "start.pptx#slide4"
+        },
+        {
+          "quote": "统一引擎",
+          "source_loc": "start.pptx#slide4"
+        },
+        {
+          "quote": "标准模板",
+          "source_loc": "start.pptx#slide4"
+        }
+      ],
+      "notes": "左边是现状，右边是目标，两边其实一一对应：流程分散对应统一引擎，工具链割裂对应标准模板。这一页一分钟讲完，不展开细节。"
+    },
+    {
+      "layout": "Title and Content",
+      "title": "风险与应对",
+      "body": [
+        "供应链波动 → 双源采购",
+        "人才缺口 → 内部培养"
+      ],
+      "claim": "两条最可能影响交付的风险，各有一个已启动的应对动作。",
+      "migrated_from": [
+        4
+      ],
+      "evidence": [
+        {
+          "quote": "供应链波动 → 双源采购",
+          "source_loc": "start.pptx#slide5"
+        },
+        {
+          "quote": "人才缺口 → 内部培养",
+          "source_loc": "start.pptx#slide5"
+        }
+      ],
+      "notes": "风险只讲两条最可能影响交付的：供应链和人才。箭头后面是对应动作，责任人和时间点会后单独发给大家，这里不占时间。"
+    },
+    {
+      "layout": "Title and Content",
+      "title": "附录 A：术语",
+      "body": [
+        "EMU：English Metric Unit",
+        "Placeholder：占位符"
+      ],
+      "claim": "两个术语解释，供不熟悉 OOXML 的同事查阅。",
+      "migrated_from": [
+        6
+      ],
+      "evidence": [
+        {
+          "quote": "EMU：English Metric Unit",
+          "source_loc": "start.pptx#slide7"
+        },
+        {
+          "quote": "Placeholder：占位符",
+          "source_loc": "start.pptx#slide7"
+        }
+      ],
+      "notes": "术语页留给不熟悉 OOXML 的同事：EMU 是 Office 内部的长度单位，占位符则是模板继承的入口。正式汇报时可以快速带过。"
+    },
+    {
+      "layout": "Title and Content",
+      "title": "附录 B：数据",
+      "body": [
+        "图表见右（图 2）",
+        "数据来源：内部报表",
+        "备注：样本 2025Q4"
+      ],
+      "caption": "图 2 样本分布（示意图）",
+      "image": "img/sample_2x3.png",
+      "claim": "数据口径与样本范围备查：内部报表、2025Q4 样本。",
+      "migrated_from": [
+        7
+      ],
+      "evidence": [
+        {
+          "quote": "数据来源：内部报表",
+          "source_loc": "start.pptx#slide8"
+        },
+        {
+          "quote": "备注：样本 2025Q4",
+          "source_loc": "start.pptx#slide8"
+        }
+      ],
+      "notes": "附录是数据口径和样本说明，正式汇报不展开，放在这里备查。如果评审问起样本来源，就指这一页，不要临场推断。"
+    },
+    {
+      "layout": "Title and Content",
+      "title": "结论与下一步",
+      "body": [
+        "下一步计划：统一引擎接入试点",
+        "标准模板在三条业务线推广"
+      ],
+      "claim": "把前面的指标与风险收敛成两条可执行的下一步。",
+      "migrated_from": [],
+      "evidence": [
+        {
+          "quote": "下一步计划",
+          "source_loc": "start.pptx#slide2"
+        },
+        {
+          "quote": "统一引擎",
+          "source_loc": "start.pptx#slide4"
+        },
+        {
+          "quote": "标准模板",
+          "source_loc": "start.pptx#slide4"
+        }
+      ],
+      "notes": "最后收敛到下一步：先把统一引擎接进试点，再把标准模板推到三条业务线。这两件事都不需要新增预算，主要是排期和人力协调。"
+    },
+    {
+      "layout": "Title Slide",
+      "title": "谢谢",
+      "subtitle": "欢迎提问",
+      "claim": "结束并邀请提问。",
+      "migrated_from": [
+        5
+      ],
+      "evidence": [
+        {
+          "quote": "谢谢",
+          "source_loc": "start.pptx#slide6"
+        },
+        {
+          "quote": "欢迎提问",
+          "source_loc": "start.pptx#slide6"
+        }
+      ],
+      "notes": "以上就是本次回顾的全部内容，欢迎提问。材料和数据附录都留在共享目录里，会后可以按页核对。"
+    }
+  ]
+}
