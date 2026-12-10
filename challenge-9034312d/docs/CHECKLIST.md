@@ -15,13 +15,26 @@
 - [ ] 图中每个数字/编号/图例逐字命中 evidence 或材料（N01）；未命中已进
       numeric_unbacked
 
-## B. 图面规范
+## B. 图面规范（含装置图规范卡，逐条过）
 
+- [ ] **图元编号顺序**：编号按左上→右下排列，同图唯一；正文与图例引用同一编号
+- [ ] **箭头只在流向或指示方向时使用**：无流向的连接用无箭头线；无装饰箭头
+- [ ] **图例不遮数据区**：图例放图区外或空白角，不压实体/连线/图表数据
+- [ ] **同一实体只画一次**：复用处以编号引用（如「同①」），不重复绘制
+- [ ] **文字不压线**：标注文字与连线/边框保持间距，必要时挪位或加引线
 - [ ] 图例每种线型/颜色都在图内被使用；图内每种样式都能对上图例
-- [ ] 图例颜色、线型与图形实际绘制一致
 - [ ] 同类部件用编号/数量区分，不合并成模糊的「泵」
 - [ ] 关键参数（温度、时间、浓度、流量等）标注值与材料一致
 - [ ] 图题与材料/任务一致
+
+### B1. 图稿三步自查（规范卡配套，三步任一步不过 → 改 IR 重来 ≤2 轮）
+
+1. [ ] **实体可回源**：content_map 每条元素（element_id ↔ SVG id）都能指回
+       材料原文（quote 逐字 + source_loc）
+2. [ ] **方向可回源**：每条箭头 from→to 有依据；未明示的一律虚线并登记
+       uncertainty（含关系 id）
+3. [ ] **编号与图例双向一致**：图内编号/样式 ↔ 图例/正文一一对应，无孤儿
+       图例、无未入图例样式
 
 ## C. 交付物
 
@@ -43,25 +56,41 @@
 - [ ] 内嵌齐全：`content_map`（每条 ≤30 字逐字 evidence + source_loc）、
       `svg_verify`（机检三元组整份）、`edit_diff`（编辑工单整份）、
       `verification`（逐条四态）、`numeric_unbacked`、`outputs_manifest`、
-      `registry_evidence`（基线 vs Skill 双跑）、`render_evidence`
+      `registry_evidence`（基线 vs Skill 双跑；**预算 ≥40% 可跳过并写明**）、
+      `render_evidence`
 - [ ] 每个实体/关系/步骤都有 source_loc（文件:页码/段落）
 - [ ] result.json 六要素 coverage 齐全且已镜像到根：scientific_entities /
       spatial_relations / data_encoding / legend_annotations /
       editable_sources / export_files
-- [ ] Validation 每条都有四态 state（enforced / skipped_not_provided /
-      not_found / unreadable），没跑 ≠ 通过
+- [ ] Validation 每条都有四态 state，没跑 ≠ 通过
 - [ ] output_contract 其余字段全部带上；答不出的写 missing_information
 - [ ] 运行状态诚实：success / partial / failed 由机检结果决定
 - [ ] uncertainty 与 limits 完整
+
+### D1. 机检三元组与闸门四态细则
+
+- **机检三元组**（svg_verify.py，整份内嵌 result.json.svg_verify）：
+  每项检查报告 `{item, template_value, applied, match, state}`——
+  item=检查项名；template_value=规范要求的模板值（如层名列表/语义 id 前缀）；
+  applied=图稿实际值；match=是否一致；state=四态之一。
+  覆盖：layer_groups（分层）、named_elements（语义 id 与 IR id 对应）、
+  text_editable（真文字、无描边路径化）、legend_present（图例存在且样式
+  被使用）、map_consistency（content_map ↔ SVG 双向差集逐条列出）。
+- **闸门四态**（verify.py 每条检查 + 手工核对，写进 result.json.verification）：
+  `enforced`=真跑了且有数据可查；`skipped_not_provided`=输入未提供该节
+  （如装置图无步骤、无图表数据）；`not_found`=所需文件不存在；
+  `unreadable`=文件在但解析不了。只有 enforced 且 pass 才算通过；
+  fail 必须冒泡进 result.json.status（verify.py --embed-result 自动把
+  success 降为 partial）。
 
 ## E. 复跑验证
 
 - [ ] 用同一 ir.json 重跑 render.py，输出逐字节一致（sha256 相同）
 - [ ] 他人可按 USAGE.md 从材料走到导出成图，无需作者手工介入
-- [ ] gain_evidence --baseline 与 --write 两遍真实跑过，registry_evidence
-      为机器数字而非文字自述
+- [ ] gain_evidence --baseline 与 --write 两遍真实跑过（预算 ≥40% 可跳过），
+      registry_evidence 为机器数字而非文字自述
 
-## F. 脚本失败降级检查（v3 保留）
+## F. 脚本失败降级检查
 
 - [ ] 每个脚本调用失败后都走了 SKILL.md 的降级链（模型直出/手工核对），
       没有因脚本崩溃而停止交付
