@@ -6,6 +6,7 @@ Usage:
       --deck <deck.pptx> [--sources <dir>] [--artifacts <preview dir>]
       [--template-report <report.json>] [--build-report <report.json>]
       [--contract <case.json>] [--report <verify_report.json>]
+      [--embed-result <result.json>]
 
 Checks (each pass/warn/fail). Two tiers:
   HARD FAIL (must fix, status can never be success while one is open):
@@ -36,6 +37,7 @@ import json
 import os
 import re
 import sys
+import time
 import zipfile
 
 STRENGTHS = ("direct", "indirect", "inferred", "unreported")
@@ -707,6 +709,8 @@ def main():
     ap.add_argument("--build-report", default="")
     ap.add_argument("--contract", default="")
     ap.add_argument("--report", default="")
+    ap.add_argument("--embed-result", default="",
+                    help="merge machine_checks/gates/verdict into this result.json")
     ap.add_argument("--strict-exit", action="store_true",
                     help="author-side debugging only: exit 2 on hard failures")
     a = ap.parse_args()
@@ -720,6 +724,39 @@ def main():
               "verdict": "fail" if v.failures else ("warn" if v.warnings else "pass"),
               "exit_code_note": "verify always exits 0; failures bubble into this JSON "
                                 "(verdict/tier), never into the process exit code"}
+    embed_note = None
+    if a.embed_result and os.path.exists(a.embed_result):
+        try:
+            with open(a.embed_result, encoding="utf-8-sig") as f:
+                target = json.load(f)
+            target["machine_checks"] = v.machine_checks
+            target["gates"] = v.gates
+            ver = target.get("verification")
+            if isinstance(ver, list):
+                ver.append({"check": "verify --embed-result",
+                            "result": report["verdict"],
+                            "detail": "pass=%d warn=%d fail=%d tier=%s"
+                                      % (report["passed"], report["warned"],
+                                         report["failed"], report["tier"])})
+            else:
+                target["verification"] = [{"check": "verify --embed-result",
+                                           "result": report["verdict"],
+                                           "detail": "tier=%s" % report["tier"]}]
+            target.setdefault("result_write_log", []).append(
+                {"step": "verify_embed", "ts": time.strftime("%Y-%m-%dT%H:%M:%S"),
+                 "keys": ["machine_checks", "gates", "verification"]})
+            tmp = a.embed_result + ".tmp"
+            with open(tmp, "w", encoding="utf-8") as f:
+                json.dump(target, f, ensure_ascii=False, indent=2)
+            os.replace(tmp, a.embed_result)
+            report["embedded_into"] = a.embed_result
+            embed_note = {"ok": True, "embedded_into": a.embed_result,
+                          "verdict": report["verdict"]}
+        except Exception as e:
+            embed_note = {"ok": False,
+                          "error": "%s: %s" % (type(e).__name__, e)}
+    if embed_note:
+        report["embed"] = embed_note
     if a.report:
         with open(a.report, "w", encoding="utf-8") as f:
             json.dump(report, f, ensure_ascii=False, indent=2)
