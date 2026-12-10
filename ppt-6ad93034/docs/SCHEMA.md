@@ -55,13 +55,21 @@ role 取值：hook/problem/method/evidence/takeaway/qa/backup；section 取值�
 title/problem/method/results/conclusion/qa/backup（顺序不回跳）。tell 是口语
 讲法（what-to-say），不与 bullets 逐字复述；speak_seconds 正页合计 ≤
 time_minutes×60 秒；qa 每条带 30 秒应答骨架 {direct,evidence_page,limit}。
+版式预算（SKILL.md 版式预算卡）逐页写进 `layout`：
 
-## result.json（交付汇总，骨架先行 + 增量写盘 + 主产物全量内嵌）
+```json
+{"layout": {"title_words": 8, "bullet_count": 5, "max_bullet_lines": 2,
+            "figure_area_pct": 40, "font_title_pt": 28, "font_body_pt": 16,
+            "font_caption_pt": 12, "notes_seconds": 30}}
+```
 
-第 1 步用 `scripts/result_update.py --init` 写骨架（case_id + 全部
-output_contract 字段置 null + status="in_progress" + result_write_log=[]），
-此后每步增量写回。**主产物全量内嵌**：评分器主要读 result.json、不开附件，
-slides/evidence_map/change_records/verification 全部内嵌，附件只是副本。
+## result.json（交付汇总，主产物全量内嵌）
+
+`scripts/result_update.py --init` 可先行写骨架（case_id + output_contract
+字段置 null + status="in_progress" + result_write_log=[]）再逐步增量写回，
+是可选加速器；模型也可以最后直接写完整 result.json。**主产物全量内嵌**：
+评分器主要读 result.json、不开附件，slides/evidence_map/change_records/
+verification/machine_checks/gates 全部内嵌，附件只是副本。
 
 ```json
 {
@@ -111,6 +119,12 @@ slides/evidence_map/change_records/verification 全部内嵌，附件只是副�
       "model_requests_used": 6, "wall_time_seconds": 240},
   "limits": ["…"], "outputs": {"deck": "…", "preview_pdf": "…", "preview_png": ["…"],
     "plan": "…", "ir": "…", "evidence_map": "…", "versions": "…"},
+  "pre_delivery_5q": [
+    {"q": "页数 ≤ 上限、正页讲时 ≤ 时限", "answer": "yes|no", "evidence": "…"},
+    {"q": "每页有唯一 claim 且 quote 逐字可回源", "answer": "yes|no", "evidence": "…"},
+    {"q": "模板/母版继承无破坏", "answer": "yes|no", "evidence": "…"},
+    {"q": "edit 模式逐页 diff 台账全", "answer": "yes|no|n/a(非 edit)", "evidence": "…"},
+    {"q": "版本快照可回退", "answer": "yes|no|n/a(无版本)", "evidence": "…"}],
   "<output_contract 其余字段>": "有值或 missing_information + 说明"
 }
 ```
@@ -122,9 +136,13 @@ slides/evidence_map/change_records/verification 全部内嵌，附件只是副�
   里（evidence_check.py 双闸门产出，未命中登记进这里）。
 - `registry_evidence` = gain_metrics.py 输出整份内嵌（使用增益 25 分的 Skill
   侧机器证据：页数合规/证据覆盖/自检通过/请求数/用时，供平台与基础 Agent
-  同案例双跑对照）。
+  同案例双跑对照）。**可选加速器**：预算 ≥40% 才跑，不跑不阻塞（verify.py
+  对该键只报 warn）。
 - `machine_checks` = verify_report 的机检三元组（item/template_value/applied/
-  match）整份内嵌；`gates` = 每条 Validation 的四态登记。
+  match）整份内嵌；`gates` = 每条 Validation 的四态登记。两者由
+  `verify.py --embed-result result.json` 一行自动并入，无需手工复制。
+- `pre_delivery_5q` = SKILL.md「交付前 5 问」逐问的答案与证据；全部 yes 才可
+  status=success。
 - coverage 六要素同时在 coverage 对象与结果根各写一份（评委按 result["answer"]
   取也能拿到）。verification 逐项来自 verify_report.json，status 必须与自检
   一致（脚本退出码恒 0，看 verdict 不看退出码）。
