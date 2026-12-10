@@ -1,48 +1,100 @@
-# paper2slides — 提交前检查单（CHECKLIST）
+# 交付自检清单（CHECKLIST）
 
-## 包卫生（必须全过）
+按顺序打勾；任何一项"未运行"都必须在 `result.json` 的 `gates`/`limits`/`uncertainty` 里显式登记，**未运行 ≠ 通过**。
 
-- [ ] 全部文件 UTF-8 文本；≤50 个文件；单个 ≤500KB；总量 ≤2MB；无符号链接。
-- [ ] 无 .log/.docx/.pdf/.pptx/.png 等二进制文档混入提交包（题面只收文本）。
-- [ ] SKILL.md 的 YAML frontmatter（name/description）可解析、描述有效。
-- [ ] 所有 .py 可 `python3 -m py_compile` 通过。
-- [ ] GITHUB_URL.txt 第一行为公开仓库链接；匿名（未登录）打开返回 200。
-- [ ] README.md 含「评分维度 → 对应产出」对照表。
-- [ ] 无任何账号凭证 / API Key 写入提交文件。
+## A. 契约与材料（构建前）
 
-## 功能自测（example 全链路，正例 + 负例）
+- [ ] 已逐条读 `/input/case.json` 与 `task.md` 的 `output_contract`，把**确切文件名/字段/页数上限/模板路径**抄进 `/app/work/contract_notes.md`。
+- [ ] `result.json` 已存在且 JSON 合法；`case_id` 正确；`output_contract` 全键在根；`status=in_progress`。
+- [ ] 已读实际材料，而不是凭文件名/领域标签猜内容；PDF 有实际提取文本；扫描件已 OCR 或逐页渲染。
+- [ ] 模板/起始 deck 路径存在；`template.json` 记录了 `layout_names`、占位符 `type/idx`、主题 ea 字体、页脚/页码占位符。
+- [ ] 页数上限已换算成内容页数（扣掉标题/Q&A）；取舍写进 `change_log`。
 
-- [ ] pdf_extract.py：文本 + 页图 + 图裁切 + 题注扫描，meta 诚实记录工具链。
-- [ ] template_inspect.py：母版/版式/占位符几何/主题哈希 + 主题字体（major/
-      minor latin+ea）/accent 配色报告完整；无 python-pptx 时仍输出主题部分
-      （ok:false）且退出码 0。
-- [ ] plan_deck.py：页数 ≤ max_slides（硬上限）；限制页在主线（不在备用）；
-      一页一主张；备注与页面文字不重复；取舍记录完整。
-- [ ] verify.py PLAN 闸门：quote 逐字回证（改一个 quote → quote_not_found_in_paper
-      fail）；数字回证（删 quote → numeric_unbacked 登记）；证据覆盖（内容页无
-      证据 → coverage_fail）；缺 --paper → skipped_not_provided；缺 plan →
-      inputs.plan=not_found；**所有情形退出码恒 0**。
-- [ ] build_pptx.py：模板模式不改母版/主题；edit 模式原位改写并保留非文本形状；
-      图有文件则插图+图注，无文件则占位注明；溢出全部记录；font_mode 记录
-      theme_inherit / cjk_explicit；python-pptx 缺失/模板缺失 → ok:false 报告 +
-      退出码 0。
-- [ ] render_preview.py：PDF/PNG 存在或如实告警（无转换器时）。
-- [ ] verify.py 构建后：0 fail（warn 逐条可解释）；template_fit 三元组 match_all。
-- [ ] pptx_minimal.py：--plan/--outline 生成 pptx 可被 python-pptx 重新打开
-      （页数/标题/备注齐全）；无参数自检跑通（12 页示例）。
-- [ ] compose_result.py：deliverable.slides 全量内嵌（每页 title/claim/bullets/
-      figures/notes/evidence）；gates 四态；numeric_unbacked；template_fit；
-      registry_evidence（基线 vs Skill 双跑指标+削减率）；degrade_chain；
-      output_contract 字段全部镜像；status 与 verify 一致；coverage 六要素在
-      coverage 与结果根各一份；answer 块可取到主交付物。
-- [ ] gain_evidence.py：--baseline 与 --write 双跑均可执行、退出码 0。
+## B. 页级内容（plan.json）
 
-## 每案例运行前的核对
+- [ ] 页序按论文贡献组织：问题 → 设计/方法 → 结果 1..N → 局限 → 结论；不是按章节顺序搬运。
+- [ ] 每页 `title` 是一个可陈述的断言；内容页有 `claim`（一句话）。
+- [ ] 每页 bullets ≤5；单页可见文字 ≤700 字符；长句已改写成可讲述的短语。
+- [ ] 每个 `layout` 名逐字存在于 `template.json.summary.layout_names`；`body2` 只用在两栏版式。
+- [ ] 内容页至少 1 条 `evidence`；每条含非空逐字 `quote` + 非空 `source_loc`。
+- [ ] 每条 quote 在原文中逐字命中（`lint` 的 `quotes_verbatim == quotes`）；没有改写、取整、翻译、拼接。
+- [ ] 页面上的百分数/小数/单位数/3 位以上数字全部能在该页 quote 中逐字找到（`numbers_supported == numbers`）。
+- [ ] 没有临场计算的派生百分比；没有把示意图当实验数据；示意图题注写明"示意"。
+- [ ] 图/表编号与 `source_loc` 一致；图注保留编号、单位、`n`、误差线说明。
+- [ ] 每页 `notes` 40–800 字，写讲法/过渡/追问/边界；不整句重复标题或 bullet。
+- [ ] 图片路径存在；同页有图 + caption 时，`image_box` 放在右下方，避免 caption 占位符被图压住。
+- [ ] 页数未超上限；超限时先砍方法细节页，结果页/局限页保留。
 
-- [ ] 逐条读 /input/case.json + task.md 的 output_contract（文件名/字段/导出
-      格式/证据范围）与「具体输入修订」段；材料清单与实际文件一致。
-- [ ] 论文 PDF 用实际提取文本（无预解析层）；扫描件才 OCR。
-- [ ] 每个引用数字在 quote 里出现；图/表题注逐字；示意图标 kind=schematic。
-- [ ] 听众/时长/页数约束写进 config.json；模板或起始 deck 路径写对。
-- [ ] 熔断：48 次模型请求 / 700 秒即定稿交付；status 由自检证据决定，绝不
-      乐观标 success；运行超时/预算不足交付 partial 并写明 limits。
+## C. 构建后（deck.pptx）
+
+- [ ] `result.py build` 返回 `ok=true`；`degrade_chain` 为空或已逐条解释。
+- [ ] `verify` 12 项全过（或非关键项 `skipped_not_provided` 且已登记）：
+  - [ ] `zip_integrity`：OPC zip 可读，`testzip()=None`
+  - [ ] `xml_wellformed`：所有 `.xml/.rels` 可解析
+  - [ ] `content_types_cover_parts`：每个 part 有 Default/Override
+  - [ ] `sldIdLst_count`：`sldIdLst` 数 == slide part 数
+  - [ ] `no_orphan_rels`：无悬空/孤儿关系
+  - [ ] `slide_layout_links`：每页 slide 指向存在的 layout
+  - [ ] `placeholder_in_layout`：每个 `ph(type,idx)` 在 layout 中存在
+  - [ ] `placeholder_no_xfrm`：slide 占位符无显式 `<a:xfrm>`
+  - [ ] `image_embed_valid`：每个 `a:blip r:embed` 指向存在的 media part
+  - [ ] `cjk_no_replacement_char`：无 U+FFFD
+  - [ ] `plan_conformance`：逐页 layout/text/notes/images 与 plan 一致
+  - [ ] `template_parts_unchanged`：母版/版式/主题逐 part sha256 不变
+- [ ] 用 PowerPoint 打开无"修复"提示（本机 COM 证据：`open_ok=true`、`Slides` 正确、`Layouts` 名称正确）。
+- [ ] python-pptx 回读：页数、标题、备注、图片数正确；所有 run `font.size=None`（继承版式）。
+
+## D. 渲染（preview/）
+
+- [ ] `render.status` 为 `rendered` 且 `pdf_pages == slide_count`；`png_count == slide_count`。
+- [ ] PDF 非空、PNG 非空；抽检 3 页（标题/结果/结论）无溢出、无遮挡、页码正确。
+- [ ] 无渲染器时：`render.status=no_renderer`，`attempts` 记录每个渲染器，`limits` 写明"预览缺失，deck 仍可编辑"；**不伪造 PDF**。
+- [ ] 换机/换字体后版式不崩：模板主题 ea 字体存在；无模板时 blank 主题写微软雅黑或容器实存 CJK 字体。
+
+## E. result.json 完整性
+
+- [ ] `status` 不是 `in_progress`；`status_reason` 可解释。
+- [ ] `contract_keys` 全部在根；`contract_unresolved` 为空（complete 时）。
+- [ ] `deliverable.slides` 页数 == deck 页数；每页含 `title/claim/bullets/notes/evidence/status`。
+- [ ] `evidence_map` 每页有 `quotes` + `source_loc` + `verbatim`；`evidence_coverage` 数字自洽。
+- [ ] `template_fit` 有 `source/masters/layout_count/theme/template_parts_unchanged`。
+- [ ] `render` 有 `status/pdf/pdf_pages/png_count/attempts`。
+- [ ] `verification` 是机器输出，不是手写；`summary.total/matched/failed` 自洽。
+- [ ] `gates` 六道闸门都有四态；`limits`/`uncertainty` 没有隐瞒降级。
+- [ ] `artifacts` 列出 deck + PDF + PNG 的实际路径（存在才列）。
+- [ ] `check` 命令 `errors=[]`。
+
+## F. 四种状态的写法（每个闸门必须显式）
+
+| 状态 | 何时用 | 例子 |
+|---|---|---|
+| `enforced` | 已执行并计入总账 | `template_fit.gate=enforced` |
+| `skipped_not_provided` | 参数/材料未提供 | 未给模板、未给原文、未要求渲染 |
+| `not_found` | 路径不存在 | `--source /app/work/nope.txt` |
+| `unreadable` | 存在但解析失败 | 加密 PDF、损坏 pptx |
+
+`gate=skipped_not_provided` 的结论只能写"未核对"，不能写"通过"。
+
+## G. 负例（必须全部 exit 0，且 status/limits 如实降级）
+
+| 负例 | 期望 |
+|---|---|
+| 模板缺失 | `inspect` 生成 blank；`template_fit.source=generated_blank`；build 成功；`limits` 写明无法对组织方母版断言合规 |
+| 模板损坏 | `provided_unreadable=true`；blank 兜底；最终 `status=partial` |
+| plan 缺 layout | build 自动映射到容量足够的版式；`layout_remapped` 入 limits；最终 partial |
+| 图片不存在 | 只删该页图片；`image_removed` 入 limits；deck 仍可打开；最终 partial |
+| plan 不可读 | 1 页保底 deck；`plan_unreadable` 入 limits；最终 partial/failed 但不空手 |
+| 无渲染器 | `no_renderer` + attempts；deck 仍交付；允许 complete，但 limit 必写 |
+| 契约缺失 | 默认键骨架 + `contract_unresolved`；`gates.contract=not_found`；最终 partial |
+| deck 打不开 | `verify.verdict=fail`；`status=failed`；仍写全契约键、slides、limits |
+
+## H. 最后 30 秒
+
+```bash
+python3 /skills/weekly-skill/scripts/result.py check --result /app/output/result.json --case /input/case.json
+```
+
+- [ ] `errors=[]`，`status` 已定稿。
+- [ ] 文件清单：`result.json`、`deck.pptx`、`preview/deck.pdf`（或 no_renderer）、`preview/slideNN.png`（或 no_renderer）。
+- [ ] 提交包内没有 `__pycache__`、`.pptx/.pdf/.png` 等二进制；全部 UTF-8 文本。
+- [ ] `GITHUB_URL.txt` 第一行是公开链接。
