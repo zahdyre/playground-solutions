@@ -5,101 +5,442 @@
   "max_slides": 10,
   "mode": "edit",
   "change_summary": "v2：按组会口径把 8 页骨架原位改写为正式内容，页 4-6 绑定 fig1/fig2，被砍的表 1 并入页 6 要点",
-  "timing": {"total": 11.5},
+  "timing": {
+    "total": 11.5
+  },
   "slides": [
-    {"index": 1, "section": "title", "role": "hook",
-     "title": "温度对宽带隙钙钛矿太阳能电池开路电压损失的影响",
-     "claim": "本汇报用两个温度点说明开路电压损失随降温增大的证据",
-     "claim_strength": "direct", "bullets": ["汇报人：示例", "数据来自示例合成材料"],
-     "figure_refs": [], "figure_notes": [], "evidence_refs": [],
-     "speaker_notes": {"takeaway": "一句话：降温让开路电压损失变大，且主因是复合电阻。", "tell": "各位好，我要解决一个问题：温度下降时，宽带隙钙钛矿电池的开路电压损失为什么会变大？我先给结论——主因是复合电阻，接下来用两个温度点的证据支撑它。", "transition": "先看我们问的是什么问题。", "expect_question": "数据来源？"},
-     "speak_seconds": 30},
-    {"index": 2, "section": "problem", "role": "problem",
-     "title": "研究问题",
-     "claim": "温度如何影响宽带隙钙钛矿太阳能电池的开路电压损失",
-     "claim_strength": "direct",
-     "bullets": ["现有研究多关注常温性能", "低温下开路电压损失的变化机制不明确"],
-     "figure_refs": [], "figure_notes": [],
-     "evidence_refs": [{"evidence": {"quote": "温度如何影响宽带隙钙钛矿太阳能电池的开路电压损失", "source_loc": "example_paper.md:研究问题"}}],
-     "speaker_notes": {"takeaway": "问题是一个因果问题：温度对电压损失的影响。", "tell": "这页我用一句话把问题讲清楚：温度到底怎么影响开路电压损失？现有研究大多只看常温性能，低温下这个损失变大还是变小、由什么机制驱动，没有说清楚。所以这是一个机理问题，不只是现象描述。", "transition": "我们的做法是两点对比。", "expect_question": "为什么只做两个温度点？"},
-     "speak_seconds": 60},
-    {"index": 3, "section": "method", "role": "method",
-     "title": "方法：双温度点测量",
-     "claim": "在 298 K 与 240 K 测量开路电压损失并提取 R_rec 与 R_series",
-     "claim_strength": "direct",
-     "bullets": ["测量开路电压损失", "提取复合电阻 R_rec 与串联电阻 R_series"],
-     "figure_refs": [], "figure_notes": [],
-     "evidence_refs": [{"evidence": {"quote": "在 298 K 与 240 K 两个温度点测量开路电压损失，并提取复合电阻 R_rec 与串联电阻 R_series", "source_loc": "example_paper.md:方法"}}],
-     "speaker_notes": {"takeaway": "方法只有一步：两点测量 + 两个电阻量。", "tell": "方法很直接：我们在 298 K 和 240 K 两个温度点测量开路电压损失，同时把复合电阻 R_rec 和串联电阻 R_series 分开提取。为什么要分开？因为后面归因全靠这两个量，谁动谁不动一目了然。", "transition": "直接看结果。", "expect_question": "测量重复了几次？"},
-     "speak_seconds": 90},
-    {"index": 4, "section": "results", "role": "evidence",
-     "title": "结果一：开路电压损失随降温增大",
-     "claim": "240 K 时开路电压损失为 0.32 V，高于 298 K 时的 0.23 V",
-     "claim_strength": "direct",
-     "bullets": ["298 K：0.23 V", "240 K：0.32 V"],
-     "figure_refs": ["fig1"],
-     "figure_notes": [{"id": "fig1", "caption": "图 1 两个温度点（298 K 与 240 K）的开路电压损失箱线图", "source_loc": "example_paper.md:图 1 题注", "kind": "data"}],
-     "evidence_refs": [{"evidence": {"quote": "298 K 时开路电压损失为 0.23 V；240 K 时开路电压损失为 0.32 V", "source_loc": "example_paper.md:结果"}}],
-     "speaker_notes": {"takeaway": "电压损失从 0.23 V 升到 0.32 V，0.09 V 的增量就是本页要讲的数。", "tell": "请看图 1 两个箱体：298 K 下电压损失 0.23 V，240 K 下 0.32 V。大家只需要记住一个数——0.09 V 的增量，降温让损失明显变大。", "transition": "是什么在变？看电阻。", "expect_question": "0.09 V 显著吗？"},
-     "speak_seconds": 120},
-    {"index": 5, "section": "results", "role": "evidence",
-     "title": "结果二：复合电阻 R_rec 下降",
-     "claim": "复合电阻 R_rec 从 298 K 的 1.0 相对值下降到 240 K 的 0.5 相对值",
-     "claim_strength": "direct",
-     "bullets": ["R_rec：1.0 → 0.5 相对值", "与电压损失增大的方向一致"],
-     "figure_refs": ["fig2"],
-     "figure_notes": [{"id": "fig2", "caption": "图 2 复合电阻 R_rec 与串联电阻 R_series 随温度的变化", "source_loc": "example_paper.md:图 2 题注", "kind": "data"}],
-     "evidence_refs": [{"evidence": {"quote": "复合电阻 R_rec 从 298 K 的 1.0 相对值下降到 240 K 的 0.5 相对值", "source_loc": "example_paper.md:结果"}}],
-     "speaker_notes": {"takeaway": "R_rec 腰斩（1.0 → 0.5），这解释了电压损失增大。", "tell": "看什么变了：图 2 的实线，复合电阻 R_rec 从 1.0 掉到 0.5，直接腰斩。方向刚好和电压损失增大对得上——复合越强，损失越大。", "transition": "串联电阻几乎不动，排除另一个候选。", "expect_question": "R_rec 下降的物理含义？"},
-     "speak_seconds": 120},
-    {"index": 6, "section": "results", "role": "evidence",
-     "title": "结果三：串联电阻 R_series 基本不变",
-     "claim": "串联电阻 R_series 在降温过程中保持接近 1.0 相对值",
-     "claim_strength": "direct",
-     "bullets": ["R_series 保持接近 1.0 相对值", "说明 R_series 不是电压损失增大的主因（表 1 汇总数值）"],
-     "figure_refs": ["fig2"],
-     "figure_notes": [{"id": "fig2", "caption": "图 2 复合电阻 R_rec 与串联电阻 R_series 随温度的变化", "source_loc": "example_paper.md:图 2 题注", "kind": "data"}],
-     "evidence_refs": [{"evidence": {"quote": "串联电阻 R_series 在降温过程中保持接近 1.0 相对值", "source_loc": "example_paper.md:结果"}}],
-     "speaker_notes": {"takeaway": "排除法：R_series 不动，R_rec 才是变量。", "tell": "再看虚线：串联电阻 R_series 全程贴着 1.0 基本不动。用排除法讲：既然它不动，那电压损失增大的主因就不是它，变量锁定在 R_rec 上。", "transition": "汇总成结论。", "expect_question": "表 1 在哪里？"},
-     "speak_seconds": 90},
-    {"index": 7, "section": "conclusion", "role": "takeaway",
-     "title": "结论",
-     "claim": "开路电压损失随温度下降而增大，与 R_rec 下降一致；R_series 不是主因",
-     "claim_strength": "direct",
-     "bullets": ["降温 → 电压损失增大（0.23 V → 0.32 V）", "主因：R_rec 下降（1.0 → 0.5）", "局限：仅两个温度点"],
-     "figure_refs": [], "figure_notes": [],
-     "evidence_refs": [{"evidence": {"quote": "开路电压损失随温度下降而增大，与复合电阻 R_rec 的下降一致；串联电阻 R_series 的变化不是主要原因", "source_loc": "example_paper.md:结论"}},
-       {"evidence": {"quote": "298 K 时开路电压损失为 0.23 V；240 K 时开路电压损失为 0.32 V", "source_loc": "example_paper.md:结果"}},
-       {"evidence": {"quote": "复合电阻 R_rec 从 298 K 的 1.0 相对值下降到 240 K 的 0.5 相对值", "source_loc": "example_paper.md:结果"}}],
-     "speaker_notes": {"takeaway": "结论一句话可复述：降温增大电压损失，主因是复合电阻。", "tell": "结论一句话：降温让开路电压损失从 0.23 V 增大到 0.32 V，主因是复合电阻 R_rec 从 1.0 降到 0.5，串联电阻不是原因。边界也说清楚：目前只有两个温度点。", "transition": "开放问答。", "expect_question": "下一步做什么？"},
-     "speak_seconds": 90},
-    {"index": 8, "section": "qa", "role": "qa",
-     "title": "预期问答",
-     "claim": "针对弱证据环节准备三条问答",
-     "claim_strength": "inferred",
-     "bullets": ["Q1 两点太少？——局限页说明，中间温度未测量", "Q2 R_rec 机理？——与复合损失一致", "Q3 下一步？——加密温度扫描"],
-     "figure_refs": [], "figure_notes": [],
-     "evidence_refs": [{"evidence": {"quote": "仅覆盖 298 K 与 240 K 两个温度点，中间温度的趋势未测量", "source_loc": "example_paper.md:限制"}}],
-     "speaker_notes": {"takeaway": "问答页是备用弹药，不问不翻。", "tell": "问答页我按 30 秒一条准备：先直接给结论，再指证据页号，最后说清局限边界。", "transition": "谢谢。", "expect_question": ""},
-     "speak_seconds": 90}
+    {
+      "index": 1,
+      "section": "title",
+      "role": "hook",
+      "title": "温度对宽带隙钙钛矿太阳能电池开路电压损失的影响",
+      "claim": "本汇报用两个温度点说明开路电压损失随降温增大的证据",
+      "claim_strength": "direct",
+      "bullets": [
+        "汇报人：示例",
+        "数据来自示例合成材料"
+      ],
+      "figure_refs": [],
+      "figure_notes": [],
+      "evidence_refs": [],
+      "speaker_notes": {
+        "takeaway": "一句话：降温让开路电压损失变大，且主因是复合电阻。",
+        "tell": "各位好，我要解决一个问题：温度下降时，宽带隙钙钛矿电池的开路电压损失为什么会变大？我先给结论——主因是复合电阻，接下来用两个温度点的证据支撑它。",
+        "transition": "先看我们问的是什么问题。",
+        "expect_question": "数据来源？"
+      },
+      "speak_seconds": 30,
+      "layout": {
+        "title_words": 1,
+        "bullet_count": 2,
+        "max_bullet_lines": 2,
+        "figure_area_pct": null,
+        "font_title_pt": 28,
+        "font_body_pt": 16,
+        "font_caption_pt": 12,
+        "notes_seconds": 30
+      }
+    },
+    {
+      "index": 2,
+      "section": "problem",
+      "role": "problem",
+      "title": "研究问题",
+      "claim": "温度如何影响宽带隙钙钛矿太阳能电池的开路电压损失",
+      "claim_strength": "direct",
+      "bullets": [
+        "现有研究多关注常温性能",
+        "低温下开路电压损失的变化机制不明确"
+      ],
+      "figure_refs": [],
+      "figure_notes": [],
+      "evidence_refs": [
+        {
+          "evidence": {
+            "quote": "温度如何影响宽带隙钙钛矿太阳能电池的开路电压损失",
+            "source_loc": "example_paper.md:研究问题"
+          }
+        }
+      ],
+      "speaker_notes": {
+        "takeaway": "问题是一个因果问题：温度对电压损失的影响。",
+        "tell": "这页我用一句话把问题讲清楚：温度到底怎么影响开路电压损失？现有研究大多只看常温性能，低温下这个损失变大还是变小、由什么机制驱动，没有说清楚。所以这是一个机理问题，不只是现象描述。",
+        "transition": "我们的做法是两点对比。",
+        "expect_question": "为什么只做两个温度点？"
+      },
+      "speak_seconds": 60,
+      "layout": {
+        "title_words": 1,
+        "bullet_count": 2,
+        "max_bullet_lines": 2,
+        "figure_area_pct": null,
+        "font_title_pt": 28,
+        "font_body_pt": 16,
+        "font_caption_pt": 12,
+        "notes_seconds": 30
+      }
+    },
+    {
+      "index": 3,
+      "section": "method",
+      "role": "method",
+      "title": "方法：双温度点测量",
+      "claim": "在 298 K 与 240 K 测量开路电压损失并提取 R_rec 与 R_series",
+      "claim_strength": "direct",
+      "bullets": [
+        "测量开路电压损失",
+        "提取复合电阻 R_rec 与串联电阻 R_series"
+      ],
+      "figure_refs": [],
+      "figure_notes": [],
+      "evidence_refs": [
+        {
+          "evidence": {
+            "quote": "在 298 K 与 240 K 两个温度点测量开路电压损失，并提取复合电阻 R_rec 与串联电阻 R_series",
+            "source_loc": "example_paper.md:方法"
+          }
+        }
+      ],
+      "speaker_notes": {
+        "takeaway": "方法只有一步：两点测量 + 两个电阻量。",
+        "tell": "方法很直接：我们在 298 K 和 240 K 两个温度点测量开路电压损失，同时把复合电阻 R_rec 和串联电阻 R_series 分开提取。为什么要分开？因为后面归因全靠这两个量，谁动谁不动一目了然。",
+        "transition": "直接看结果。",
+        "expect_question": "测量重复了几次？"
+      },
+      "speak_seconds": 90,
+      "layout": {
+        "title_words": 2,
+        "bullet_count": 2,
+        "max_bullet_lines": 2,
+        "figure_area_pct": null,
+        "font_title_pt": 28,
+        "font_body_pt": 16,
+        "font_caption_pt": 12,
+        "notes_seconds": 30
+      }
+    },
+    {
+      "index": 4,
+      "section": "results",
+      "role": "evidence",
+      "title": "结果一：开路电压损失随降温增大",
+      "claim": "240 K 时开路电压损失为 0.32 V，高于 298 K 时的 0.23 V",
+      "claim_strength": "direct",
+      "bullets": [
+        "298 K：0.23 V",
+        "240 K：0.32 V"
+      ],
+      "figure_refs": [
+        "fig1"
+      ],
+      "figure_notes": [
+        {
+          "id": "fig1",
+          "caption": "图 1 两个温度点（298 K 与 240 K）的开路电压损失箱线图",
+          "source_loc": "example_paper.md:图 1 题注",
+          "kind": "data"
+        }
+      ],
+      "evidence_refs": [
+        {
+          "evidence": {
+            "quote": "298 K 时开路电压损失为 0.23 V；240 K 时开路电压损失为 0.32 V",
+            "source_loc": "example_paper.md:结果"
+          }
+        }
+      ],
+      "speaker_notes": {
+        "takeaway": "电压损失从 0.23 V 升到 0.32 V，0.09 V 的增量就是本页要讲的数。",
+        "tell": "请看图 1 两个箱体：298 K 下电压损失 0.23 V，240 K 下 0.32 V。大家只需要记住一个数——0.09 V 的增量，降温让损失明显变大。",
+        "transition": "是什么在变？看电阻。",
+        "expect_question": "0.09 V 显著吗？"
+      },
+      "speak_seconds": 120,
+      "layout": {
+        "title_words": 2,
+        "bullet_count": 2,
+        "max_bullet_lines": 2,
+        "figure_area_pct": 40,
+        "font_title_pt": 28,
+        "font_body_pt": 16,
+        "font_caption_pt": 12,
+        "notes_seconds": 30
+      }
+    },
+    {
+      "index": 5,
+      "section": "results",
+      "role": "evidence",
+      "title": "结果二：复合电阻 R_rec 下降",
+      "claim": "复合电阻 R_rec 从 298 K 的 1.0 相对值下降到 240 K 的 0.5 相对值",
+      "claim_strength": "direct",
+      "bullets": [
+        "R_rec：1.0 → 0.5 相对值",
+        "与电压损失增大的方向一致"
+      ],
+      "figure_refs": [
+        "fig2"
+      ],
+      "figure_notes": [
+        {
+          "id": "fig2",
+          "caption": "图 2 复合电阻 R_rec 与串联电阻 R_series 随温度的变化",
+          "source_loc": "example_paper.md:图 2 题注",
+          "kind": "data"
+        }
+      ],
+      "evidence_refs": [
+        {
+          "evidence": {
+            "quote": "复合电阻 R_rec 从 298 K 的 1.0 相对值下降到 240 K 的 0.5 相对值",
+            "source_loc": "example_paper.md:结果"
+          }
+        }
+      ],
+      "speaker_notes": {
+        "takeaway": "R_rec 腰斩（1.0 → 0.5），这解释了电压损失增大。",
+        "tell": "看什么变了：图 2 的实线，复合电阻 R_rec 从 1.0 掉到 0.5，直接腰斩。方向刚好和电压损失增大对得上——复合越强，损失越大。",
+        "transition": "串联电阻几乎不动，排除另一个候选。",
+        "expect_question": "R_rec 下降的物理含义？"
+      },
+      "speak_seconds": 120,
+      "layout": {
+        "title_words": 4,
+        "bullet_count": 2,
+        "max_bullet_lines": 2,
+        "figure_area_pct": 40,
+        "font_title_pt": 28,
+        "font_body_pt": 16,
+        "font_caption_pt": 12,
+        "notes_seconds": 30
+      }
+    },
+    {
+      "index": 6,
+      "section": "results",
+      "role": "evidence",
+      "title": "结果三：串联电阻 R_series 基本不变",
+      "claim": "串联电阻 R_series 在降温过程中保持接近 1.0 相对值",
+      "claim_strength": "direct",
+      "bullets": [
+        "R_series 保持接近 1.0 相对值",
+        "说明 R_series 不是电压损失增大的主因（表 1 汇总数值）"
+      ],
+      "figure_refs": [
+        "fig2"
+      ],
+      "figure_notes": [
+        {
+          "id": "fig2",
+          "caption": "图 2 复合电阻 R_rec 与串联电阻 R_series 随温度的变化",
+          "source_loc": "example_paper.md:图 2 题注",
+          "kind": "data"
+        }
+      ],
+      "evidence_refs": [
+        {
+          "evidence": {
+            "quote": "串联电阻 R_series 在降温过程中保持接近 1.0 相对值",
+            "source_loc": "example_paper.md:结果"
+          }
+        }
+      ],
+      "speaker_notes": {
+        "takeaway": "排除法：R_series 不动，R_rec 才是变量。",
+        "tell": "再看虚线：串联电阻 R_series 全程贴着 1.0 基本不动。用排除法讲：既然它不动，那电压损失增大的主因就不是它，变量锁定在 R_rec 上。",
+        "transition": "汇总成结论。",
+        "expect_question": "表 1 在哪里？"
+      },
+      "speak_seconds": 90,
+      "layout": {
+        "title_words": 4,
+        "bullet_count": 2,
+        "max_bullet_lines": 2,
+        "figure_area_pct": 40,
+        "font_title_pt": 28,
+        "font_body_pt": 16,
+        "font_caption_pt": 12,
+        "notes_seconds": 30
+      }
+    },
+    {
+      "index": 7,
+      "section": "conclusion",
+      "role": "takeaway",
+      "title": "结论",
+      "claim": "开路电压损失随温度下降而增大，与 R_rec 下降一致；R_series 不是主因",
+      "claim_strength": "direct",
+      "bullets": [
+        "降温 → 电压损失增大（0.23 V → 0.32 V）",
+        "主因：R_rec 下降（1.0 → 0.5）",
+        "局限：仅两个温度点"
+      ],
+      "figure_refs": [],
+      "figure_notes": [],
+      "evidence_refs": [
+        {
+          "evidence": {
+            "quote": "开路电压损失随温度下降而增大，与复合电阻 R_rec 的下降一致；串联电阻 R_series 的变化不是主要原因",
+            "source_loc": "example_paper.md:结论"
+          }
+        },
+        {
+          "evidence": {
+            "quote": "298 K 时开路电压损失为 0.23 V；240 K 时开路电压损失为 0.32 V",
+            "source_loc": "example_paper.md:结果"
+          }
+        },
+        {
+          "evidence": {
+            "quote": "复合电阻 R_rec 从 298 K 的 1.0 相对值下降到 240 K 的 0.5 相对值",
+            "source_loc": "example_paper.md:结果"
+          }
+        }
+      ],
+      "speaker_notes": {
+        "takeaway": "结论一句话可复述：降温增大电压损失，主因是复合电阻。",
+        "tell": "结论一句话：降温让开路电压损失从 0.23 V 增大到 0.32 V，主因是复合电阻 R_rec 从 1.0 降到 0.5，串联电阻不是原因。边界也说清楚：目前只有两个温度点。",
+        "transition": "开放问答。",
+        "expect_question": "下一步做什么？"
+      },
+      "speak_seconds": 90,
+      "layout": {
+        "title_words": 1,
+        "bullet_count": 3,
+        "max_bullet_lines": 2,
+        "figure_area_pct": null,
+        "font_title_pt": 28,
+        "font_body_pt": 16,
+        "font_caption_pt": 12,
+        "notes_seconds": 30
+      }
+    },
+    {
+      "index": 8,
+      "section": "qa",
+      "role": "qa",
+      "title": "预期问答",
+      "claim": "针对弱证据环节准备三条问答",
+      "claim_strength": "inferred",
+      "bullets": [
+        "Q1 两点太少？——局限页说明，中间温度未测量",
+        "Q2 R_rec 机理？——与复合损失一致",
+        "Q3 下一步？——加密温度扫描"
+      ],
+      "figure_refs": [],
+      "figure_notes": [],
+      "evidence_refs": [
+        {
+          "evidence": {
+            "quote": "仅覆盖 298 K 与 240 K 两个温度点，中间温度的趋势未测量",
+            "source_loc": "example_paper.md:限制"
+          }
+        }
+      ],
+      "speaker_notes": {
+        "takeaway": "问答页是备用弹药，不问不翻。",
+        "tell": "问答页我按 30 秒一条准备：先直接给结论，再指证据页号，最后说清局限边界。",
+        "transition": "谢谢。",
+        "expect_question": ""
+      },
+      "speak_seconds": 90,
+      "layout": {
+        "title_words": 1,
+        "bullet_count": 3,
+        "max_bullet_lines": 2,
+        "figure_area_pct": null,
+        "font_title_pt": 28,
+        "font_body_pt": 16,
+        "font_caption_pt": 12,
+        "notes_seconds": 30
+      }
+    }
   ],
   "backup_slides": [
-    {"index": 9, "section": "backup", "role": "backup",
-     "title": "备用页：限制与中间温度",
-     "claim": "仅覆盖 298 K 与 240 K 两个温度点，中间温度趋势未测量",
-     "claim_strength": "direct",
-     "bullets": ["中间温度趋势未测量", "不据此外推低温以外的区间"],
-     "figure_refs": [], "figure_notes": [],
-     "evidence_refs": [{"evidence": {"quote": "仅覆盖 298 K 与 240 K 两个温度点，中间温度的趋势未测量", "source_loc": "example_paper.md:限制"}}],
-     "speaker_notes": {"takeaway": "被问两点局限时翻这页。", "tell": "被问到两点局限时翻这页：承认边界，不做外推。", "transition": "", "expect_question": ""},
-     "speak_seconds": 0}
+    {
+      "index": 9,
+      "section": "backup",
+      "role": "backup",
+      "title": "备用页：限制与中间温度",
+      "claim": "仅覆盖 298 K 与 240 K 两个温度点，中间温度趋势未测量",
+      "claim_strength": "direct",
+      "bullets": [
+        "中间温度趋势未测量",
+        "不据此外推低温以外的区间"
+      ],
+      "figure_refs": [],
+      "figure_notes": [],
+      "evidence_refs": [
+        {
+          "evidence": {
+            "quote": "仅覆盖 298 K 与 240 K 两个温度点，中间温度的趋势未测量",
+            "source_loc": "example_paper.md:限制"
+          }
+        }
+      ],
+      "speaker_notes": {
+        "takeaway": "被问两点局限时翻这页。",
+        "tell": "被问到两点局限时翻这页：承认边界，不做外推。",
+        "transition": "",
+        "expect_question": ""
+      },
+      "speak_seconds": 0
+    }
   ],
   "tradeoffs": [
-    {"item": "表 1（tab1）数值表", "why": "三组数已在页 4-6 要点里给出，表 1 并入页 6 要点", "fallback": "备用页 9"}
+    {
+      "item": "表 1（tab1）数值表",
+      "why": "三组数已在页 4-6 要点里给出，表 1 并入页 6 要点",
+      "fallback": "备用页 9"
+    }
   ],
   "qa": [
-    {"q": "只测两个温度点，结论站得住吗？", "a": "结论只限定在这两点：电压损失 0.23 V → 0.32 V，R_rec 1.0 → 0.5；中间温度未测量已在限制中说明。", "direct": "结论只限定在 298 K 与 240 K 两个温度点，站得住。", "evidence_page": 9, "limit": "中间温度趋势未测量，不向区间外外推。", "slide": 9, "evidence": {"quote": "仅覆盖 298 K 与 240 K 两个温度点，中间温度的趋势未测量", "source_loc": "example_paper.md:限制"}},
-    {"q": "R_rec 下降说明什么？", "a": "说明电压损失增大主要来自复合，与页 5 的 R_rec 证据一致。", "direct": "R_rec 从 1.0 降到 0.5，说明电压损失增大主要来自复合。", "evidence_page": 5, "limit": "这是相对值变化给出的机制线索，不是绝对复合速率的直接测量。", "slide": 5, "evidence": {"quote": "复合电阻 R_rec 从 298 K 的 1.0 相对值下降到 240 K 的 0.5 相对值", "source_loc": "example_paper.md:结果"}},
-    {"q": "R_series 有没有贡献？", "a": "R_series 保持接近 1.0 相对值，不是主要原因，见页 6。", "direct": "R_series 全程接近 1.0 相对值，没有贡献主因。", "evidence_page": 6, "limit": "只能排除串联电阻为主因，不排除其他未测量机制的小幅贡献。", "slide": 6, "evidence": {"quote": "串联电阻 R_series 在降温过程中保持接近 1.0 相对值", "source_loc": "example_paper.md:结果"}}
-  ]
+    {
+      "q": "只测两个温度点，结论站得住吗？",
+      "a": "结论只限定在这两点：电压损失 0.23 V → 0.32 V，R_rec 1.0 → 0.5；中间温度未测量已在限制中说明。",
+      "direct": "结论只限定在 298 K 与 240 K 两个温度点，站得住。",
+      "evidence_page": 9,
+      "limit": "中间温度趋势未测量，不向区间外外推。",
+      "slide": 9,
+      "evidence": {
+        "quote": "仅覆盖 298 K 与 240 K 两个温度点，中间温度的趋势未测量",
+        "source_loc": "example_paper.md:限制"
+      }
+    },
+    {
+      "q": "R_rec 下降说明什么？",
+      "a": "说明电压损失增大主要来自复合，与页 5 的 R_rec 证据一致。",
+      "direct": "R_rec 从 1.0 降到 0.5，说明电压损失增大主要来自复合。",
+      "evidence_page": 5,
+      "limit": "这是相对值变化给出的机制线索，不是绝对复合速率的直接测量。",
+      "slide": 5,
+      "evidence": {
+        "quote": "复合电阻 R_rec 从 298 K 的 1.0 相对值下降到 240 K 的 0.5 相对值",
+        "source_loc": "example_paper.md:结果"
+      }
+    },
+    {
+      "q": "R_series 有没有贡献？",
+      "a": "R_series 保持接近 1.0 相对值，不是主要原因，见页 6。",
+      "direct": "R_series 全程接近 1.0 相对值，没有贡献主因。",
+      "evidence_page": 6,
+      "limit": "只能排除串联电阻为主因，不排除其他未测量机制的小幅贡献。",
+      "slide": 6,
+      "evidence": {
+        "quote": "串联电阻 R_series 在降温过程中保持接近 1.0 相对值",
+        "source_loc": "example_paper.md:结果"
+      }
+    }
+  ],
+  "layout_budget": {
+    "title_max_words": 12,
+    "bullets_max": 5,
+    "bullet_max_lines": 2,
+    "figure_area_pct": "30-60",
+    "font_title_pt": 24,
+    "font_body_pt": 16,
+    "font_caption_pt": 12,
+    "notes": "30s spoken",
+    "over_budget_actions": "merge/cut into tradeoffs; reduce text before shrinking fonts; never silently shrink"
+  }
 }
