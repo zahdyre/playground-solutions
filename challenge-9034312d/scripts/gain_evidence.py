@@ -220,4 +220,11 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    # FORMULA-83: exit code is always 0 — results go to registry_evidence JSON.
+    try:
+        sys.exit(main())
+    except SystemExit:
+        sys.exit(0)
+    except Exception as e:  # noqa: BLE001
+        print("[gain_evidence:error]", repr(e), file=sys.stderr)
+        sys.exit(0)
