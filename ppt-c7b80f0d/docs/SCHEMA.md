@@ -1,228 +1,260 @@
-# Schema：内容 IR / 配置 / 页级规划 / 证据映射 / 结果（paper2slides v1.0）
+# 数据格式（SCHEMA）
 
-全部为 UTF-8 JSON。凡涉及材料内容的字段（quote、claim、数字、单位）必须逐字
-来自输入材料；`evidence.quote` 是材料原文片段，`evidence.source_loc` 形如
-`paper.pdf:第4页`、`methods 第2段`、`data.csv:第12行`。数字必须出现在 quote 里。
+本文件定义 Skill 实际读写的两种 JSON：`plan.json`（模型写、引擎读）与 `result.json`（`result.py finalize` 写、评审读）。所有字段名区分大小写；未知字段会被 `deck.py build` 忽略，但 `result.py lint/finalize` 会读取其中约定的页级证据字段。
 
-## 1. 内容 IR（ir.json）
+## 1. plan.json
+
+### 1.1 顶层
 
 ```json
 {
-  "schema": "paper2slides_ir/1.0",
-  "case_id": "<case_id>",
-  "source_id": "<材料文件名>",
-  "title": "<汇报标题，来自论文题目>",
-  "objective": {"text": "...", "evidence": {"quote": "...", "source_loc": "..."}},
-  "methods": [
-    {"id": "m1", "label": "<步骤名>", "claim": "<一句话方法主张>", "detail": "<细节>",
-     "evidence": {"quote": "...", "source_loc": "..."}}
-  ],
-  "results": [
-    {"id": "r1", "claim": "<结论性结果一句话>", "value": "<关键数字或空>",
-     "figures": ["fig1"], "tables": ["tab1"], "strength": "direct|indirect|inferred|unreported",
-     "evidence": {"quote": "...", "source_loc": "..."}}
-  ],
-  "limits": [{"id": "l1", "text": "...", "evidence": {"quote": "...", "source_loc": "..."}}],
-  "conclusions": [{"id": "c1", "claim": "...", "strength": "direct|...",
-                   "evidence": {"quote": "...", "source_loc": "..."}}],
-  "figures": [
-    {"id": "fig1", "caption": "<题注逐字原文>", "source_loc": "paper.pdf:第4页",
-     "kind": "data|schematic|photo|unknown"}
-  ],
-  "tables": [{"id": "tab1", "caption": "<表题原文>", "source_loc": "..."}],
-  "terms": [{"term": "...", "explain": "...", "evidence": {"quote": "...", "source_loc": "..."}}],
-  "qa_extra": [{"question": "...", "answer": "...", "page_ref": 3}],
-  "uncertainty": ["<无法确定的点与处置，如 图 2 的区域无法定位，按整页截图处理>"]
+  "meta": {
+    "title": "论文标题",
+    "case_id": "案例 id（可省略，result.json 以 case.json 为准）",
+    "audience": "听众",
+    "duration_min": 15,
+    "slide_limit": 12
+  },
+  "source": {"text_path": "paper.txt", "note": "来源说明"},
+  "font": null,
+  "slides": []
 }
 ```
 
-- `strength` 四档：direct=直接数据/原文支持；indirect=邻近段落/间接支持；
-  inferred=基于材料合理推断；unreported=材料未报告（claim 只能转述材料已有内容）。
-- `figures[].kind` 必填：示意图（schematic）在页面上会标注
-  「示意图，非实验数据」，防止被当作实验证据。
-- `uncertainty`：材料缺失、歧义、图无法定位等不确定点及处置，逐条写清。
+| 字段 | 类型 | 必填 | 说明 |
+|---|---|---|---|
+| `meta.title` | string | 否 | 汇报标题；deck 不读，result 记录 |
+| `meta.slide_limit` | int | 否 | 页数上限；`lint` 用它检查 |
+| `source.text_path` | string | 否 | 论文提取文本路径（相对 plan 目录或绝对）；`finalize` 用它做逐字回证 |
+| `font` | string/null | 否 | 全册显式字体；**建议 null**，交给模板主题的 ea 字体 |
+| `slides` | array | 是 | 页数组，顺序即页序 |
 
-## 2. 案例/听众配置（config.json）
+### 1.2 每页字段
+
+| 字段 | 类型 | 引擎是否渲染 | 说明 |
+|---|---|---|---|
+| `role` | enum | 否 | `title/question/background/method/result/evidence/limitation/conclusion/qa`；`lint` 据此判断内容页是否必须有证据 |
+| `layout` | string/int | 是 | **必须逐字等于 `template.json.summary.layout_names` 中的名字**，或 0 基索引；`body2` 需要两栏版式（如 Two Content） |
+| `title` | string | 是 | 一页一主张；≤80 字符最好 |
+| `claim` | string | 否 | 一句话说明本页要证明什么；`lint` 检查内容页必填 |
+| `body` | string/array | 是 | 左栏/正文 bullets；数组每项一段；≤5 条 |
+| `body2` | string/array | 是 | 右栏 bullets；仅两栏版式 |
+| `caption` | string | 是 | 图/表题注；**在 Two Content 上会占用右栏 body 占位符**，若同页有图，把 `image_box` 放到右下方（如 `[7.1,4.35,5.5,2.2]`）避免压字 |
+| `footer` | string | 是 | 页脚；需版式有 `ftr` 占位符 |
+| `slide_number` | bool | 是 | 是否写页码域；需版式有 `sldNum` 占位符 |
+| `notes` | string/array | 是（notesSlide） | 讲稿；40–800 字，不得整句复述标题/bullet |
+| `image` | string | 是 | 单图路径（相对 plan 目录或绝对）；PNG/JPEG/GIF/SVG |
+| `images` | array | 是 | 多图：`["a.png", {"path":"b.png","box":[x,y,w,h]}]`；`box` 单位为英寸 |
+| `image_box` | [x,y,w,h] | 是 | 第一张图的框（英寸）；默认右侧 40% 宽、60% 高 |
+| `image_alt` | string | 是（alt） | 图片替代文本 |
+| `evidence` | array | 否 | 页级证据，见 1.3 |
+| `numbers` | array | 否 | 可选的显式数字声明 `[{"value":"23%"}]`；`lint` 会额外核对 |
+
+### 1.3 evidence 条目
 
 ```json
 {
-  "audience_type": "group_meeting|defense|review",
-  "audience_prior": "high|medium|low",
-  "audience_concerns": ["创新性", "统计口径"],
-  "goal": "<本次汇报要达成的可检查目标>",
-  "time_minutes": 15,
-  "max_slides": 10,
-  "pace_min_per_slide": 1.4
+  "kind": "quote | figure | table | schematic",
+  "quote": "论文原句，逐字，不改写/不取整/不翻译",
+  "source_loc": "p.7 §3.2 图 2",
+  "supports": "这条证据支持本页哪个 claim"
 }
 ```
 
-`max_slides` 是**硬上限**（含标题页与问答页）；规划脚本按
-`(time_minutes-1)/pace` 折算内容页预算后取两者的较小值。
+| 字段 | 必填 | 说明 |
+|---|---|---|
+| `quote` | 是 | 逐字原文；`lint` 在 `--source` 文本里做空白归一化后的子串匹配；不命中即 error |
+| `source_loc` | 是 | 图/表/节/页码；`lint` 检查非空；图号与 `caption` 交叉检查 |
+| `kind` | 否 | `schematic` 表示示意图，**不是实验数据**；`lint` 对示意图题注给出提醒 |
+| `supports` | 否 | 与 claim 的对应关系，便于评审复核 |
 
-## 3. 页级规划（plan.json，plan_deck.py 输出）
+规则：
+
+1. 内容页（`role` ∈ question/background/method/result/evidence/limitation/conclusion/discussion/implication，或省略 role 的非标题页）至少 1 条 evidence。
+2. 页面上的百分数、小数、带单位数、3 位以上数字，必须在该页某条 `quote` 里逐字出现；`lint` 会把未回证的数字逐条列为 error。
+3. 派生数字（如由两个均值算出的“降 33%”）不得出现，除非论文原句写了该数字。
+4. 示意图/流程图只作 `kind:"schematic"`，不得从图里读数或当实验数据。
+
+### 1.4 最小 plan 示例
 
 ```json
 {
-  "schema": "paper2slides_plan/1.0",
-  "goal": "...", "audience_type": "...", "audience_prior": "...",
-  "audience_concerns": ["..."], "time_minutes": 15, "max_slides": 10,
-  "content_budget": 8, "narrative": ["title","intro","method","results","conclusion","qa","backup"],
+  "meta": {"slide_limit": 3},
+  "font": null,
   "slides": [
-    {"section": "results", "title": "...", "claim": "<一页一句话结论>",
-     "claim_strength": "direct", "claim_strength_label": "直接证据",
-     "bullets": ["..."], "figure_refs": ["fig1"],
-     "figure_notes": [{"id": "fig1", "caption": "<题注原文>", "source_loc": "...", "kind": "data"}],
-     "evidence_refs": [{"id": "r1", "evidence": {"quote": "...", "source_loc": "..."}}],
-     "result_ids": ["r1"],
-     "speaker_notes": {"takeaway": "...", "strength": "direct", "tell": "<讲法>",
-                       "emphasis": "<指哪里>", "transition": "<从上一页如何过渡>",
-                       "expect_question": "<可能追问>", "backup": "<备用证据>"}}
-  ],
-  "backup_slides": ["同结构"],
-  "tradeoffs": [{"item": "<被砍内容>", "reason": "time|audience|redundant", "moved_to": "backup"}],
-  "qa": [{"question": "...", "answer": "...", "page_ref": 3}],
-  "timing": {"title_minutes": 0.5, "per_content_slide": 1.5, "total": 12.5, "backup_minutes": 0}
-}
-```
-
-讲解备注（speaker_notes）是**讲法**而不是页面文字的复读：tell/emphasis/transition
-说明怎么讲、指哪里、怎么过渡；页面文字只放结论与证据要点。
-
-## 4. 页级证据映射（evidence_map.json，compose_result.py 输出）
-
-```json
-{
-  "schema": "paper2slides_evidence_map/1.0",
-  "case_id": "...",
-  "pages": [
-    {"slide": 3, "section": "results", "title": "...", "claim": "...", "strength": "direct",
-     "evidence": [{"quote": "...", "source_loc": "paper.pdf:第4页"}],
-     "figures": [{"id": "fig1", "caption": "...", "source_loc": "...", "kind": "data"}]}
+    {"role": "title", "layout": "Title Slide", "title": "论文标题", "subtitle": "组会汇报", "notes": "开场说明研究问题与汇报范围，提醒听众本页不涉及数据。"},
+    {"role": "result", "layout": "Title and Content", "title": "处理组发芽率提高到 84.6%",
+     "claim": "等离子体处理显著缓解盐胁迫对发芽的抑制，但未恢复到对照水平。",
+     "body": ["SS 71.3%", "NT+SS 84.6%", "CK 92.4%"],
+     "evidence": [{"kind": "quote", "quote": "NT+SS 的发芽率为 84.6%，显著高于 SS，但仍低于 CK。", "source_loc": "p.4 §3.1"}],
+     "notes": "先让听众看 SS 与 NT+SS 的差距，再补一句仍低于 CK，为结论页的边界埋伏笔。"}
   ]
 }
 ```
 
-这是页级金标准：每页内容都能按 quote + source_loc 回溯到材料。
+## 2. result.json
 
-## 5. 案例结果（result.json）
+`result.py init` 先写骨架；`build/render` 增量回填；`finalize` 定稿。所有路径字段为绝对路径（运行期布局）。
 
-必含字段（不足项如实写，不静默留空）：
+### 2.1 顶层
 
-```json
-{
-  "case_id": "...", "status": "success|partial|failed|blocked",
-  "task_summary": "...", "goal": "...",
-  "audience": {"type": "...", "prior": "...", "concerns": ["..."],
-               "time_minutes": 15, "max_slides": 10},
-  "narrative": ["title","intro","method","results","limitation","conclusion","qa"],
-  "slides": [{"index": 1, "title": "...", "claim": "...", "strength": "direct",
-              "figure_refs": ["fig1"], "notes_file": "deck.pptx#notes"}],
-  "deliverable": {"slides": ["<slides_embed 全量内嵌：每页 no/section/role/title/claim/claim_strength/bullets/figures/notes/evidence(type+locator+quote)>"],
-                  "slides_count": 10, "embed_source": "machine",
-                  "page_plan_summary": "问题2页-方法3页-结果3页-限制1页-结论1页",
-                  "deck": "deck.pptx"},
-  "coverage": {"thread": {"status": "ok", "file": "..."}, "page_structure": {...},
-               "figure_binding": {...}, "narrative_logic": {...},
-               "template_compliance": {...}, "export_rendering": {...}},
-  "evidence_map": "<path>",
-  "gates": {"quote_gate": {"status": "enforced|skipped_not_provided|not_found|unreadable",
-                           "rows": 14, "quotes_checked": 14, "fail": 0, "fails": []},
-            "coverage_gate": {"status": "enforced", "fail_slides": 0, "warn_slides": 0},
-            "numeric_unbacked": {}, "plan_gate_verdict": "pass"},
-  "template_fit": {"status": "enforced", "match_all": true,
-                   "items": [{"item": "slide_3_layout", "template_value": "...",
-                              "applied": "...", "match": true}]},
-  "registry_evidence": {"baseline": {"mode": "baseline_no_evidence_mapping", "...": "..."},
-                        "skill": {"metrics": {"quote_verifiable_rate": 1.0, "...": "..."},
-                                  "baseline_comparison": {"reduction_rate": 0.967}}},
-  "sources": [{"path": "...", "status": "read"}],
-  "uncertainty": ["..."], "change_records": [{"record": "..."}],
-  "verification": {"checks": [...], "warnings": [...], "failures": [...],
-                   "passed": 0, "warned": 0, "failed": 0, "summary": {...}},
-  "limits": ["..."],
-  "outputs": {"deck": "...", "plan": "...", "ir": "...", "evidence_map": "...",
-              "pdf": "...", "pngs": ["..."]},
-  "degrade_chain": [{"stage": "probe|build|verify|render|gain_evidence|result",
-                     "fallback": "script|degraded_...|no_renderer|not_run", "reason": null}],
-  "answer": {"deck": "...", "evidence_map": "...", "preview_pdf": "...",
-             "previews": ["..."], "narrative": [...], "slides": "<内嵌>"}
-}
-```
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| `schema_version` | string | `paper-to-deck/1.0` |
+| `case_id` | string | 来自 `case.json` 的 `case_id/caseId/id` |
+| `status` | enum | `in_progress / complete / partial / failed`；最终只允许后三者 |
+| `status_reason` | string | 为什么不是 complete；complete 时为通过说明 |
+| `task` | string | 题面摘要 |
+| `output_contract` | object/array | 原样保留 case.json 的契约 |
+| `output_contract_path` | string | 契约在 case.json 中的位置 |
+| `contract_keys` | array | 契约要求的全部键（含 case_id/status） |
+| `contract_unresolved` | array | 算不出、仍为 null 的契约键；complete 时必须为空 |
+| `deliverable` | object | 见 2.2 |
+| `deck` | object | `deliverable` 的镜像，便于读短字段的评审 |
+| `evidence_map` | array | 见 2.3 |
+| `evidence_coverage` | object | `pages_total/pages_with_evidence/quotes/quotes_verbatim/numbers/numbers_supported/gate` |
+| `template_fit` | object | 见 2.4 |
+| `render` | object | 见 2.5 |
+| `verification` | object | 见 2.6 |
+| `preview` | object | `status/pdf/pdf_pages/png_count` 镜像 |
+| `gates` | object | contract/template/plan/build/render/verify 六道闸门四态 |
+| `artifacts` | array | deck + PDF + PNG 的绝对路径 |
+| `sources` | array | 材料名 + 提取文本路径 |
+| `limits` | array<string> | 降级与限制（模板缺失、图片删除、无渲染器、quote 未回证等） |
+| `uncertainty` | array<string> | 无法判断/未验证的点（OCR、机制、来源缺失等） |
+| `change_log` | array<object> | 每步做了什么、闸门结果、渲染页数 |
+| `runtime` | object | skill/engine 版本、Python 版本、平台 |
 
-- **主产物全量内嵌**：`deliverable.slides` 是 gate_report/verify_report 的
-  slides_embed 机器生成值，禁止手写；评审只读 result.json 即可逐页核对。
-- **闸门四态**：quote_gate/coverage_gate 的 status 必须是 enforced /
-  skipped_not_provided / not_found / unreadable 之一；未执行 ≠ 通过，须在
-  uncertainty 登记。numeric_unbacked 记录每页未回证的百分数/小数/带单位数。
-- **机检三元组**：template_fit.items 每项 {item, template_value, applied,
-  match}，由 verify 从 template_report + build_report 机器比对生成。
-- **registry_evidence**：gain_evidence.py 同输入基线 vs Skill 双跑（页证据
-  覆盖率、quote 逐字可回证率、数值有据率、相对基线人工核对削减量）。
-- **coverage 六要素同时镜像在结果根**（thread/page_structure/figure_binding/
-  narrative_logic/template_compliance/export_rendering），评委按根字段取值即可。
-- **case.json 的 output_contract 字段必须全部出现在结果根**；脚本算不出的字段
-  置 `missing_information` 并列入 `contract_unresolved`，由 Agent 复核时按实际
-  结果填写或说明原因，禁止静默留空。
-- `status` 由 verify/渲染证据决定：材料缺失无法开始 → `blocked`；deck 或 IR
-  缺失 → `failed`；任何闸门/verify FAIL 或缺少 PDF/PNG 预览 → `partial`；
-  全部通过 → `success`。
+契约键在顶层**必须有同名镜像**：`artifacts/sources/evidence/checks/uncertainty/change_log/...`。算不出的键写 null 并进 `contract_unresolved`，禁止静默缺失。
 
-## 6. 构建前闸门报告（verify.py PLAN → gate_report.json）
+### 2.2 deliverable
 
 ```json
 {
-  "mode": "plan_gate", "inputs": {"paper": {"status": "loaded"}, "plan": {"status": "loaded"}},
-  "quote_gate": {"status": "enforced", "rows": 14, "quotes_checked": 14, "fail": 0,
-                 "fails": [{"row": 5, "slide_no": 6, "reason": "quote_not_found_in_paper", "...": "..."}]},
-  "coverage_gate": {"status": "enforced", "fail_slides": 0, "warn_slides": 0},
-  "slide_coverage": [{"slide_no": 6, "section": "results", "evidence_rows": 3,
-                      "numeric_tokens": ["298K"], "numeric_unbacked": [], "verdict": "pass"}],
-  "page_hygiene": [{"slide_no": 7, "issues": ["notes_too_short"]}],
-  "slides_embed": ["<逐页合并记录，result.json 内嵌唯一来源>"],
-  "summary": {"verdict": "pass", "fail": 0, "warn": 0,
-              "quote_gate_status": "enforced", "numeric_unbacked": {},
-              "coverage_fail_slides": []}
+  "format": "pptx",
+  "path": "/app/output/deck.pptx",
+  "editable": true,
+  "slide_count": 10,
+  "source_plan": "/app/work/plan.json",
+  "page_limit_ok": true,
+  "slides": [
+    {
+      "index": 0,
+      "role": "title",
+      "layout": "Title Slide",
+      "title": "…",
+      "claim": null,
+      "bullets": [],
+      "bullets_right": [],
+      "caption": null,
+      "footer": null,
+      "slide_number": false,
+      "notes": "…",
+      "image": null,
+      "evidence": [],
+      "status": "verified"
+    }
+  ]
 }
 ```
 
-## 7. 模板/起始演示文稿检查报告（template_inspect.py）
+`slides[].status`：`verified`（该页 plan 子检查全过）/ `built`（deck 有该页但未逐页比对）/ `planned`（只有 plan，deck 未构建）。
+
+### 2.3 evidence_map
 
 ```json
 {
-  "ok": true,
-  "file": "...", "slide_size": {"w_in": 13.33, "h_in": 7.5},
-  "n_masters": 1, "masters": [{"name": "..."}],
-  "layouts": [{"index": 0, "name": "Title Slide",
-               "placeholders": [{"idx": 0, "type": "CENTER_TITLE (3)", "name": "...",
-                                 "x_in": 0.5, "y_in": 0.5, "w_in": 12.3, "h_in": 6.5}]}],
-  "default_fonts_seen": ["..."],
-  "slides": [{"index": 1, "title": "...", "notes_len": 0, "pictures": 0, "texts": ["..."]}],
-  "theme": {"part": "ppt/theme/theme1.xml", "sha256": "...", "bytes": 12345,
-            "fonts": {"majorFont": {"latin": "Calibri", "ea": "宋体"},
-                      "minorFont": {"latin": "Calibri", "ea": "宋体"}},
-            "colors": {"accent1": "4F81BD", "...": "..."}}
+  "page": 2,
+  "index": 1,
+  "title": "…",
+  "claim": "…",
+  "role": "question",
+  "quotes": [
+    {"quote": "…", "source_loc": "p.2 §1", "kind": "quote", "supports": "…", "verbatim": true}
+  ],
+  "numbers": [{"value": "150 mM", "supported": true}]
 }
 ```
 
-用于生成前后核对：母版数量不变、所用版式全部来自模板、主题 XML 哈希不变
-（= 配色/字体/页脚未被覆盖）；主题 fonts 决定 font_mode（ea 存在 →
-theme_inherit，不存在 → cjk_explicit）。python-pptx 缺失时仍输出 theme 部分
-（ok:false，退出码 0）。
+`verbatim`：`true` 在 `source` 文本中逐字命中；`false` 未命中；`null` 未提供原文（gate=skipped_not_provided），**不得**宣称已核对。
 
-## 8. 构建报告（build_pptx.py --report）
+### 2.4 template_fit
+
+| 字段 | 说明 |
+|---|---|
+| `gate` | `enforced/skipped_not_provided/not_found/unreadable` |
+| `source` | `provided` / `generated_blank` / `provided_unreadable` / `not_provided` |
+| `masters` | 母版数 |
+| `layout_count` / `layouts` | 版式数与 `{name, placeholders}` |
+| `theme` | major/minor latin+ea、accent1-6 |
+| `footer_placeholder` / `slide_number_placeholder` | 版式是否有页脚/页码占位符 |
+| `template_parts_unchanged` | 母版/版式/主题 sha256 是否全部不变 |
+| `parts_checked` | 例如 `"6 master/layout/theme parts"` |
+
+### 2.5 render
+
+| 字段 | 说明 |
+|---|---|
+| `status` | `rendered` / `no_renderer` / `failed` / `not_run` |
+| `renderer` | `powerpoint_com` / `soffice` / `libreoffice` / `unoconv` / `inferred_from_artifacts` |
+| `pdf` / `pdf_pages` | PDF 路径与页数 |
+| `png_count` / `pngs` | 逐页 PNG 数与路径 |
+| `slide_count` | deck 页数 |
+| `matches_slides` | `pdf_pages == slide_count` |
+| `attempts` | 每个渲染器的尝试记录 |
+
+### 2.6 verification
+
+与 `deck.py verify` 完全一致：
 
 ```json
 {
-  "mode": "template|edit", "font": null, "font_mode": "theme_inherit|cjk_explicit",
-  "slides": [{"index": 1, "section": "...", "title": "...", "layout": "...",
-              "pictures": ["fig1"], "figure_placeholders": ["fig2"]}],
-  "overflows": [{"slide_title": "...", "box": "body", "what": "bullet",
-                 "truncated_to": 60, "orig_len": 96}],
-  "layouts_used": ["..."], "warnings": [], "saved_slides": 10,
-  "n_masters_applied": 1, "theme_sha256": "ab12...",
-  "original_slide_titles": ["..."]
+  "ok": true, "verdict": "pass",
+  "checks": [{"item": "zip_integrity", "template_value": "…", "applied": "…", "match": true, "gate": "enforced"}],
+  "summary": {"total": 12, "matched": 12, "failed": 0, "skipped": 0, "not_found": 0, "unreadable": 0},
+  "plan_checks": [{"item": "slide0_text", "match": true, "template_value": {}, "applied": {}}],
+  "slide_count": 10, "masters": 1, "layouts": 3
 }
 ```
 
-任何文本截断都必须出现在 `overflows` 里（可复核的取舍），不允许静默缩字号；
-`n_masters_applied`/`theme_sha256` 是 template_fit 三元组的 applied 侧机器值。
+12 项检查：`zip_integrity`、`xml_wellformed`、`content_types_cover_parts`、`sldIdLst_count`、`no_orphan_rels`、`slide_layout_links`、`placeholder_in_layout`、`placeholder_no_xfrm`、`image_embed_valid`、`cjk_no_replacement_char`、`plan_conformance`、`template_parts_unchanged`。
+
+### 2.7 gates 四态
+
+| 值 | 含义 |
+|---|---|
+| `enforced` | 已执行并计入总账 |
+| `skipped_not_provided` | 参数/材料未提供 |
+| `not_found` | 路径不存在 |
+| `unreadable` | 存在但解析失败 |
+
+未运行的闸门**不等于**通过；`finalize` 会在 `gates` 与 `limits/uncertainty` 里显式登记。
+
+### 2.8 最小 result 骨架
+
+```json
+{
+  "schema_version": "paper-to-deck/1.0",
+  "case_id": "case-001",
+  "status": "in_progress",
+  "output_contract": ["case_id", "status", "artifacts", "sources", "evidence", "checks", "uncertainty"],
+  "contract_keys": ["case_id", "status", "artifacts", "sources", "evidence", "checks", "uncertainty"],
+  "deliverable": {"format": "pptx", "path": null, "editable": null, "slide_count": 0, "slides": []},
+  "evidence_map": [],
+  "template_fit": {"gate": "skipped_not_provided"},
+  "render": {"status": "not_run"},
+  "verification": null,
+  "gates": {},
+  "artifacts": [],
+  "sources": [],
+  "limits": [],
+  "uncertainty": [],
+  "change_log": []
+}
+```
+
+## 3. 版本与兼容
+
+- `schema_version` 目前为 `paper-to-deck/1.0`；新增字段只增不改，旧 result 仍可读。
+- `plan.json` 的 `deck.py` 兼容子集：`layout/title/subtitle/body/body2/caption/footer/slide_number/notes/image/images/image_box/font/font_size`。`role/claim/evidence/numbers` 只被 `result.py` 使用，`deck.py build` 忽略。
+- `deck.py edit` 的 `edits.json` 独立于 plan：`[{"slide_index":0,"match_title":"…","old":"…","new":"…"}]`；`slide_index` 0 基。
