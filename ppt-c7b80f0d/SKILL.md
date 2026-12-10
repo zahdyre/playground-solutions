@@ -8,7 +8,7 @@ version: 1.0.0
 
 先逐条读 `/input/case.json` 与 `task.md` 的 `output_contract`，抠出**确切文件名、字段名、页数上限、模板/起始 deck 路径**，再读全部材料；不要凭文件名或领域标签猜内容。
 
-本 Skill 的可评主体是 `/app/output/result.json` 里**全量内嵌的 slides**（每页 title/claim/bullets/notes/evidence），配套 `/app/output/deck.pptx`（可编辑）与 `preview/`（PDF/PNG）。所有脚本只依赖 Python 标准库；**不要 pip install，不要 import python-pptx**。
+本 Skill 的可评主体是 `/app/output/result.json` 里**全量内嵌的 slides**（每页 title/claim/bullets/notes/evidence），配套 `/app/output/deck.pptx`（可编辑）与 `preview/`（PDF/PNG）。所有脚本只依赖 Python 标准库；**不要 pip install，不要 import python-pptx**。评测容器的约束、纯标准库做法与能力边界见 `docs/WHY_STDLIB.md`，实测证据见 `docs/EVIDENCE.md`。
 
 ## 0. 硬性规则（违反任一条即视为不合格）
 
