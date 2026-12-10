@@ -99,6 +99,10 @@ python3 scripts/gain_evidence.py --result /app/output/result.json \
    元素清单与文字逐字可复核。
 6. **结果可核验**：数字逐字回证（numeric_unbacked）、关系方向表逐条回证（RT）、
    增益双跑机器数字（registry_evidence.reduction）——全部内嵌 result.json。
+7. **生物图规范卡 + 三步自查**（SKILL.md R8 / docs/CHECKLIST.md F 节）：画图前
+   照卡（基因/mRNA 斜体、蛋白正体；箭头只在有实验证据的因果上使用；抑制=⊣；
+   区室封闭曲线；图例不遮通路；字号梯度），交付前做三步自查（每个箭头有证据/
+   每个文字可回源/图例双向一致）；正/反例对照见 example 示例 4/5。
 
 ## 限制（已知边界）
 
