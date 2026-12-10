@@ -3,173 +3,803 @@
   "status": "partial",
   "mode": "edit",
   "goal": "把示例合成材料组织成 12 分钟组会汇报，原位改写给定的起始演示文稿，保留证据映射",
-  "audience": {"type": "group_meeting", "time_minutes": 12, "max_slides": 10},
+  "audience": {
+    "type": "group_meeting",
+    "time_minutes": 12,
+    "max_slides": 10
+  },
   "narrative": "用 298 K 与 240 K 两个温度点证明开路电压损失随降温增大（0.23 V→0.32 V），主因是复合电阻 R_rec 下降（1.0→0.5），串联电阻不是主因",
   "result_write_log": [
-    {"step": "init_skeleton", "ts": "2026-12-10T10:00:00", "keys": ["case_id", "status", "deck", "evidence_map", "preview_pdf", "preview_png", "slides", "coverage", "change_records"]},
-    {"step": "after_ir", "ts": "2026-12-10T10:02:00", "keys": ["case_id", "status"]},
-    {"step": "after_plan_gate1", "ts": "2026-12-10T10:05:00", "keys": ["case_id", "status", "numeric_unbacked"]},
-    {"step": "after_build", "ts": "2026-12-10T10:08:00", "keys": ["case_id", "status", "change_records"]},
-    {"step": "after_render", "ts": "2026-12-10T10:09:00", "keys": ["case_id", "status", "limits"]},
-    {"step": "final", "ts": "2026-12-10T10:11:00", "keys": ["case_id", "status", "machine_checks", "gates", "registry_evidence"]}
+    {
+      "step": "init_skeleton",
+      "ts": "2026-12-10T10:00:00",
+      "keys": [
+        "case_id",
+        "status",
+        "deck",
+        "evidence_map",
+        "preview_pdf",
+        "preview_png",
+        "slides",
+        "coverage",
+        "change_records"
+      ]
+    },
+    {
+      "step": "after_ir",
+      "ts": "2026-12-10T10:02:00",
+      "keys": [
+        "case_id",
+        "status"
+      ]
+    },
+    {
+      "step": "after_plan_gate1",
+      "ts": "2026-12-10T10:05:00",
+      "keys": [
+        "case_id",
+        "status",
+        "numeric_unbacked"
+      ]
+    },
+    {
+      "step": "after_build",
+      "ts": "2026-12-10T10:08:00",
+      "keys": [
+        "case_id",
+        "status",
+        "change_records"
+      ]
+    },
+    {
+      "step": "after_render",
+      "ts": "2026-12-10T10:09:00",
+      "keys": [
+        "case_id",
+        "status",
+        "limits"
+      ]
+    },
+    {
+      "step": "final",
+      "ts": "2026-12-10T10:11:00",
+      "keys": [
+        "case_id",
+        "status",
+        "machine_checks",
+        "gates",
+        "registry_evidence"
+      ]
+    },
+    {
+      "step": "verify_embed",
+      "ts": "2026-12-10T00:00:00",
+      "keys": [
+        "machine_checks",
+        "gates",
+        "verification"
+      ]
+    }
   ],
   "slides": [
-    {"index": 1, "title": "温度对宽带隙钙钛矿太阳能电池开路电压损失的影响", "claim": "本汇报用两个温度点说明开路电压损失随降温增大的证据", "role": "hook", "strength": "direct",
-     "bullets": ["汇报人：示例", "数据来自示例合成材料"],
-     "notes": {"takeaway": "一句话：降温让开路电压损失变大，且主因是复合电阻。", "tell": "各位好，我要解决一个问题：温度下降时，宽带隙钙钛矿电池的开路电压损失为什么会变大？我先给结论——主因是复合电阻，接下来用两个温度点的证据支撑它。", "transition": "先看我们问的是什么问题。"},
-     "figures": [], "evidence": [], "speak_seconds": 30},
-    {"index": 2, "title": "研究问题", "claim": "温度如何影响宽带隙钙钛矿太阳能电池的开路电压损失", "role": "problem", "strength": "direct",
-     "bullets": ["现有研究多关注常温性能", "低温下开路电压损失的变化机制不明确"],
-     "notes": {"takeaway": "问题是一个因果问题：温度对电压损失的影响。", "tell": "这页我用一句话把问题讲清楚：温度到底怎么影响开路电压损失？现有研究大多只看常温性能，低温下这个损失变大还是变小、由什么机制驱动，没有说清楚。所以这是一个机理问题，不只是现象描述。", "transition": "我们的做法是两点对比。"},
-     "figures": [],
-     "evidence": [{"quote": "温度如何影响宽带隙钙钛矿太阳能电池的开路电压损失", "source_loc": "example_paper.md:研究问题"}],
-     "speak_seconds": 60},
-    {"index": 3, "title": "方法：双温度点测量", "claim": "在 298 K 与 240 K 测量开路电压损失并提取 R_rec 与 R_series", "role": "method", "strength": "direct",
-     "bullets": ["测量开路电压损失", "提取复合电阻 R_rec 与串联电阻 R_series"],
-     "notes": {"takeaway": "方法只有一步：两点测量 + 两个电阻量。", "tell": "方法很直接：我们在 298 K 和 240 K 两个温度点测量开路电压损失，同时把复合电阻 R_rec 和串联电阻 R_series 分开提取。为什么要分开？因为后面归因全靠这两个量，谁动谁不动一目了然。", "transition": "直接看结果。"},
-     "figures": [],
-     "evidence": [{"quote": "在 298 K 与 240 K 两个温度点测量开路电压损失，并提取复合电阻 R_rec 与串联电阻 R_series", "source_loc": "example_paper.md:方法"}],
-     "speak_seconds": 90},
-    {"index": 4, "title": "结果一：开路电压损失随降温增大", "claim": "240 K 时开路电压损失为 0.32 V，高于 298 K 时的 0.23 V", "role": "evidence", "strength": "direct",
-     "bullets": ["298 K：0.23 V", "240 K：0.32 V"],
-     "notes": {"takeaway": "电压损失从 0.23 V 升到 0.32 V，0.09 V 的增量就是本页要讲的数。", "tell": "请看图 1 两个箱体：298 K 下电压损失 0.23 V，240 K 下 0.32 V。大家只需要记住一个数——0.09 V 的增量，降温让损失明显变大。", "transition": "是什么在变？看电阻。"},
-     "figures": [{"id": "fig1", "caption": "图 1 两个温度点（298 K 与 240 K）的开路电压损失箱线图", "source_loc": "example_paper.md:图 1 题注", "kind": "data"}],
-     "evidence": [{"quote": "298 K 时开路电压损失为 0.23 V；240 K 时开路电压损失为 0.32 V", "source_loc": "example_paper.md:结果"}],
-     "speak_seconds": 120},
-    {"index": 5, "title": "结果二：复合电阻 R_rec 下降", "claim": "复合电阻 R_rec 从 298 K 的 1.0 相对值下降到 240 K 的 0.5 相对值", "role": "evidence", "strength": "direct",
-     "bullets": ["R_rec：1.0 → 0.5 相对值", "与电压损失增大的方向一致"],
-     "notes": {"takeaway": "R_rec 腰斩（1.0 → 0.5），这解释了电压损失增大。", "tell": "看什么变了：图 2 的实线，复合电阻 R_rec 从 1.0 掉到 0.5，直接腰斩。方向刚好和电压损失增大对得上——复合越强，损失越大。", "transition": "串联电阻几乎不动，排除另一个候选。"},
-     "figures": [{"id": "fig2", "caption": "图 2 复合电阻 R_rec 与串联电阻 R_series 随温度的变化", "source_loc": "example_paper.md:图 2 题注", "kind": "data"}],
-     "evidence": [{"quote": "复合电阻 R_rec 从 298 K 的 1.0 相对值下降到 240 K 的 0.5 相对值", "source_loc": "example_paper.md:结果"}],
-     "speak_seconds": 120},
-    {"index": 6, "title": "结果三：串联电阻 R_series 基本不变", "claim": "串联电阻 R_series 在降温过程中保持接近 1.0 相对值", "role": "evidence", "strength": "direct",
-     "bullets": ["R_series 保持接近 1.0 相对值", "说明 R_series 不是电压损失增大的主因（表 1 汇总数值）"],
-     "notes": {"takeaway": "排除法：R_series 不动，R_rec 才是变量。", "tell": "再看虚线：串联电阻 R_series 全程贴着 1.0 基本不动。用排除法讲：既然它不动，那电压损失增大的主因就不是它，变量锁定在 R_rec 上。", "transition": "汇总成结论。"},
-     "figures": [{"id": "fig2", "caption": "图 2 复合电阻 R_rec 与串联电阻 R_series 随温度的变化", "source_loc": "example_paper.md:图 2 题注", "kind": "data"}],
-     "evidence": [{"quote": "串联电阻 R_series 在降温过程中保持接近 1.0 相对值", "source_loc": "example_paper.md:结果"}],
-     "speak_seconds": 90},
-    {"index": 7, "title": "结论", "claim": "开路电压损失随温度下降而增大，与 R_rec 下降一致；R_series 不是主因", "role": "takeaway", "strength": "direct",
-     "bullets": ["降温 → 电压损失增大（0.23 V → 0.32 V）", "主因：R_rec 下降（1.0 → 0.5）", "局限：仅两个温度点"],
-     "notes": {"takeaway": "结论一句话可复述：降温增大电压损失，主因是复合电阻。", "tell": "结论一句话：降温让开路电压损失从 0.23 V 增大到 0.32 V，主因是复合电阻 R_rec 从 1.0 降到 0.5，串联电阻不是原因。边界也说清楚：目前只有两个温度点。", "transition": "开放问答。"},
-     "figures": [],
-     "evidence": [{"quote": "开路电压损失随温度下降而增大，与复合电阻 R_rec 的下降一致；串联电阻 R_series 的变化不是主要原因", "source_loc": "example_paper.md:结论"},
-       {"quote": "298 K 时开路电压损失为 0.23 V；240 K 时开路电压损失为 0.32 V", "source_loc": "example_paper.md:结果"},
-       {"quote": "复合电阻 R_rec 从 298 K 的 1.0 相对值下降到 240 K 的 0.5 相对值", "source_loc": "example_paper.md:结果"}],
-     "speak_seconds": 90},
-    {"index": 8, "title": "预期问答", "claim": "针对弱证据环节准备三条问答", "role": "qa", "strength": "inferred",
-     "bullets": ["Q1 两点太少？——局限页说明，中间温度未测量", "Q2 R_rec 机理？——与复合损失一致", "Q3 下一步？——加密温度扫描"],
-     "notes": {"takeaway": "问答页是备用弹药，不问不翻。", "tell": "问答页我按 30 秒一条准备：先直接给结论，再指证据页号，最后说清局限边界。", "transition": "谢谢。"},
-     "figures": [],
-     "evidence": [{"quote": "仅覆盖 298 K 与 240 K 两个温度点，中间温度的趋势未测量", "source_loc": "example_paper.md:限制"}],
-     "speak_seconds": 90},
-    {"index": 9, "title": "备用页：限制与中间温度", "claim": "仅覆盖 298 K 与 240 K 两个温度点，中间温度趋势未测量", "role": "backup", "strength": "direct",
-     "bullets": ["中间温度趋势未测量", "不据此外推低温以外的区间"],
-     "notes": {"takeaway": "被问两点局限时翻这页。", "tell": "被问到两点局限时翻这页：承认边界，不做外推。", "transition": ""},
-     "figures": [],
-     "evidence": [{"quote": "仅覆盖 298 K 与 240 K 两个温度点，中间温度的趋势未测量", "source_loc": "example_paper.md:限制"}],
-     "speak_seconds": 0}
+    {
+      "index": 1,
+      "title": "温度对宽带隙钙钛矿太阳能电池开路电压损失的影响",
+      "claim": "本汇报用两个温度点说明开路电压损失随降温增大的证据",
+      "role": "hook",
+      "strength": "direct",
+      "bullets": [
+        "汇报人：示例",
+        "数据来自示例合成材料"
+      ],
+      "notes": {
+        "takeaway": "一句话：降温让开路电压损失变大，且主因是复合电阻。",
+        "tell": "各位好，我要解决一个问题：温度下降时，宽带隙钙钛矿电池的开路电压损失为什么会变大？我先给结论——主因是复合电阻，接下来用两个温度点的证据支撑它。",
+        "transition": "先看我们问的是什么问题。"
+      },
+      "figures": [],
+      "evidence": [],
+      "speak_seconds": 30
+    },
+    {
+      "index": 2,
+      "title": "研究问题",
+      "claim": "温度如何影响宽带隙钙钛矿太阳能电池的开路电压损失",
+      "role": "problem",
+      "strength": "direct",
+      "bullets": [
+        "现有研究多关注常温性能",
+        "低温下开路电压损失的变化机制不明确"
+      ],
+      "notes": {
+        "takeaway": "问题是一个因果问题：温度对电压损失的影响。",
+        "tell": "这页我用一句话把问题讲清楚：温度到底怎么影响开路电压损失？现有研究大多只看常温性能，低温下这个损失变大还是变小、由什么机制驱动，没有说清楚。所以这是一个机理问题，不只是现象描述。",
+        "transition": "我们的做法是两点对比。"
+      },
+      "figures": [],
+      "evidence": [
+        {
+          "quote": "温度如何影响宽带隙钙钛矿太阳能电池的开路电压损失",
+          "source_loc": "example_paper.md:研究问题"
+        }
+      ],
+      "speak_seconds": 60
+    },
+    {
+      "index": 3,
+      "title": "方法：双温度点测量",
+      "claim": "在 298 K 与 240 K 测量开路电压损失并提取 R_rec 与 R_series",
+      "role": "method",
+      "strength": "direct",
+      "bullets": [
+        "测量开路电压损失",
+        "提取复合电阻 R_rec 与串联电阻 R_series"
+      ],
+      "notes": {
+        "takeaway": "方法只有一步：两点测量 + 两个电阻量。",
+        "tell": "方法很直接：我们在 298 K 和 240 K 两个温度点测量开路电压损失，同时把复合电阻 R_rec 和串联电阻 R_series 分开提取。为什么要分开？因为后面归因全靠这两个量，谁动谁不动一目了然。",
+        "transition": "直接看结果。"
+      },
+      "figures": [],
+      "evidence": [
+        {
+          "quote": "在 298 K 与 240 K 两个温度点测量开路电压损失，并提取复合电阻 R_rec 与串联电阻 R_series",
+          "source_loc": "example_paper.md:方法"
+        }
+      ],
+      "speak_seconds": 90
+    },
+    {
+      "index": 4,
+      "title": "结果一：开路电压损失随降温增大",
+      "claim": "240 K 时开路电压损失为 0.32 V，高于 298 K 时的 0.23 V",
+      "role": "evidence",
+      "strength": "direct",
+      "bullets": [
+        "298 K：0.23 V",
+        "240 K：0.32 V"
+      ],
+      "notes": {
+        "takeaway": "电压损失从 0.23 V 升到 0.32 V，0.09 V 的增量就是本页要讲的数。",
+        "tell": "请看图 1 两个箱体：298 K 下电压损失 0.23 V，240 K 下 0.32 V。大家只需要记住一个数——0.09 V 的增量，降温让损失明显变大。",
+        "transition": "是什么在变？看电阻。"
+      },
+      "figures": [
+        {
+          "id": "fig1",
+          "caption": "图 1 两个温度点（298 K 与 240 K）的开路电压损失箱线图",
+          "source_loc": "example_paper.md:图 1 题注",
+          "kind": "data"
+        }
+      ],
+      "evidence": [
+        {
+          "quote": "298 K 时开路电压损失为 0.23 V；240 K 时开路电压损失为 0.32 V",
+          "source_loc": "example_paper.md:结果"
+        }
+      ],
+      "speak_seconds": 120
+    },
+    {
+      "index": 5,
+      "title": "结果二：复合电阻 R_rec 下降",
+      "claim": "复合电阻 R_rec 从 298 K 的 1.0 相对值下降到 240 K 的 0.5 相对值",
+      "role": "evidence",
+      "strength": "direct",
+      "bullets": [
+        "R_rec：1.0 → 0.5 相对值",
+        "与电压损失增大的方向一致"
+      ],
+      "notes": {
+        "takeaway": "R_rec 腰斩（1.0 → 0.5），这解释了电压损失增大。",
+        "tell": "看什么变了：图 2 的实线，复合电阻 R_rec 从 1.0 掉到 0.5，直接腰斩。方向刚好和电压损失增大对得上——复合越强，损失越大。",
+        "transition": "串联电阻几乎不动，排除另一个候选。"
+      },
+      "figures": [
+        {
+          "id": "fig2",
+          "caption": "图 2 复合电阻 R_rec 与串联电阻 R_series 随温度的变化",
+          "source_loc": "example_paper.md:图 2 题注",
+          "kind": "data"
+        }
+      ],
+      "evidence": [
+        {
+          "quote": "复合电阻 R_rec 从 298 K 的 1.0 相对值下降到 240 K 的 0.5 相对值",
+          "source_loc": "example_paper.md:结果"
+        }
+      ],
+      "speak_seconds": 120
+    },
+    {
+      "index": 6,
+      "title": "结果三：串联电阻 R_series 基本不变",
+      "claim": "串联电阻 R_series 在降温过程中保持接近 1.0 相对值",
+      "role": "evidence",
+      "strength": "direct",
+      "bullets": [
+        "R_series 保持接近 1.0 相对值",
+        "说明 R_series 不是电压损失增大的主因（表 1 汇总数值）"
+      ],
+      "notes": {
+        "takeaway": "排除法：R_series 不动，R_rec 才是变量。",
+        "tell": "再看虚线：串联电阻 R_series 全程贴着 1.0 基本不动。用排除法讲：既然它不动，那电压损失增大的主因就不是它，变量锁定在 R_rec 上。",
+        "transition": "汇总成结论。"
+      },
+      "figures": [
+        {
+          "id": "fig2",
+          "caption": "图 2 复合电阻 R_rec 与串联电阻 R_series 随温度的变化",
+          "source_loc": "example_paper.md:图 2 题注",
+          "kind": "data"
+        }
+      ],
+      "evidence": [
+        {
+          "quote": "串联电阻 R_series 在降温过程中保持接近 1.0 相对值",
+          "source_loc": "example_paper.md:结果"
+        }
+      ],
+      "speak_seconds": 90
+    },
+    {
+      "index": 7,
+      "title": "结论",
+      "claim": "开路电压损失随温度下降而增大，与 R_rec 下降一致；R_series 不是主因",
+      "role": "takeaway",
+      "strength": "direct",
+      "bullets": [
+        "降温 → 电压损失增大（0.23 V → 0.32 V）",
+        "主因：R_rec 下降（1.0 → 0.5）",
+        "局限：仅两个温度点"
+      ],
+      "notes": {
+        "takeaway": "结论一句话可复述：降温增大电压损失，主因是复合电阻。",
+        "tell": "结论一句话：降温让开路电压损失从 0.23 V 增大到 0.32 V，主因是复合电阻 R_rec 从 1.0 降到 0.5，串联电阻不是原因。边界也说清楚：目前只有两个温度点。",
+        "transition": "开放问答。"
+      },
+      "figures": [],
+      "evidence": [
+        {
+          "quote": "开路电压损失随温度下降而增大，与复合电阻 R_rec 的下降一致；串联电阻 R_series 的变化不是主要原因",
+          "source_loc": "example_paper.md:结论"
+        },
+        {
+          "quote": "298 K 时开路电压损失为 0.23 V；240 K 时开路电压损失为 0.32 V",
+          "source_loc": "example_paper.md:结果"
+        },
+        {
+          "quote": "复合电阻 R_rec 从 298 K 的 1.0 相对值下降到 240 K 的 0.5 相对值",
+          "source_loc": "example_paper.md:结果"
+        }
+      ],
+      "speak_seconds": 90
+    },
+    {
+      "index": 8,
+      "title": "预期问答",
+      "claim": "针对弱证据环节准备三条问答",
+      "role": "qa",
+      "strength": "inferred",
+      "bullets": [
+        "Q1 两点太少？——局限页说明，中间温度未测量",
+        "Q2 R_rec 机理？——与复合损失一致",
+        "Q3 下一步？——加密温度扫描"
+      ],
+      "notes": {
+        "takeaway": "问答页是备用弹药，不问不翻。",
+        "tell": "问答页我按 30 秒一条准备：先直接给结论，再指证据页号，最后说清局限边界。",
+        "transition": "谢谢。"
+      },
+      "figures": [],
+      "evidence": [
+        {
+          "quote": "仅覆盖 298 K 与 240 K 两个温度点，中间温度的趋势未测量",
+          "source_loc": "example_paper.md:限制"
+        }
+      ],
+      "speak_seconds": 90
+    },
+    {
+      "index": 9,
+      "title": "备用页：限制与中间温度",
+      "claim": "仅覆盖 298 K 与 240 K 两个温度点，中间温度趋势未测量",
+      "role": "backup",
+      "strength": "direct",
+      "bullets": [
+        "中间温度趋势未测量",
+        "不据此外推低温以外的区间"
+      ],
+      "notes": {
+        "takeaway": "被问两点局限时翻这页。",
+        "tell": "被问到两点局限时翻这页：承认边界，不做外推。",
+        "transition": ""
+      },
+      "figures": [],
+      "evidence": [
+        {
+          "quote": "仅覆盖 298 K 与 240 K 两个温度点，中间温度的趋势未测量",
+          "source_loc": "example_paper.md:限制"
+        }
+      ],
+      "speak_seconds": 0
+    }
   ],
   "coverage": {
-    "thread": {"status": "ok", "file": "plan.json", "note": "主线与材料结论一致：电压损失增大→R_rec 主因"},
-    "page_structure": {"status": "ok", "file": "plan.json", "note": "9 页一页一主张，role 齐全，正页 speak_seconds 合计 690 秒 ≤ 720 秒"},
-    "figure_binding": {"status": "ok", "file": "plan.json", "note": "fig1/fig2 绑定页 4-6，题注逐字来自材料"},
-    "narrative_logic": {"status": "ok", "file": "plan.json", "note": "title→problem→method→results→conclusion→qa 不回跳；tell 为口语讲法；qa 带 30 秒应答骨架"},
-    "template_compliance": {"status": "ok", "file": "build_report_edit.json", "note": "母版数不变、版式只来自起始 deck、主题字节一致、非文本形状保留"},
-    "export_rendering": {"status": "partial", "file": "preview/render_report.json", "note": "演示环境无 PPTX→PDF 转换器；正式容器提供 office-renderer"}
+    "thread": {
+      "status": "ok",
+      "file": "plan.json",
+      "note": "主线与材料结论一致：电压损失增大→R_rec 主因"
+    },
+    "page_structure": {
+      "status": "ok",
+      "file": "plan.json",
+      "note": "9 页一页一主张，role 齐全，正页 speak_seconds 合计 690 秒 ≤ 720 秒"
+    },
+    "figure_binding": {
+      "status": "ok",
+      "file": "plan.json",
+      "note": "fig1/fig2 绑定页 4-6，题注逐字来自材料"
+    },
+    "narrative_logic": {
+      "status": "ok",
+      "file": "plan.json",
+      "note": "title→problem→method→results→conclusion→qa 不回跳；tell 为口语讲法；qa 带 30 秒应答骨架"
+    },
+    "template_compliance": {
+      "status": "ok",
+      "file": "build_report_edit.json",
+      "note": "母版数不变、版式只来自起始 deck、主题字节一致、非文本形状保留"
+    },
+    "export_rendering": {
+      "status": "partial",
+      "file": "preview/render_report.json",
+      "note": "演示环境无 PPTX→PDF 转换器；正式容器提供 office-renderer"
+    }
   },
-  "thread": {"status": "ok", "file": "plan.json", "note": "主线与材料结论一致：电压损失增大→R_rec 主因"},
-  "page_structure": {"status": "ok", "file": "plan.json", "note": "9 页一页一主张 + role + speak_seconds"},
-  "figure_binding": {"status": "ok", "file": "plan.json", "note": "fig1/fig2 绑定页 4-6，题注逐字来自材料"},
-  "narrative_logic": {"status": "ok", "file": "plan.json", "note": "页序不回跳；备注为口语；qa 有 30 秒骨架"},
-  "template_compliance": {"status": "ok", "file": "build_report_edit.json", "note": "母版/版式/主题/非文本形状均保留"},
-  "export_rendering": {"status": "partial", "file": "preview/render_report.json", "note": "演示环境无转换器，PDF/PNG 缺失"},
+  "thread": {
+    "status": "ok",
+    "file": "plan.json",
+    "note": "主线与材料结论一致：电压损失增大→R_rec 主因"
+  },
+  "page_structure": {
+    "status": "ok",
+    "file": "plan.json",
+    "note": "9 页一页一主张 + role + speak_seconds"
+  },
+  "figure_binding": {
+    "status": "ok",
+    "file": "plan.json",
+    "note": "fig1/fig2 绑定页 4-6，题注逐字来自材料"
+  },
+  "narrative_logic": {
+    "status": "ok",
+    "file": "plan.json",
+    "note": "页序不回跳；备注为口语；qa 有 30 秒骨架"
+  },
+  "template_compliance": {
+    "status": "ok",
+    "file": "build_report_edit.json",
+    "note": "母版/版式/主题/非文本形状均保留"
+  },
+  "export_rendering": {
+    "status": "partial",
+    "file": "preview/render_report.json",
+    "note": "演示环境无转换器，PDF/PNG 缺失"
+  },
   "evidence_map": [
-    {"slide_no": 2, "claim": "温度如何影响宽带隙钙钛矿太阳能电池的开路电压损失", "type": "quote", "locator": "example_paper.md:研究问题", "quote": "温度如何影响宽带隙钙钛矿太阳能电池的开路电压损失", "figure_mode": null},
-    {"slide_no": 3, "claim": "在 298 K 与 240 K 测量开路电压损失并提取 R_rec 与 R_series", "type": "quote", "locator": "example_paper.md:方法", "quote": "在 298 K 与 240 K 两个温度点测量开路电压损失，并提取复合电阻 R_rec 与串联电阻 R_series", "figure_mode": null},
-    {"slide_no": 4, "claim": "240 K 时开路电压损失为 0.32 V，高于 298 K 时的 0.23 V", "type": "quote", "locator": "example_paper.md:结果", "quote": "298 K 时开路电压损失为 0.23 V；240 K 时开路电压损失为 0.32 V", "figure_mode": null},
-    {"slide_no": 4, "claim": "fig1 绑定", "type": "figure", "locator": "example_paper.md:图 1 题注", "quote": "图 1 两个温度点（298 K 与 240 K）的开路电压损失箱线图", "figure_mode": null},
-    {"slide_no": 5, "claim": "复合电阻 R_rec 从 298 K 的 1.0 相对值下降到 240 K 的 0.5 相对值", "type": "quote", "locator": "example_paper.md:结果", "quote": "复合电阻 R_rec 从 298 K 的 1.0 相对值下降到 240 K 的 0.5 相对值", "figure_mode": null},
-    {"slide_no": 6, "claim": "串联电阻 R_series 在降温过程中保持接近 1.0 相对值", "type": "quote", "locator": "example_paper.md:结果", "quote": "串联电阻 R_series 在降温过程中保持接近 1.0 相对值", "figure_mode": null},
-    {"slide_no": 7, "claim": "开路电压损失随温度下降而增大，与 R_rec 下降一致；R_series 不是主因", "type": "quote", "locator": "example_paper.md:结论", "quote": "开路电压损失随温度下降而增大，与复合电阻 R_rec 的下降一致；串联电阻 R_series 的变化不是主要原因", "figure_mode": null},
-    {"slide_no": 8, "claim": "两点局限", "type": "quote", "locator": "example_paper.md:限制", "quote": "仅覆盖 298 K 与 240 K 两个温度点，中间温度的趋势未测量", "figure_mode": null}
+    {
+      "slide_no": 2,
+      "claim": "温度如何影响宽带隙钙钛矿太阳能电池的开路电压损失",
+      "type": "quote",
+      "locator": "example_paper.md:研究问题",
+      "quote": "温度如何影响宽带隙钙钛矿太阳能电池的开路电压损失",
+      "figure_mode": null
+    },
+    {
+      "slide_no": 3,
+      "claim": "在 298 K 与 240 K 测量开路电压损失并提取 R_rec 与 R_series",
+      "type": "quote",
+      "locator": "example_paper.md:方法",
+      "quote": "在 298 K 与 240 K 两个温度点测量开路电压损失，并提取复合电阻 R_rec 与串联电阻 R_series",
+      "figure_mode": null
+    },
+    {
+      "slide_no": 4,
+      "claim": "240 K 时开路电压损失为 0.32 V，高于 298 K 时的 0.23 V",
+      "type": "quote",
+      "locator": "example_paper.md:结果",
+      "quote": "298 K 时开路电压损失为 0.23 V；240 K 时开路电压损失为 0.32 V",
+      "figure_mode": null
+    },
+    {
+      "slide_no": 4,
+      "claim": "fig1 绑定",
+      "type": "figure",
+      "locator": "example_paper.md:图 1 题注",
+      "quote": "图 1 两个温度点（298 K 与 240 K）的开路电压损失箱线图",
+      "figure_mode": null
+    },
+    {
+      "slide_no": 5,
+      "claim": "复合电阻 R_rec 从 298 K 的 1.0 相对值下降到 240 K 的 0.5 相对值",
+      "type": "quote",
+      "locator": "example_paper.md:结果",
+      "quote": "复合电阻 R_rec 从 298 K 的 1.0 相对值下降到 240 K 的 0.5 相对值",
+      "figure_mode": null
+    },
+    {
+      "slide_no": 6,
+      "claim": "串联电阻 R_series 在降温过程中保持接近 1.0 相对值",
+      "type": "quote",
+      "locator": "example_paper.md:结果",
+      "quote": "串联电阻 R_series 在降温过程中保持接近 1.0 相对值",
+      "figure_mode": null
+    },
+    {
+      "slide_no": 7,
+      "claim": "开路电压损失随温度下降而增大，与 R_rec 下降一致；R_series 不是主因",
+      "type": "quote",
+      "locator": "example_paper.md:结论",
+      "quote": "开路电压损失随温度下降而增大，与复合电阻 R_rec 的下降一致；串联电阻 R_series 的变化不是主要原因",
+      "figure_mode": null
+    },
+    {
+      "slide_no": 8,
+      "claim": "两点局限",
+      "type": "quote",
+      "locator": "example_paper.md:限制",
+      "quote": "仅覆盖 298 K 与 240 K 两个温度点，中间温度的趋势未测量",
+      "figure_mode": null
+    }
   ],
   "sources": [
-    {"file": "example_paper.md", "role": "paper", "note": "合成示例材料"},
-    {"file": "start_deck_demo.pptx", "role": "start_deck", "note": "8 页旧骨架，原位改写"}
+    {
+      "file": "example_paper.md",
+      "role": "paper",
+      "note": "合成示例材料"
+    },
+    {
+      "file": "start_deck_demo.pptx",
+      "role": "start_deck",
+      "note": "8 页旧骨架，原位改写"
+    }
   ],
   "uncertainty": [
-    {"item": "中间温度趋势", "handling": "材料未给出；页面不写中间温度数值"}
+    {
+      "item": "中间温度趋势",
+      "handling": "材料未给出；页面不写中间温度数值"
+    }
   ],
   "change_records": [
-    {"version": "v2", "what": "8 页骨架全部原位改写为正式内容，页 4-6 绑定 fig1/fig2，新增备用页 9", "why": "按组会 12 分钟口径取舍", "diff": "build_report_edit.json per_slide_diff：8 条 rewrite + 1 条 add_slide；快照 versions/deck_v2.pptx", "rollback": "把 versions/deck_v2.pptx 之前的快照复制回 deck.pptx 即可回退",
-     "versions_rows": [
-       {"ts": "2026-12-10T10:08:00", "version": "v2", "op": "build_edit", "mode": "edit", "slides": 9,
-        "summary": "v2：按组会口径把 8 页骨架原位改写为正式内容，页 4-6 绑定 fig1/fig2，被砍的表 1 并入页 6 要点",
-        "snapshot": "deck_v2.pptx", "untouched_slides": [], "deleted_slides": 0, "overflows": 0,
-        "per_slide_diff": [
-          {"index": 4, "action": "rewrite", "title_before": "（待改写）结果一", "title_after": "结果一：开路电压损失随降温增大", "text_before": "T:（待改写）结果一 | B:占位内容：将被 plan 改写", "text_after": "T:结果一：开路电压损失随降温增大 | B:…298 K：0.23 V…"},
-          {"index": 5, "action": "rewrite", "title_before": "（待改写）结果二", "title_after": "结果二：复合电阻 R_rec 下降", "text_before": "T:（待改写）结果二 | B:占位内容：将被 plan 改写", "text_after": "T:结果二：复合电阻 R_rec 下降 | B:…R_rec：1.0 → 0.5 相对值…"},
-          {"index": 9, "action": "add_slide", "title_after": "备用页：限制与中间温度"}
-        ],
-        "file_sha256_after": "示例哈希（实际运行时由 build_pptx.py 计算）"}
-     ],
-     "per_page": [
-       {"slide": 1, "before_title": "（待改写）钙钛矿太阳能电池汇报", "after_title": "温度对宽带隙钙钛矿太阳能电池开路电压损失的影响", "changed": "标题改写为研究主题；标题页备注改为开场先抛结论", "kept": "版式、母版、页脚与装饰元素全部保留"},
-       {"slide": 2, "before_title": "（待改写）研究问题", "after_title": "研究问题", "changed": "要点改写为因果问题表述，绑定材料「研究问题」段证据", "kept": "版式与非文本形状保留（含装饰矩形）"},
-       {"slide": 3, "before_title": "（待改写）方法", "after_title": "方法：双温度点测量", "changed": "要点改写为两点测量 + 两电阻提取，绑定方法段证据", "kept": "版式与非文本形状保留"},
-       {"slide": 4, "before_title": "（待改写）结果一", "after_title": "结果一：开路电压损失随降温增大", "changed": "写入 0.23 V/0.32 V 两组数字，绑定 fig1 与题注", "kept": "版式与非文本形状保留"},
-       {"slide": 5, "before_title": "（待改写）结果二", "after_title": "结果二：复合电阻 R_rec 下降", "changed": "写入 R_rec 1.0→0.5，绑定 fig2 与题注", "kept": "版式与非文本形状保留"},
-       {"slide": 6, "before_title": "（待改写）结果三", "after_title": "结果三：串联电阻 R_series 基本不变", "changed": "写入 R_series≈1.0 与排除法表述，表 1 数值并入要点", "kept": "版式与非文本形状保留"},
-       {"slide": 7, "before_title": "（待改写）结论", "after_title": "结论", "changed": "改写为「降温增大电压损失、主因 R_rec、边界两点」三要素结论，数字引用补齐两条结果段 quote", "kept": "版式与非文本形状保留"},
-       {"slide": 8, "before_title": "（待改写）问答", "after_title": "预期问答", "changed": "写入三条问答（30 秒应答骨架），绑定限制段证据", "kept": "版式与非文本形状保留"},
-       {"slide": 9, "before_title": null, "after_title": "备用页：限制与中间温度", "changed": "新增备用页 9：两点局限 + 不外推边界", "kept": "使用起始 deck 已有版式，未新建母版/版式"}
-     ]}
+    {
+      "version": "v2",
+      "what": "8 页骨架全部原位改写为正式内容，页 4-6 绑定 fig1/fig2，新增备用页 9",
+      "why": "按组会 12 分钟口径取舍",
+      "diff": "build_report_edit.json per_slide_diff：8 条 rewrite + 1 条 add_slide；快照 versions/deck_v2.pptx",
+      "rollback": "把 versions/deck_v2.pptx 之前的快照复制回 deck.pptx 即可回退",
+      "versions_rows": [
+        {
+          "ts": "2026-12-10T10:08:00",
+          "version": "v2",
+          "op": "build_edit",
+          "mode": "edit",
+          "slides": 9,
+          "summary": "v2：按组会口径把 8 页骨架原位改写为正式内容，页 4-6 绑定 fig1/fig2，被砍的表 1 并入页 6 要点",
+          "snapshot": "deck_v2.pptx",
+          "untouched_slides": [],
+          "deleted_slides": 0,
+          "overflows": 0,
+          "per_slide_diff": [
+            {
+              "index": 4,
+              "action": "rewrite",
+              "title_before": "（待改写）结果一",
+              "title_after": "结果一：开路电压损失随降温增大",
+              "text_before": "T:（待改写）结果一 | B:占位内容：将被 plan 改写",
+              "text_after": "T:结果一：开路电压损失随降温增大 | B:…298 K：0.23 V…"
+            },
+            {
+              "index": 5,
+              "action": "rewrite",
+              "title_before": "（待改写）结果二",
+              "title_after": "结果二：复合电阻 R_rec 下降",
+              "text_before": "T:（待改写）结果二 | B:占位内容：将被 plan 改写",
+              "text_after": "T:结果二：复合电阻 R_rec 下降 | B:…R_rec：1.0 → 0.5 相对值…"
+            },
+            {
+              "index": 9,
+              "action": "add_slide",
+              "title_after": "备用页：限制与中间温度"
+            }
+          ],
+          "file_sha256_after": "示例哈希（实际运行时由 build_pptx.py 计算）"
+        }
+      ],
+      "per_page": [
+        {
+          "slide": 1,
+          "before_title": "（待改写）钙钛矿太阳能电池汇报",
+          "after_title": "温度对宽带隙钙钛矿太阳能电池开路电压损失的影响",
+          "changed": "标题改写为研究主题；标题页备注改为开场先抛结论",
+          "kept": "版式、母版、页脚与装饰元素全部保留"
+        },
+        {
+          "slide": 2,
+          "before_title": "（待改写）研究问题",
+          "after_title": "研究问题",
+          "changed": "要点改写为因果问题表述，绑定材料「研究问题」段证据",
+          "kept": "版式与非文本形状保留（含装饰矩形）"
+        },
+        {
+          "slide": 3,
+          "before_title": "（待改写）方法",
+          "after_title": "方法：双温度点测量",
+          "changed": "要点改写为两点测量 + 两电阻提取，绑定方法段证据",
+          "kept": "版式与非文本形状保留"
+        },
+        {
+          "slide": 4,
+          "before_title": "（待改写）结果一",
+          "after_title": "结果一：开路电压损失随降温增大",
+          "changed": "写入 0.23 V/0.32 V 两组数字，绑定 fig1 与题注",
+          "kept": "版式与非文本形状保留"
+        },
+        {
+          "slide": 5,
+          "before_title": "（待改写）结果二",
+          "after_title": "结果二：复合电阻 R_rec 下降",
+          "changed": "写入 R_rec 1.0→0.5，绑定 fig2 与题注",
+          "kept": "版式与非文本形状保留"
+        },
+        {
+          "slide": 6,
+          "before_title": "（待改写）结果三",
+          "after_title": "结果三：串联电阻 R_series 基本不变",
+          "changed": "写入 R_series≈1.0 与排除法表述，表 1 数值并入要点",
+          "kept": "版式与非文本形状保留"
+        },
+        {
+          "slide": 7,
+          "before_title": "（待改写）结论",
+          "after_title": "结论",
+          "changed": "改写为「降温增大电压损失、主因 R_rec、边界两点」三要素结论，数字引用补齐两条结果段 quote",
+          "kept": "版式与非文本形状保留"
+        },
+        {
+          "slide": 8,
+          "before_title": "（待改写）问答",
+          "after_title": "预期问答",
+          "changed": "写入三条问答（30 秒应答骨架），绑定限制段证据",
+          "kept": "版式与非文本形状保留"
+        },
+        {
+          "slide": 9,
+          "before_title": null,
+          "after_title": "备用页：限制与中间温度",
+          "changed": "新增备用页 9：两点局限 + 不外推边界",
+          "kept": "使用起始 deck 已有版式，未新建母版/版式"
+        }
+      ]
+    }
   ],
   "verification": [
-    {"check": "quotes found in source text", "result": "pass", "detail": "12/12 quotes matched", "state": "enforced"},
-    {"check": "hard slide cap", "result": "pass", "detail": "total 9 <= cap 10", "state": "enforced"},
-    {"check": "claim has evidence", "result": "pass", "detail": "8 页 claim 均有 evidence_refs/figure_refs 支撑", "state": "enforced"},
-    {"check": "spoken time fits budget", "result": "pass", "detail": "total 690 s vs budget 720 s", "state": "enforced"},
-    {"check": "qa 30s skeleton", "result": "pass", "detail": "3 条 qa 均有 direct/evidence_page/limit", "state": "enforced"},
-    {"check": "narrative order", "result": "pass", "detail": "title->problem->method->results->results->results->conclusion->qa->backup", "state": "enforced"},
-    {"check": "deck opens", "result": "pass", "detail": "deck_edit.pptx", "state": "enforced"},
-    {"check": "edit mode per-slide diff recorded", "result": "pass", "detail": "9 diffs, 0 untouched", "state": "enforced"},
-    {"check": "change_records per-page table (edit)", "result": "pass", "detail": "9 per_page rows in result.json", "state": "enforced"},
-    {"check": "version snapshot exists", "result": "pass", "detail": "versions/deck_v2.pptx", "state": "enforced"},
-    {"check": "theme bytes identical to source", "result": "pass", "detail": "clrScheme+fontScheme byte-identical", "state": "enforced"},
-    {"check": "slides fully inlined in result.json", "result": "pass", "detail": "9 slides, 0 missing keys", "state": "enforced"},
-    {"check": "numeric_unbacked empty", "result": "pass", "detail": "0 unbacked numbers (gate1+gate2)", "state": "enforced"},
-    {"check": "pdf export", "result": "warn", "detail": "no pptx->pdf converter in demo environment", "state": "enforced"},
-    {"check": "png previews", "result": "warn", "detail": "0 previews; formal container has office-renderer", "state": "enforced"}
+    {
+      "check": "quotes found in source text",
+      "result": "pass",
+      "detail": "12/12 quotes matched",
+      "state": "enforced"
+    },
+    {
+      "check": "hard slide cap",
+      "result": "pass",
+      "detail": "total 9 <= cap 10",
+      "state": "enforced"
+    },
+    {
+      "check": "claim has evidence",
+      "result": "pass",
+      "detail": "8 页 claim 均有 evidence_refs/figure_refs 支撑",
+      "state": "enforced"
+    },
+    {
+      "check": "spoken time fits budget",
+      "result": "pass",
+      "detail": "total 690 s vs budget 720 s",
+      "state": "enforced"
+    },
+    {
+      "check": "qa 30s skeleton",
+      "result": "pass",
+      "detail": "3 条 qa 均有 direct/evidence_page/limit",
+      "state": "enforced"
+    },
+    {
+      "check": "narrative order",
+      "result": "pass",
+      "detail": "title->problem->method->results->results->results->conclusion->qa->backup",
+      "state": "enforced"
+    },
+    {
+      "check": "deck opens",
+      "result": "pass",
+      "detail": "deck_edit.pptx",
+      "state": "enforced"
+    },
+    {
+      "check": "edit mode per-slide diff recorded",
+      "result": "pass",
+      "detail": "9 diffs, 0 untouched",
+      "state": "enforced"
+    },
+    {
+      "check": "change_records per-page table (edit)",
+      "result": "pass",
+      "detail": "9 per_page rows in result.json",
+      "state": "enforced"
+    },
+    {
+      "check": "version snapshot exists",
+      "result": "pass",
+      "detail": "versions/deck_v2.pptx",
+      "state": "enforced"
+    },
+    {
+      "check": "theme bytes identical to source",
+      "result": "pass",
+      "detail": "clrScheme+fontScheme byte-identical",
+      "state": "enforced"
+    },
+    {
+      "check": "slides fully inlined in result.json",
+      "result": "pass",
+      "detail": "9 slides, 0 missing keys",
+      "state": "enforced"
+    },
+    {
+      "check": "numeric_unbacked empty",
+      "result": "pass",
+      "detail": "0 unbacked numbers (gate1+gate2)",
+      "state": "enforced"
+    },
+    {
+      "check": "pdf export",
+      "result": "warn",
+      "detail": "no pptx->pdf converter in demo environment",
+      "state": "enforced"
+    },
+    {
+      "check": "png previews",
+      "result": "warn",
+      "detail": "0 previews; formal container has office-renderer",
+      "state": "enforced"
+    },
+    {
+      "check": "verify --embed-result",
+      "result": "pass",
+      "detail": "machine_checks 三元组 + gates 四态已并入本 result.json",
+      "state": "enforced"
+    }
   ],
   "machine_checks": [
-    {"item": "hard slide cap", "template_value": "total <= 10", "applied": "total 9", "match": true},
-    {"item": "deck slide count", "template_value": ">= 9 planned slides", "applied": "got 9 (+backup 0)", "match": true},
-    {"item": "slides fully inlined in result.json", "template_value": "each slide: title/claim/role/bullets/notes/figures/evidence", "applied": "9 slides, 0 missing keys", "match": true},
-    {"item": "numeric_unbacked empty", "template_value": "every slide number appears verbatim in an evidence quote", "applied": "0 unbacked numbers", "match": true},
-    {"item": "change_records per-page table (edit)", "template_value": "per_page rows for every edited slide", "applied": "9 per_page rows", "match": true},
-    {"item": "output_contract fields filled", "template_value": "all contract keys have a value or missing_information", "applied": "absent: none", "match": true},
-    {"item": "status honest", "template_value": "status must match self-check", "applied": "partial (环境 warn：无转换器)", "match": true}
+    {
+      "item": "hard slide cap",
+      "template_value": "total <= 10",
+      "applied": "total 9",
+      "match": true
+    },
+    {
+      "item": "deck slide count",
+      "template_value": ">= 9 planned slides",
+      "applied": "got 9 (+backup 0)",
+      "match": true
+    },
+    {
+      "item": "slides fully inlined in result.json",
+      "template_value": "each slide: title/claim/role/bullets/notes/figures/evidence",
+      "applied": "9 slides, 0 missing keys",
+      "match": true
+    },
+    {
+      "item": "numeric_unbacked empty",
+      "template_value": "every slide number appears verbatim in an evidence quote",
+      "applied": "0 unbacked numbers",
+      "match": true
+    },
+    {
+      "item": "change_records per-page table (edit)",
+      "template_value": "per_page rows for every edited slide",
+      "applied": "9 per_page rows",
+      "match": true
+    },
+    {
+      "item": "output_contract fields filled",
+      "template_value": "all contract keys have a value or missing_information",
+      "applied": "absent: none",
+      "match": true
+    },
+    {
+      "item": "status honest",
+      "template_value": "status must match self-check",
+      "applied": "partial (环境 warn：无转换器)",
+      "match": true
+    }
   ],
   "gates": [
-    {"item": "IR 完整", "state": "enforced", "verdict": "pass", "detail": "objective/methods/results/limits/conclusions 各带 evidence{quote,source_loc}"},
-    {"item": "引用逐字溯源", "state": "enforced", "verdict": "pass", "detail": "12/12 quotes matched verbatim; 数字必须出现在 quote 里"},
-    {"item": "页数/时长/页序", "state": "enforced", "verdict": "pass", "detail": "pages=9 cap=10 order_ok=True"},
-    {"item": "一页一主张+口语备注", "state": "enforced", "verdict": "pass", "detail": "每页唯一 claim+role+speak_seconds；tell 为口语讲法"},
-    {"item": "问答 30 秒骨架", "state": "enforced", "verdict": "pass", "detail": "3 条 qa，direct/evidence_page/limit 骨架"},
-    {"item": "图绑定", "state": "enforced", "verdict": "pass", "detail": "引用图存在且有逐字题注；未用图进取舍；示意图标 schematic"},
-    {"item": "模板/编辑合规", "state": "enforced", "verdict": "pass", "detail": "母版数不变/版式只来自模板/主题字节一致/edit 有逐页 diff+版本快照"},
-    {"item": "edit 模式 change_records 逐页对照表", "state": "enforced", "verdict": "pass", "detail": "页号/改了什么/保留什么，与 build_report 改写页对上"},
-    {"item": "导出与契约", "state": "enforced", "verdict": "warn", "detail": "pdf_ok=False pngs=0（演示环境缺转换器 = warn，记 limits）"}
+    {
+      "item": "IR 完整",
+      "state": "enforced",
+      "verdict": "pass",
+      "detail": "objective/methods/results/limits/conclusions 各带 evidence{quote,source_loc}"
+    },
+    {
+      "item": "引用逐字溯源",
+      "state": "enforced",
+      "verdict": "pass",
+      "detail": "12/12 quotes matched verbatim; 数字必须出现在 quote 里"
+    },
+    {
+      "item": "页数/时长/页序",
+      "state": "enforced",
+      "verdict": "pass",
+      "detail": "pages=9 cap=10 order_ok=True"
+    },
+    {
+      "item": "一页一主张+口语备注",
+      "state": "enforced",
+      "verdict": "pass",
+      "detail": "每页唯一 claim+role+speak_seconds；tell 为口语讲法"
+    },
+    {
+      "item": "问答 30 秒骨架",
+      "state": "enforced",
+      "verdict": "pass",
+      "detail": "3 条 qa，direct/evidence_page/limit 骨架"
+    },
+    {
+      "item": "图绑定",
+      "state": "enforced",
+      "verdict": "pass",
+      "detail": "引用图存在且有逐字题注；未用图进取舍；示意图标 schematic"
+    },
+    {
+      "item": "模板/编辑合规",
+      "state": "enforced",
+      "verdict": "pass",
+      "detail": "母版数不变/版式只来自模板/主题字节一致/edit 有逐页 diff+版本快照"
+    },
+    {
+      "item": "edit 模式 change_records 逐页对照表",
+      "state": "enforced",
+      "verdict": "pass",
+      "detail": "页号/改了什么/保留什么，与 build_report 改写页对上"
+    },
+    {
+      "item": "导出与契约",
+      "state": "enforced",
+      "verdict": "warn",
+      "detail": "pdf_ok=False pngs=0（演示环境缺转换器 = warn，记 limits）"
+    }
   ],
   "numeric_unbacked": [],
   "registry_evidence": {
-    "mode": "edit", "case_id": "example_case", "pages_planned": 9, "pages_within_cap": true,
-    "slides_with_role": 9, "slides_with_role_ratio": 1.0, "evidence_rows": 12,
-    "quotes_checked": 12, "quotes_verbatim_ratio": 1.0, "numbers_checked": 12,
-    "numbers_unbacked": 0, "evidence_gate_verdict": "pass",
-    "selfcheck_hard_failures": 0, "selfcheck_warnings": 2,
-    "render_pdf_ok": false, "render_pngs": 0, "model_requests_used": 4,
+    "mode": "edit",
+    "case_id": "example_case",
+    "pages_planned": 9,
+    "pages_within_cap": true,
+    "slides_with_role": 9,
+    "slides_with_role_ratio": 1.0,
+    "evidence_rows": 12,
+    "quotes_checked": 12,
+    "quotes_verbatim_ratio": 1.0,
+    "numbers_checked": 12,
+    "numbers_unbacked": 0,
+    "evidence_gate_verdict": "pass",
+    "selfcheck_hard_failures": 0,
+    "selfcheck_warnings": 2,
+    "render_pdf_ok": false,
+    "render_pngs": 0,
+    "model_requests_used": 4,
     "wall_time_seconds": 660
   },
   "limits": [
@@ -196,5 +826,32 @@
   "preview_png_list": [],
   "slides_file": "plan.json",
   "coverage_file": "plan.json",
-  "change_records_file": "versions/versions.jsonl"
+  "change_records_file": "versions/versions.jsonl",
+  "pre_delivery_5q": [
+    {
+      "q": "页数 ≤ 上限、正页讲时 ≤ 时限？",
+      "answer": "yes",
+      "evidence": "max_slides=10, total 9 页；speak_seconds 合计 690s ≤ 12min=720s（verify: hard slide cap / spoken time fits budget pass）"
+    },
+    {
+      "q": "每页有唯一 claim 且 quote 逐字可回源？",
+      "answer": "yes",
+      "evidence": "9 页各 1 条 claim；12/12 quotes 在 sources 逐字命中（verify: claim per slide / quotes found in source text pass）"
+    },
+    {
+      "q": "模板/母版继承无破坏？",
+      "answer": "yes",
+      "evidence": "source_baseline 主题 sha256 前后一致、版式只来自起始 deck（verify: theme preserved pass）"
+    },
+    {
+      "q": "edit 模式逐页 diff 台账全？",
+      "answer": "yes",
+      "evidence": "change_records.per_page 9 行 = build_report 8 rewrite + 1 add_slide，versions.jsonl 逐行内嵌（verify: change_records per-page table pass）"
+    },
+    {
+      "q": "版本快照可回退？",
+      "answer": "yes",
+      "evidence": "versions/deck_v2.pptx 存在，复制回 deck.pptx 即回退（verify: version snapshot exists pass）"
+    }
+  ]
 }
