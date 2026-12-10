@@ -18,7 +18,7 @@
       "path": "figure_spec.json",
       "format": "json",
       "description": "resolved figure spec: data file, sheet, row and column for every mark, style preset, fonts",
-      "sha256": "bebc3f0fbade2a4d74a258c6cdaa8f04fab9598cf424d6c617d12cca35cb7a09"
+      "sha256": "ff9dc41684234554fce9b272d8c7e264ffa35bd05b35a9b5fa3831b3e2f3e9bc"
     },
     {
       "path": "data_map.csv",
@@ -425,6 +425,18 @@
     "svg_line": "SVG OK: example_schematic.svg 21516 bytes",
     "note": "lines above are the verbatim output of this run's artifact re-read; sizes and sha256 are per artifact"
   },
+  "numeric_checks": {
+    "id": "numeric_checks",
+    "gate": "skipped_not_provided",
+    "warn": true,
+    "gate_note": "来源未提供该项内容，下游不得宣称已核对；原因：no numeric marks/stats in this figure",
+    "items": [],
+    "summary": {
+      "total": 0,
+      "matched": 0,
+      "unmatched": 0
+    }
+  },
   "numeric_unbacked": [],
   "registry_evidence": {
     "schema": "registry-evidence/1",
@@ -606,22 +618,35 @@
     "evidence",
     "numerics",
     "gain",
+    "finalize",
+    "skeleton-preserved",
+    "render",
+    "machine",
+    "evidence",
+    "numerics",
+    "gain",
+    "finalize",
+    "skeleton-preserved",
+    "machine",
+    "evidence",
+    "numerics",
+    "gain",
+    "finalize",
+    "skeleton-preserved",
+    "machine",
+    "evidence",
+    "numerics",
+    "gain",
+    "finalize",
+    "skeleton-preserved",
+    "machine",
+    "evidence",
+    "numerics",
+    "gain",
     "finalize"
   ],
   "_f83": {
     "applied": true,
     "spec_version": "formula83/1"
-  },
-  "numeric_checks": {
-    "id": "numeric_checks",
-    "gate": "skipped_not_provided",
-    "warn": true,
-    "gate_note": "来源未提供该项内容，下游不得宣称已核对；原因：no numeric marks/stats in this figure",
-    "items": [],
-    "summary": {
-      "total": 0,
-      "matched": 0,
-      "unmatched": 0
-    }
   }
 }
