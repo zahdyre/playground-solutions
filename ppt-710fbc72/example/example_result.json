@@ -1,0 +1,2873 @@
+{
+  "schema_version": "1.0",
+  "status": "complete",
+  "deliverable": {
+    "pptx": "/app/output/deck.pptx",
+    "bytes": 42311,
+    "sha256": "182c33eb5da956cf698c529325fdfd0fa61cdad9ae699f58029f671f80b54120",
+    "slides": 9,
+    "masters": 1,
+    "layouts": [
+      "Title Slide",
+      "Title and Content",
+      "Two Content"
+    ],
+    "notes_slides": 9,
+    "pictures": 2,
+    "template": "/input/template.pptx",
+    "template_preserved": true,
+    "slide_size": {
+      "cx": 12192000,
+      "cy": 6858000,
+      "width_in": 13.3333,
+      "height_in": 7.5
+    }
+  },
+  "slides": [
+    {
+      "index": 1,
+      "layout": "Title Slide",
+      "layout_planned": "Title Slide",
+      "title": "季度业务回顾",
+      "claim": "用一个财年的数据回答三件事：交付是否变快、风险在哪里、下一步做什么。",
+      "subtitle": "2026 财年 · 工程效能平台",
+      "body": null,
+      "body2": null,
+      "caption": null,
+      "notes": "开场先用一句话交代范围：这是一个财年的工程效能回顾，重点看三条指标和两类风险。每一页都会给出处，方便会后核对；如果时间紧，附录两页可以直接跳过。",
+      "notes_chars": 72,
+      "text_chars": 41,
+      "pictures": 0,
+      "evidence": [
+        {
+          "quote": "季度业务回顾",
+          "source_loc": "start.pptx#slide1"
+        },
+        {
+          "quote": "2026 财年 · 工程效能平台",
+          "source_loc": "start.pptx#slide1"
+        }
+      ],
+      "figures": [],
+      "migrated_from": [
+        0
+      ],
+      "tradeoffs": []
+    },
+    {
+      "index": 2,
+      "layout": "Title and Content",
+      "layout_planned": "Title and Content",
+      "title": "议程",
+      "claim": "十分钟走完背景、指标、风险、下一步四段。",
+      "subtitle": null,
+      "body": [
+        "背景与目标",
+        "关键指标",
+        "第二段说明",
+        "下一步计划"
+      ],
+      "body2": null,
+      "caption": null,
+      "notes": "先把路线图说清楚：从背景讲到指标，再讨论风险，最后收敛到下一步。全程控制在十分钟以内，中间可以随时打断提问。",
+      "notes_chars": 54,
+      "text_chars": 43,
+      "pictures": 0,
+      "evidence": [
+        {
+          "quote": "背景与目标",
+          "source_loc": "start.pptx#slide2"
+        },
+        {
+          "quote": "下一步计划",
+          "source_loc": "start.pptx#slide2"
+        }
+      ],
+      "figures": [],
+      "migrated_from": [
+        1
+      ],
+      "tradeoffs": []
+    },
+    {
+      "index": 3,
+      "layout": "Title and Content",
+      "layout_planned": "Title and Content",
+      "title": "关键指标",
+      "claim": "三项核心指标同向改善：收入、客户数、交付周期。",
+      "subtitle": null,
+      "body": [
+        "收入同比增长 23%",
+        "活跃客户 1,284 家",
+        "交付周期缩短 31%",
+        "见图 1"
+      ],
+      "body2": null,
+      "caption": "图 1 收入与交付周期趋势（示意图）",
+      "notes": "这一页只强调三个数：收入、活跃客户和交付周期。图一展示的是同一组数据的时间趋势，纵轴从零开始，避免视觉上夸大增幅。",
+      "notes_chars": 57,
+      "text_chars": 81,
+      "pictures": 1,
+      "evidence": [
+        {
+          "quote": "收入同比增长 23%",
+          "source_loc": "start.pptx#slide3"
+        },
+        {
+          "quote": "活跃客户 1,284 家",
+          "source_loc": "start.pptx#slide3"
+        },
+        {
+          "quote": "交付周期缩短 31%",
+          "source_loc": "start.pptx#slide3"
+        }
+      ],
+      "figures": [],
+      "migrated_from": [
+        2
+      ],
+      "tradeoffs": []
+    },
+    {
+      "index": 4,
+      "layout": "Two Content",
+      "layout_planned": "Two Content",
+      "title": "双栏对比",
+      "claim": "现状与目标一一对应：流程对引擎、工具链对模板。",
+      "subtitle": null,
+      "body": [
+        "左侧：现状",
+        "流程分散",
+        "工具链割裂"
+      ],
+      "body2": [
+        "右侧：目标",
+        "统一引擎",
+        "标准模板"
+      ],
+      "caption": null,
+      "notes": "左边是现状，右边是目标，两边其实一一对应：流程分散对应统一引擎，工具链割裂对应标准模板。这一页一分钟讲完，不展开细节。",
+      "notes_chars": 59,
+      "text_chars": 54,
+      "pictures": 0,
+      "evidence": [
+        {
+          "quote": "流程分散",
+          "source_loc": "start.pptx#slide4"
+        },
+        {
+          "quote": "统一引擎",
+          "source_loc": "start.pptx#slide4"
+        },
+        {
+          "quote": "标准模板",
+          "source_loc": "start.pptx#slide4"
+        }
+      ],
+      "figures": [],
+      "migrated_from": [
+        3
+      ],
+      "tradeoffs": []
+    },
+    {
+      "index": 5,
+      "layout": "Title and Content",
+      "layout_planned": "Title and Content",
+      "title": "风险与应对",
+      "claim": "两条最可能影响交付的风险，各有一个已启动的应对动作。",
+      "subtitle": null,
+      "body": [
+        "供应链波动 → 双源采购",
+        "人才缺口 → 内部培养"
+      ],
+      "body2": null,
+      "caption": null,
+      "notes": "风险只讲两条最可能影响交付的：供应链和人才。箭头后面是对应动作，责任人和时间点会后单独发给大家，这里不占时间。",
+      "notes_chars": 55,
+      "text_chars": 48,
+      "pictures": 0,
+      "evidence": [
+        {
+          "quote": "供应链波动 → 双源采购",
+          "source_loc": "start.pptx#slide5"
+        },
+        {
+          "quote": "人才缺口 → 内部培养",
+          "source_loc": "start.pptx#slide5"
+        }
+      ],
+      "figures": [],
+      "migrated_from": [
+        4
+      ],
+      "tradeoffs": []
+    },
+    {
+      "index": 6,
+      "layout": "Title and Content",
+      "layout_planned": "Title and Content",
+      "title": "附录 A：术语",
+      "claim": "两个术语解释，供不熟悉 OOXML 的同事查阅。",
+      "subtitle": null,
+      "body": [
+        "EMU：English Metric Unit",
+        "Placeholder：占位符"
+      ],
+      "body2": null,
+      "caption": null,
+      "notes": "术语页留给不熟悉 OOXML 的同事：EMU 是 Office 内部的长度单位，占位符则是模板继承的入口。正式汇报时可以快速带过。",
+      "notes_chars": 65,
+      "text_chars": 65,
+      "pictures": 0,
+      "evidence": [
+        {
+          "quote": "EMU：English Metric Unit",
+          "source_loc": "start.pptx#slide7"
+        },
+        {
+          "quote": "Placeholder：占位符",
+          "source_loc": "start.pptx#slide7"
+        }
+      ],
+      "figures": [],
+      "migrated_from": [
+        6
+      ],
+      "tradeoffs": []
+    },
+    {
+      "index": 7,
+      "layout": "Title and Content",
+      "layout_planned": "Title and Content",
+      "title": "附录 B：数据",
+      "claim": "数据口径与样本范围备查：内部报表、2025Q4 样本。",
+      "subtitle": null,
+      "body": [
+        "图表见右（图 2）",
+        "数据来源：内部报表",
+        "备注：样本 2025Q4"
+      ],
+      "body2": null,
+      "caption": "图 2 样本分布（示意图）",
+      "notes": "附录是数据口径和样本说明，正式汇报不展开，放在这里备查。如果评审问起样本来源，就指这一页，不要临场推断。",
+      "notes_chars": 52,
+      "text_chars": 72,
+      "pictures": 1,
+      "evidence": [
+        {
+          "quote": "数据来源：内部报表",
+          "source_loc": "start.pptx#slide8"
+        },
+        {
+          "quote": "备注：样本 2025Q4",
+          "source_loc": "start.pptx#slide8"
+        }
+      ],
+      "figures": [],
+      "migrated_from": [
+        7
+      ],
+      "tradeoffs": []
+    },
+    {
+      "index": 8,
+      "layout": "Title and Content",
+      "layout_planned": "Title and Content",
+      "title": "结论与下一步",
+      "claim": "把前面的指标与风险收敛成两条可执行的下一步。",
+      "subtitle": null,
+      "body": [
+        "下一步计划：统一引擎接入试点",
+        "标准模板在三条业务线推广"
+      ],
+      "body2": null,
+      "caption": null,
+      "notes": "最后收敛到下一步：先把统一引擎接进试点，再把标准模板推到三条业务线。这两件事都不需要新增预算，主要是排期和人力协调。",
+      "notes_chars": 58,
+      "text_chars": 52,
+      "pictures": 0,
+      "evidence": [
+        {
+          "quote": "下一步计划",
+          "source_loc": "start.pptx#slide2"
+        },
+        {
+          "quote": "统一引擎",
+          "source_loc": "start.pptx#slide4"
+        },
+        {
+          "quote": "标准模板",
+          "source_loc": "start.pptx#slide4"
+        }
+      ],
+      "figures": [],
+      "migrated_from": [],
+      "tradeoffs": []
+    },
+    {
+      "index": 9,
+      "layout": "Title Slide",
+      "layout_planned": "Title Slide",
+      "title": "谢谢",
+      "claim": "结束并邀请提问。",
+      "subtitle": "欢迎提问",
+      "body": null,
+      "body2": null,
+      "caption": null,
+      "notes": "以上就是本次回顾的全部内容，欢迎提问。材料和数据附录都留在共享目录里，会后可以按页核对。",
+      "notes_chars": 44,
+      "text_chars": 25,
+      "pictures": 0,
+      "evidence": [
+        {
+          "quote": "谢谢",
+          "source_loc": "start.pptx#slide6"
+        },
+        {
+          "quote": "欢迎提问",
+          "source_loc": "start.pptx#slide6"
+        }
+      ],
+      "figures": [],
+      "migrated_from": [
+        5
+      ],
+      "tradeoffs": []
+    }
+  ],
+  "evidence_map": [
+    {
+      "slide": 1,
+      "claim": "用一个财年的数据回答三件事：交付是否变快、风险在哪里、下一步做什么。",
+      "quote": "季度业务回顾",
+      "source_loc": "start.pptx#slide1",
+      "verbatim": true,
+      "numbers": [],
+      "checked_against": "/input/start.pptx"
+    },
+    {
+      "slide": 1,
+      "claim": "用一个财年的数据回答三件事：交付是否变快、风险在哪里、下一步做什么。",
+      "quote": "2026 财年 · 工程效能平台",
+      "source_loc": "start.pptx#slide1",
+      "verbatim": true,
+      "numbers": [
+        "2026"
+      ],
+      "checked_against": "/input/start.pptx"
+    },
+    {
+      "slide": 2,
+      "claim": "十分钟走完背景、指标、风险、下一步四段。",
+      "quote": "背景与目标",
+      "source_loc": "start.pptx#slide2",
+      "verbatim": true,
+      "numbers": [],
+      "checked_against": "/input/start.pptx"
+    },
+    {
+      "slide": 2,
+      "claim": "十分钟走完背景、指标、风险、下一步四段。",
+      "quote": "下一步计划",
+      "source_loc": "start.pptx#slide2",
+      "verbatim": true,
+      "numbers": [],
+      "checked_against": "/input/start.pptx"
+    },
+    {
+      "slide": 3,
+      "claim": "三项核心指标同向改善：收入、客户数、交付周期。",
+      "quote": "收入同比增长 23%",
+      "source_loc": "start.pptx#slide3",
+      "verbatim": true,
+      "numbers": [
+        "23%"
+      ],
+      "checked_against": "/input/start.pptx"
+    },
+    {
+      "slide": 3,
+      "claim": "三项核心指标同向改善：收入、客户数、交付周期。",
+      "quote": "活跃客户 1,284 家",
+      "source_loc": "start.pptx#slide3",
+      "verbatim": true,
+      "numbers": [
+        "1,284"
+      ],
+      "checked_against": "/input/start.pptx"
+    },
+    {
+      "slide": 3,
+      "claim": "三项核心指标同向改善：收入、客户数、交付周期。",
+      "quote": "交付周期缩短 31%",
+      "source_loc": "start.pptx#slide3",
+      "verbatim": true,
+      "numbers": [
+        "31%"
+      ],
+      "checked_against": "/input/start.pptx"
+    },
+    {
+      "slide": 4,
+      "claim": "现状与目标一一对应：流程对引擎、工具链对模板。",
+      "quote": "流程分散",
+      "source_loc": "start.pptx#slide4",
+      "verbatim": true,
+      "numbers": [],
+      "checked_against": "/input/start.pptx"
+    },
+    {
+      "slide": 4,
+      "claim": "现状与目标一一对应：流程对引擎、工具链对模板。",
+      "quote": "统一引擎",
+      "source_loc": "start.pptx#slide4",
+      "verbatim": true,
+      "numbers": [],
+      "checked_against": "/input/start.pptx"
+    },
+    {
+      "slide": 4,
+      "claim": "现状与目标一一对应：流程对引擎、工具链对模板。",
+      "quote": "标准模板",
+      "source_loc": "start.pptx#slide4",
+      "verbatim": true,
+      "numbers": [],
+      "checked_against": "/input/start.pptx"
+    },
+    {
+      "slide": 5,
+      "claim": "两条最可能影响交付的风险，各有一个已启动的应对动作。",
+      "quote": "供应链波动 → 双源采购",
+      "source_loc": "start.pptx#slide5",
+      "verbatim": true,
+      "numbers": [],
+      "checked_against": "/input/start.pptx"
+    },
+    {
+      "slide": 5,
+      "claim": "两条最可能影响交付的风险，各有一个已启动的应对动作。",
+      "quote": "人才缺口 → 内部培养",
+      "source_loc": "start.pptx#slide5",
+      "verbatim": true,
+      "numbers": [],
+      "checked_against": "/input/start.pptx"
+    },
+    {
+      "slide": 6,
+      "claim": "两个术语解释，供不熟悉 OOXML 的同事查阅。",
+      "quote": "EMU：English Metric Unit",
+      "source_loc": "start.pptx#slide7",
+      "verbatim": true,
+      "numbers": [],
+      "checked_against": "/input/start.pptx"
+    },
+    {
+      "slide": 6,
+      "claim": "两个术语解释，供不熟悉 OOXML 的同事查阅。",
+      "quote": "Placeholder：占位符",
+      "source_loc": "start.pptx#slide7",
+      "verbatim": true,
+      "numbers": [],
+      "checked_against": "/input/start.pptx"
+    },
+    {
+      "slide": 7,
+      "claim": "数据口径与样本范围备查：内部报表、2025Q4 样本。",
+      "quote": "数据来源：内部报表",
+      "source_loc": "start.pptx#slide8",
+      "verbatim": true,
+      "numbers": [],
+      "checked_against": "/input/start.pptx"
+    },
+    {
+      "slide": 7,
+      "claim": "数据口径与样本范围备查：内部报表、2025Q4 样本。",
+      "quote": "备注：样本 2025Q4",
+      "source_loc": "start.pptx#slide8",
+      "verbatim": true,
+      "numbers": [
+        "2025"
+      ],
+      "checked_against": "/input/start.pptx"
+    },
+    {
+      "slide": 8,
+      "claim": "把前面的指标与风险收敛成两条可执行的下一步。",
+      "quote": "下一步计划",
+      "source_loc": "start.pptx#slide2",
+      "verbatim": true,
+      "numbers": [],
+      "checked_against": "/input/start.pptx"
+    },
+    {
+      "slide": 8,
+      "claim": "把前面的指标与风险收敛成两条可执行的下一步。",
+      "quote": "统一引擎",
+      "source_loc": "start.pptx#slide4",
+      "verbatim": true,
+      "numbers": [],
+      "checked_against": "/input/start.pptx"
+    },
+    {
+      "slide": 8,
+      "claim": "把前面的指标与风险收敛成两条可执行的下一步。",
+      "quote": "标准模板",
+      "source_loc": "start.pptx#slide4",
+      "verbatim": true,
+      "numbers": [],
+      "checked_against": "/input/start.pptx"
+    },
+    {
+      "slide": 9,
+      "claim": "结束并邀请提问。",
+      "quote": "谢谢",
+      "source_loc": "start.pptx#slide6",
+      "verbatim": true,
+      "numbers": [],
+      "checked_against": "/input/start.pptx"
+    },
+    {
+      "slide": 9,
+      "claim": "结束并邀请提问。",
+      "quote": "欢迎提问",
+      "source_loc": "start.pptx#slide6",
+      "verbatim": true,
+      "numbers": [],
+      "checked_against": "/input/start.pptx"
+    }
+  ],
+  "template_rule_map": [
+    {
+      "slide": 1,
+      "layout": "Title Slide",
+      "items": [
+        {
+          "item": "slide01.layout_inheritance",
+          "template_value": "layout part exists in template and every ph (type,idx) matches it",
+          "applied": {
+            "layout": "Title Slide",
+            "layout_part": "ppt/slideLayouts/slideLayout1.xml",
+            "in_template": true,
+            "placeholders": 5,
+            "unmatched": []
+          },
+          "match": true,
+          "gate": "enforced"
+        },
+        {
+          "item": "slide01.no_xfrm_override",
+          "template_value": "placeholder <p:spPr> has no <a:xfrm> (geometry inherited)",
+          "applied": {
+            "placeholders": 4,
+            "explicit_xfrm": []
+          },
+          "match": true,
+          "gate": "enforced"
+        },
+        {
+          "item": "slide01.font_ladder",
+          "template_value": "title >= body >= caption and all >= template floor (title 44 / body 28 / caption 12 / sub 32)",
+          "applied": {
+            "title_pt": [
+              44.0
+            ],
+            "subtitle_pt": [
+              32.0
+            ],
+            "body_pt": [],
+            "caption_pt": [],
+            "floor_pt": {
+              "title": 44.0,
+              "body": 28.0,
+              "caption": 12.0,
+              "subtitle": 32.0
+            },
+            "violations": []
+          },
+          "match": true,
+          "gate": "enforced"
+        },
+        {
+          "item": "slide01.text_fit",
+          "template_value": "chars x size budget fits the inherited box (no overflow, no silent shrink)",
+          "applied": {
+            "boxes": 2,
+            "worst": {
+              "name": "Title 2",
+              "slot": "title",
+              "pt": 44.0,
+              "lines": 1,
+              "need_in": 0.746,
+              "box_in": 1.508,
+              "ratio": 0.495
+            },
+            "overflow": []
+          },
+          "match": true,
+          "gate": "enforced"
+        },
+        {
+          "item": "slide01.image_aspect",
+          "template_value": "display aspect within 2% of native pixel aspect",
+          "applied": {
+            "pictures": 0
+          },
+          "match": null,
+          "gate": "skipped_not_provided",
+          "detail": "no picture on this slide"
+        },
+        {
+          "item": "slide01.footer",
+          "template_value": "layout footer placeholder is carried on the slide with text",
+          "applied": {
+            "layout_has_ftr": true,
+            "on_slide": true,
+            "text": "工程效能平台 · 2026 年度回顾"
+          },
+          "match": true,
+          "gate": "enforced"
+        },
+        {
+          "item": "slide01.slide_number",
+          "template_value": "layout slide-number placeholder carries a live slidenum field",
+          "applied": {
+            "layout_has_sldNum": true,
+            "on_slide": true,
+            "fields": [
+              "slidenum"
+            ],
+            "text": "1"
+          },
+          "match": true,
+          "gate": "enforced"
+        },
+        {
+          "item": "slide01.caption_ref",
+          "template_value": "figure/table caption number is referenced by the body text",
+          "applied": {
+            "captions": []
+          },
+          "match": null,
+          "gate": "skipped_not_provided",
+          "detail": "no caption on this slide"
+        },
+        {
+          "item": "slide01.notes",
+          "template_value": "notes slide exists and is not empty",
+          "applied": {
+            "chars": 72
+          },
+          "match": true,
+          "gate": "enforced"
+        },
+        {
+          "item": "slide01.notes_not_repeat",
+          "template_value": "no body paragraph (>=10 chars) appears verbatim in notes",
+          "applied": {
+            "repeated": [],
+            "notes_chars": 72
+          },
+          "match": true,
+          "gate": "enforced"
+        },
+        {
+          "item": "slide01.evidence_trace",
+          "template_value": "every quote verbatim in source; every page number appears in a quote",
+          "applied": {
+            "quotes": 2,
+            "verbatim": 2,
+            "numbers": [
+              "2026"
+            ],
+            "backed": [
+              "2026"
+            ],
+            "unbacked": [],
+            "missing_quotes": []
+          },
+          "match": true,
+          "gate": "enforced"
+        },
+        {
+          "item": "slide01.plan_layout",
+          "template_value": "deck layout equals the plan layout",
+          "applied": {
+            "planned": "Title Slide",
+            "applied": "Title Slide"
+          },
+          "match": true,
+          "gate": "enforced"
+        }
+      ]
+    },
+    {
+      "slide": 2,
+      "layout": "Title and Content",
+      "items": [
+        {
+          "item": "slide02.layout_inheritance",
+          "template_value": "layout part exists in template and every ph (type,idx) matches it",
+          "applied": {
+            "layout": "Title and Content",
+            "layout_part": "ppt/slideLayouts/slideLayout2.xml",
+            "in_template": true,
+            "placeholders": 5,
+            "unmatched": []
+          },
+          "match": true,
+          "gate": "enforced"
+        },
+        {
+          "item": "slide02.no_xfrm_override",
+          "template_value": "placeholder <p:spPr> has no <a:xfrm> (geometry inherited)",
+          "applied": {
+            "placeholders": 4,
+            "explicit_xfrm": []
+          },
+          "match": true,
+          "gate": "enforced"
+        },
+        {
+          "item": "slide02.font_ladder",
+          "template_value": "title >= body >= caption and all >= template floor (title 44 / body 32 / caption 14 / sub 28)",
+          "applied": {
+            "title_pt": [
+              44.0
+            ],
+            "subtitle_pt": [],
+            "body_pt": [
+              32.0
+            ],
+            "caption_pt": [],
+            "floor_pt": {
+              "title": 44.0,
+              "body": 32.0,
+              "caption": 14.0,
+              "subtitle": 28.0
+            },
+            "violations": []
+          },
+          "match": true,
+          "gate": "enforced"
+        },
+        {
+          "item": "slide02.text_fit",
+          "template_value": "chars x size budget fits the inherited box (no overflow, no silent shrink)",
+          "applied": {
+            "boxes": 2,
+            "worst": {
+              "name": "Title 2",
+              "slot": "title",
+              "pt": 44.0,
+              "lines": 1,
+              "need_in": 0.746,
+              "box_in": 1.15,
+              "ratio": 0.648
+            },
+            "overflow": []
+          },
+          "match": true,
+          "gate": "enforced"
+        },
+        {
+          "item": "slide02.image_aspect",
+          "template_value": "display aspect within 2% of native pixel aspect",
+          "applied": {
+            "pictures": 0
+          },
+          "match": null,
+          "gate": "skipped_not_provided",
+          "detail": "no picture on this slide"
+        },
+        {
+          "item": "slide02.footer",
+          "template_value": "layout footer placeholder is carried on the slide with text",
+          "applied": {
+            "layout_has_ftr": true,
+            "on_slide": true,
+            "text": "工程效能平台 · 2026 年度回顾"
+          },
+          "match": true,
+          "gate": "enforced"
+        },
+        {
+          "item": "slide02.slide_number",
+          "template_value": "layout slide-number placeholder carries a live slidenum field",
+          "applied": {
+            "layout_has_sldNum": true,
+            "on_slide": true,
+            "fields": [
+              "slidenum"
+            ],
+            "text": "2"
+          },
+          "match": true,
+          "gate": "enforced"
+        },
+        {
+          "item": "slide02.caption_ref",
+          "template_value": "figure/table caption number is referenced by the body text",
+          "applied": {
+            "captions": []
+          },
+          "match": null,
+          "gate": "skipped_not_provided",
+          "detail": "no caption on this slide"
+        },
+        {
+          "item": "slide02.notes",
+          "template_value": "notes slide exists and is not empty",
+          "applied": {
+            "chars": 54
+          },
+          "match": true,
+          "gate": "enforced"
+        },
+        {
+          "item": "slide02.notes_not_repeat",
+          "template_value": "no body paragraph (>=10 chars) appears verbatim in notes",
+          "applied": {
+            "repeated": [],
+            "notes_chars": 54
+          },
+          "match": true,
+          "gate": "enforced"
+        },
+        {
+          "item": "slide02.evidence_trace",
+          "template_value": "every quote verbatim in source; every page number appears in a quote",
+          "applied": {
+            "quotes": 2,
+            "verbatim": 2,
+            "numbers": [],
+            "backed": [],
+            "unbacked": [],
+            "missing_quotes": []
+          },
+          "match": true,
+          "gate": "enforced"
+        },
+        {
+          "item": "slide02.plan_layout",
+          "template_value": "deck layout equals the plan layout",
+          "applied": {
+            "planned": "Title and Content",
+            "applied": "Title and Content"
+          },
+          "match": true,
+          "gate": "enforced"
+        }
+      ]
+    },
+    {
+      "slide": 3,
+      "layout": "Title and Content",
+      "items": [
+        {
+          "item": "slide03.layout_inheritance",
+          "template_value": "layout part exists in template and every ph (type,idx) matches it",
+          "applied": {
+            "layout": "Title and Content",
+            "layout_part": "ppt/slideLayouts/slideLayout2.xml",
+            "in_template": true,
+            "placeholders": 5,
+            "unmatched": []
+          },
+          "match": true,
+          "gate": "enforced"
+        },
+        {
+          "item": "slide03.no_xfrm_override",
+          "template_value": "placeholder <p:spPr> has no <a:xfrm> (geometry inherited)",
+          "applied": {
+            "placeholders": 4,
+            "explicit_xfrm": []
+          },
+          "match": true,
+          "gate": "enforced"
+        },
+        {
+          "item": "slide03.font_ladder",
+          "template_value": "title >= body >= caption and all >= template floor (title 44 / body 32 / caption 14 / sub 28)",
+          "applied": {
+            "title_pt": [
+              44.0
+            ],
+            "subtitle_pt": [],
+            "body_pt": [
+              32.0
+            ],
+            "caption_pt": [
+              32.0
+            ],
+            "floor_pt": {
+              "title": 44.0,
+              "body": 32.0,
+              "caption": 14.0,
+              "subtitle": 28.0
+            },
+            "violations": []
+          },
+          "match": true,
+          "gate": "enforced"
+        },
+        {
+          "item": "slide03.text_fit",
+          "template_value": "chars x size budget fits the inherited box (no overflow, no silent shrink)",
+          "applied": {
+            "boxes": 2,
+            "worst": {
+              "name": "Title 2",
+              "slot": "title",
+              "pt": 44.0,
+              "lines": 1,
+              "need_in": 0.746,
+              "box_in": 1.15,
+              "ratio": 0.648
+            },
+            "overflow": []
+          },
+          "match": true,
+          "gate": "enforced"
+        },
+        {
+          "item": "slide03.image_aspect",
+          "template_value": "|display_aspect / native_aspect - 1| <= 0.02",
+          "applied": {
+            "pictures": 1,
+            "native_known": 1,
+            "max_deviation": 0.0,
+            "worst": "Picture 6"
+          },
+          "match": true,
+          "gate": "enforced"
+        },
+        {
+          "item": "slide03.footer",
+          "template_value": "layout footer placeholder is carried on the slide with text",
+          "applied": {
+            "layout_has_ftr": true,
+            "on_slide": true,
+            "text": "工程效能平台 · 2026 年度回顾"
+          },
+          "match": true,
+          "gate": "enforced"
+        },
+        {
+          "item": "slide03.slide_number",
+          "template_value": "layout slide-number placeholder carries a live slidenum field",
+          "applied": {
+            "layout_has_sldNum": true,
+            "on_slide": true,
+            "fields": [
+              "slidenum"
+            ],
+            "text": "3"
+          },
+          "match": true,
+          "gate": "enforced"
+        },
+        {
+          "item": "slide03.caption_ref",
+          "template_value": "every caption number appears in the body text",
+          "applied": {
+            "captions": [
+              {
+                "label": "图",
+                "num": 1,
+                "shape": "Content 3",
+                "pt": 32.0,
+                "text": "图 1 收入与交付周期趋势（示意图）"
+              }
+            ],
+            "body_refs": [
+              1
+            ],
+            "unreferenced": []
+          },
+          "match": true,
+          "gate": "enforced"
+        },
+        {
+          "item": "slide03.notes",
+          "template_value": "notes slide exists and is not empty",
+          "applied": {
+            "chars": 57
+          },
+          "match": true,
+          "gate": "enforced"
+        },
+        {
+          "item": "slide03.notes_not_repeat",
+          "template_value": "no body paragraph (>=10 chars) appears verbatim in notes",
+          "applied": {
+            "repeated": [],
+            "notes_chars": 57
+          },
+          "match": true,
+          "gate": "enforced"
+        },
+        {
+          "item": "slide03.evidence_trace",
+          "template_value": "every quote verbatim in source; every page number appears in a quote",
+          "applied": {
+            "quotes": 3,
+            "verbatim": 3,
+            "numbers": [
+              "23%",
+              "1,284",
+              "31%"
+            ],
+            "backed": [
+              "23%",
+              "1,284",
+              "31%"
+            ],
+            "unbacked": [],
+            "missing_quotes": []
+          },
+          "match": true,
+          "gate": "enforced"
+        },
+        {
+          "item": "slide03.plan_layout",
+          "template_value": "deck layout equals the plan layout",
+          "applied": {
+            "planned": "Title and Content",
+            "applied": "Title and Content"
+          },
+          "match": true,
+          "gate": "enforced"
+        }
+      ]
+    },
+    {
+      "slide": 4,
+      "layout": "Two Content",
+      "items": [
+        {
+          "item": "slide04.layout_inheritance",
+          "template_value": "layout part exists in template and every ph (type,idx) matches it",
+          "applied": {
+            "layout": "Two Content",
+            "layout_part": "ppt/slideLayouts/slideLayout4.xml",
+            "in_template": true,
+            "placeholders": 6,
+            "unmatched": []
+          },
+          "match": true,
+          "gate": "enforced"
+        },
+        {
+          "item": "slide04.no_xfrm_override",
+          "template_value": "placeholder <p:spPr> has no <a:xfrm> (geometry inherited)",
+          "applied": {
+            "placeholders": 5,
+            "explicit_xfrm": []
+          },
+          "match": true,
+          "gate": "enforced"
+        },
+        {
+          "item": "slide04.font_ladder",
+          "template_value": "title >= body >= caption and all >= template floor (title 44 / body 28 / caption 12 / sub 28)",
+          "applied": {
+            "title_pt": [
+              44.0
+            ],
+            "subtitle_pt": [],
+            "body_pt": [
+              28.0,
+              28.0
+            ],
+            "caption_pt": [],
+            "floor_pt": {
+              "title": 44.0,
+              "body": 28.0,
+              "caption": 12.0,
+              "subtitle": 28.0
+            },
+            "violations": []
+          },
+          "match": true,
+          "gate": "enforced"
+        },
+        {
+          "item": "slide04.text_fit",
+          "template_value": "chars x size budget fits the inherited box (no overflow, no silent shrink)",
+          "applied": {
+            "boxes": 3,
+            "worst": {
+              "name": "Title 2",
+              "slot": "title",
+              "pt": 44.0,
+              "lines": 1,
+              "need_in": 0.746,
+              "box_in": 1.15,
+              "ratio": 0.648
+            },
+            "overflow": []
+          },
+          "match": true,
+          "gate": "enforced"
+        },
+        {
+          "item": "slide04.image_aspect",
+          "template_value": "display aspect within 2% of native pixel aspect",
+          "applied": {
+            "pictures": 0
+          },
+          "match": null,
+          "gate": "skipped_not_provided",
+          "detail": "no picture on this slide"
+        },
+        {
+          "item": "slide04.footer",
+          "template_value": "layout footer placeholder is carried on the slide with text",
+          "applied": {
+            "layout_has_ftr": true,
+            "on_slide": true,
+            "text": "工程效能平台 · 2026 年度回顾"
+          },
+          "match": true,
+          "gate": "enforced"
+        },
+        {
+          "item": "slide04.slide_number",
+          "template_value": "layout slide-number placeholder carries a live slidenum field",
+          "applied": {
+            "layout_has_sldNum": true,
+            "on_slide": true,
+            "fields": [
+              "slidenum"
+            ],
+            "text": "4"
+          },
+          "match": true,
+          "gate": "enforced"
+        },
+        {
+          "item": "slide04.caption_ref",
+          "template_value": "figure/table caption number is referenced by the body text",
+          "applied": {
+            "captions": []
+          },
+          "match": null,
+          "gate": "skipped_not_provided",
+          "detail": "no caption on this slide"
+        },
+        {
+          "item": "slide04.notes",
+          "template_value": "notes slide exists and is not empty",
+          "applied": {
+            "chars": 59
+          },
+          "match": true,
+          "gate": "enforced"
+        },
+        {
+          "item": "slide04.notes_not_repeat",
+          "template_value": "no body paragraph (>=10 chars) appears verbatim in notes",
+          "applied": {
+            "repeated": [],
+            "notes_chars": 59
+          },
+          "match": true,
+          "gate": "enforced"
+        },
+        {
+          "item": "slide04.evidence_trace",
+          "template_value": "every quote verbatim in source; every page number appears in a quote",
+          "applied": {
+            "quotes": 3,
+            "verbatim": 3,
+            "numbers": [],
+            "backed": [],
+            "unbacked": [],
+            "missing_quotes": []
+          },
+          "match": true,
+          "gate": "enforced"
+        },
+        {
+          "item": "slide04.plan_layout",
+          "template_value": "deck layout equals the plan layout",
+          "applied": {
+            "planned": "Two Content",
+            "applied": "Two Content"
+          },
+          "match": true,
+          "gate": "enforced"
+        }
+      ]
+    },
+    {
+      "slide": 5,
+      "layout": "Title and Content",
+      "items": [
+        {
+          "item": "slide05.layout_inheritance",
+          "template_value": "layout part exists in template and every ph (type,idx) matches it",
+          "applied": {
+            "layout": "Title and Content",
+            "layout_part": "ppt/slideLayouts/slideLayout2.xml",
+            "in_template": true,
+            "placeholders": 5,
+            "unmatched": []
+          },
+          "match": true,
+          "gate": "enforced"
+        },
+        {
+          "item": "slide05.no_xfrm_override",
+          "template_value": "placeholder <p:spPr> has no <a:xfrm> (geometry inherited)",
+          "applied": {
+            "placeholders": 4,
+            "explicit_xfrm": []
+          },
+          "match": true,
+          "gate": "enforced"
+        },
+        {
+          "item": "slide05.font_ladder",
+          "template_value": "title >= body >= caption and all >= template floor (title 44 / body 32 / caption 14 / sub 28)",
+          "applied": {
+            "title_pt": [
+              44.0
+            ],
+            "subtitle_pt": [],
+            "body_pt": [
+              32.0
+            ],
+            "caption_pt": [],
+            "floor_pt": {
+              "title": 44.0,
+              "body": 32.0,
+              "caption": 14.0,
+              "subtitle": 28.0
+            },
+            "violations": []
+          },
+          "match": true,
+          "gate": "enforced"
+        },
+        {
+          "item": "slide05.text_fit",
+          "template_value": "chars x size budget fits the inherited box (no overflow, no silent shrink)",
+          "applied": {
+            "boxes": 2,
+            "worst": {
+              "name": "Title 2",
+              "slot": "title",
+              "pt": 44.0,
+              "lines": 1,
+              "need_in": 0.746,
+              "box_in": 1.15,
+              "ratio": 0.648
+            },
+            "overflow": []
+          },
+          "match": true,
+          "gate": "enforced"
+        },
+        {
+          "item": "slide05.image_aspect",
+          "template_value": "display aspect within 2% of native pixel aspect",
+          "applied": {
+            "pictures": 0
+          },
+          "match": null,
+          "gate": "skipped_not_provided",
+          "detail": "no picture on this slide"
+        },
+        {
+          "item": "slide05.footer",
+          "template_value": "layout footer placeholder is carried on the slide with text",
+          "applied": {
+            "layout_has_ftr": true,
+            "on_slide": true,
+            "text": "工程效能平台 · 2026 年度回顾"
+          },
+          "match": true,
+          "gate": "enforced"
+        },
+        {
+          "item": "slide05.slide_number",
+          "template_value": "layout slide-number placeholder carries a live slidenum field",
+          "applied": {
+            "layout_has_sldNum": true,
+            "on_slide": true,
+            "fields": [
+              "slidenum"
+            ],
+            "text": "5"
+          },
+          "match": true,
+          "gate": "enforced"
+        },
+        {
+          "item": "slide05.caption_ref",
+          "template_value": "figure/table caption number is referenced by the body text",
+          "applied": {
+            "captions": []
+          },
+          "match": null,
+          "gate": "skipped_not_provided",
+          "detail": "no caption on this slide"
+        },
+        {
+          "item": "slide05.notes",
+          "template_value": "notes slide exists and is not empty",
+          "applied": {
+            "chars": 55
+          },
+          "match": true,
+          "gate": "enforced"
+        },
+        {
+          "item": "slide05.notes_not_repeat",
+          "template_value": "no body paragraph (>=10 chars) appears verbatim in notes",
+          "applied": {
+            "repeated": [],
+            "notes_chars": 55
+          },
+          "match": true,
+          "gate": "enforced"
+        },
+        {
+          "item": "slide05.evidence_trace",
+          "template_value": "every quote verbatim in source; every page number appears in a quote",
+          "applied": {
+            "quotes": 2,
+            "verbatim": 2,
+            "numbers": [],
+            "backed": [],
+            "unbacked": [],
+            "missing_quotes": []
+          },
+          "match": true,
+          "gate": "enforced"
+        },
+        {
+          "item": "slide05.plan_layout",
+          "template_value": "deck layout equals the plan layout",
+          "applied": {
+            "planned": "Title and Content",
+            "applied": "Title and Content"
+          },
+          "match": true,
+          "gate": "enforced"
+        }
+      ]
+    },
+    {
+      "slide": 6,
+      "layout": "Title and Content",
+      "items": [
+        {
+          "item": "slide06.layout_inheritance",
+          "template_value": "layout part exists in template and every ph (type,idx) matches it",
+          "applied": {
+            "layout": "Title and Content",
+            "layout_part": "ppt/slideLayouts/slideLayout2.xml",
+            "in_template": true,
+            "placeholders": 5,
+            "unmatched": []
+          },
+          "match": true,
+          "gate": "enforced"
+        },
+        {
+          "item": "slide06.no_xfrm_override",
+          "template_value": "placeholder <p:spPr> has no <a:xfrm> (geometry inherited)",
+          "applied": {
+            "placeholders": 4,
+            "explicit_xfrm": []
+          },
+          "match": true,
+          "gate": "enforced"
+        },
+        {
+          "item": "slide06.font_ladder",
+          "template_value": "title >= body >= caption and all >= template floor (title 44 / body 32 / caption 14 / sub 28)",
+          "applied": {
+            "title_pt": [
+              44.0
+            ],
+            "subtitle_pt": [],
+            "body_pt": [
+              32.0
+            ],
+            "caption_pt": [],
+            "floor_pt": {
+              "title": 44.0,
+              "body": 32.0,
+              "caption": 14.0,
+              "subtitle": 28.0
+            },
+            "violations": []
+          },
+          "match": true,
+          "gate": "enforced"
+        },
+        {
+          "item": "slide06.text_fit",
+          "template_value": "chars x size budget fits the inherited box (no overflow, no silent shrink)",
+          "applied": {
+            "boxes": 2,
+            "worst": {
+              "name": "Title 2",
+              "slot": "title",
+              "pt": 44.0,
+              "lines": 1,
+              "need_in": 0.746,
+              "box_in": 1.15,
+              "ratio": 0.648
+            },
+            "overflow": []
+          },
+          "match": true,
+          "gate": "enforced"
+        },
+        {
+          "item": "slide06.image_aspect",
+          "template_value": "display aspect within 2% of native pixel aspect",
+          "applied": {
+            "pictures": 0
+          },
+          "match": null,
+          "gate": "skipped_not_provided",
+          "detail": "no picture on this slide"
+        },
+        {
+          "item": "slide06.footer",
+          "template_value": "layout footer placeholder is carried on the slide with text",
+          "applied": {
+            "layout_has_ftr": true,
+            "on_slide": true,
+            "text": "工程效能平台 · 2026 年度回顾"
+          },
+          "match": true,
+          "gate": "enforced"
+        },
+        {
+          "item": "slide06.slide_number",
+          "template_value": "layout slide-number placeholder carries a live slidenum field",
+          "applied": {
+            "layout_has_sldNum": true,
+            "on_slide": true,
+            "fields": [
+              "slidenum"
+            ],
+            "text": "6"
+          },
+          "match": true,
+          "gate": "enforced"
+        },
+        {
+          "item": "slide06.caption_ref",
+          "template_value": "figure/table caption number is referenced by the body text",
+          "applied": {
+            "captions": []
+          },
+          "match": null,
+          "gate": "skipped_not_provided",
+          "detail": "no caption on this slide"
+        },
+        {
+          "item": "slide06.notes",
+          "template_value": "notes slide exists and is not empty",
+          "applied": {
+            "chars": 65
+          },
+          "match": true,
+          "gate": "enforced"
+        },
+        {
+          "item": "slide06.notes_not_repeat",
+          "template_value": "no body paragraph (>=10 chars) appears verbatim in notes",
+          "applied": {
+            "repeated": [],
+            "notes_chars": 65
+          },
+          "match": true,
+          "gate": "enforced"
+        },
+        {
+          "item": "slide06.evidence_trace",
+          "template_value": "every quote verbatim in source; every page number appears in a quote",
+          "applied": {
+            "quotes": 2,
+            "verbatim": 2,
+            "numbers": [],
+            "backed": [],
+            "unbacked": [],
+            "missing_quotes": []
+          },
+          "match": true,
+          "gate": "enforced"
+        },
+        {
+          "item": "slide06.plan_layout",
+          "template_value": "deck layout equals the plan layout",
+          "applied": {
+            "planned": "Title and Content",
+            "applied": "Title and Content"
+          },
+          "match": true,
+          "gate": "enforced"
+        }
+      ]
+    },
+    {
+      "slide": 7,
+      "layout": "Title and Content",
+      "items": [
+        {
+          "item": "slide07.layout_inheritance",
+          "template_value": "layout part exists in template and every ph (type,idx) matches it",
+          "applied": {
+            "layout": "Title and Content",
+            "layout_part": "ppt/slideLayouts/slideLayout2.xml",
+            "in_template": true,
+            "placeholders": 5,
+            "unmatched": []
+          },
+          "match": true,
+          "gate": "enforced"
+        },
+        {
+          "item": "slide07.no_xfrm_override",
+          "template_value": "placeholder <p:spPr> has no <a:xfrm> (geometry inherited)",
+          "applied": {
+            "placeholders": 4,
+            "explicit_xfrm": []
+          },
+          "match": true,
+          "gate": "enforced"
+        },
+        {
+          "item": "slide07.font_ladder",
+          "template_value": "title >= body >= caption and all >= template floor (title 44 / body 32 / caption 14 / sub 28)",
+          "applied": {
+            "title_pt": [
+              44.0
+            ],
+            "subtitle_pt": [],
+            "body_pt": [
+              32.0
+            ],
+            "caption_pt": [
+              32.0
+            ],
+            "floor_pt": {
+              "title": 44.0,
+              "body": 32.0,
+              "caption": 14.0,
+              "subtitle": 28.0
+            },
+            "violations": []
+          },
+          "match": true,
+          "gate": "enforced"
+        },
+        {
+          "item": "slide07.text_fit",
+          "template_value": "chars x size budget fits the inherited box (no overflow, no silent shrink)",
+          "applied": {
+            "boxes": 2,
+            "worst": {
+              "name": "Title 2",
+              "slot": "title",
+              "pt": 44.0,
+              "lines": 1,
+              "need_in": 0.746,
+              "box_in": 1.15,
+              "ratio": 0.648
+            },
+            "overflow": []
+          },
+          "match": true,
+          "gate": "enforced"
+        },
+        {
+          "item": "slide07.image_aspect",
+          "template_value": "|display_aspect / native_aspect - 1| <= 0.02",
+          "applied": {
+            "pictures": 1,
+            "native_known": 1,
+            "max_deviation": 0.0,
+            "worst": "Picture 6"
+          },
+          "match": true,
+          "gate": "enforced"
+        },
+        {
+          "item": "slide07.footer",
+          "template_value": "layout footer placeholder is carried on the slide with text",
+          "applied": {
+            "layout_has_ftr": true,
+            "on_slide": true,
+            "text": "工程效能平台 · 2026 年度回顾"
+          },
+          "match": true,
+          "gate": "enforced"
+        },
+        {
+          "item": "slide07.slide_number",
+          "template_value": "layout slide-number placeholder carries a live slidenum field",
+          "applied": {
+            "layout_has_sldNum": true,
+            "on_slide": true,
+            "fields": [
+              "slidenum"
+            ],
+            "text": "7"
+          },
+          "match": true,
+          "gate": "enforced"
+        },
+        {
+          "item": "slide07.caption_ref",
+          "template_value": "every caption number appears in the body text",
+          "applied": {
+            "captions": [
+              {
+                "label": "图",
+                "num": 2,
+                "shape": "Content 3",
+                "pt": 32.0,
+                "text": "图 2 样本分布（示意图）"
+              }
+            ],
+            "body_refs": [
+              2
+            ],
+            "unreferenced": []
+          },
+          "match": true,
+          "gate": "enforced"
+        },
+        {
+          "item": "slide07.notes",
+          "template_value": "notes slide exists and is not empty",
+          "applied": {
+            "chars": 52
+          },
+          "match": true,
+          "gate": "enforced"
+        },
+        {
+          "item": "slide07.notes_not_repeat",
+          "template_value": "no body paragraph (>=10 chars) appears verbatim in notes",
+          "applied": {
+            "repeated": [],
+            "notes_chars": 52
+          },
+          "match": true,
+          "gate": "enforced"
+        },
+        {
+          "item": "slide07.evidence_trace",
+          "template_value": "every quote verbatim in source; every page number appears in a quote",
+          "applied": {
+            "quotes": 2,
+            "verbatim": 2,
+            "numbers": [
+              "2025"
+            ],
+            "backed": [
+              "2025"
+            ],
+            "unbacked": [],
+            "missing_quotes": []
+          },
+          "match": true,
+          "gate": "enforced"
+        },
+        {
+          "item": "slide07.plan_layout",
+          "template_value": "deck layout equals the plan layout",
+          "applied": {
+            "planned": "Title and Content",
+            "applied": "Title and Content"
+          },
+          "match": true,
+          "gate": "enforced"
+        }
+      ]
+    },
+    {
+      "slide": 8,
+      "layout": "Title and Content",
+      "items": [
+        {
+          "item": "slide08.layout_inheritance",
+          "template_value": "layout part exists in template and every ph (type,idx) matches it",
+          "applied": {
+            "layout": "Title and Content",
+            "layout_part": "ppt/slideLayouts/slideLayout2.xml",
+            "in_template": true,
+            "placeholders": 5,
+            "unmatched": []
+          },
+          "match": true,
+          "gate": "enforced"
+        },
+        {
+          "item": "slide08.no_xfrm_override",
+          "template_value": "placeholder <p:spPr> has no <a:xfrm> (geometry inherited)",
+          "applied": {
+            "placeholders": 4,
+            "explicit_xfrm": []
+          },
+          "match": true,
+          "gate": "enforced"
+        },
+        {
+          "item": "slide08.font_ladder",
+          "template_value": "title >= body >= caption and all >= template floor (title 44 / body 32 / caption 14 / sub 28)",
+          "applied": {
+            "title_pt": [
+              44.0
+            ],
+            "subtitle_pt": [],
+            "body_pt": [
+              32.0
+            ],
+            "caption_pt": [],
+            "floor_pt": {
+              "title": 44.0,
+              "body": 32.0,
+              "caption": 14.0,
+              "subtitle": 28.0
+            },
+            "violations": []
+          },
+          "match": true,
+          "gate": "enforced"
+        },
+        {
+          "item": "slide08.text_fit",
+          "template_value": "chars x size budget fits the inherited box (no overflow, no silent shrink)",
+          "applied": {
+            "boxes": 2,
+            "worst": {
+              "name": "Title 2",
+              "slot": "title",
+              "pt": 44.0,
+              "lines": 1,
+              "need_in": 0.746,
+              "box_in": 1.15,
+              "ratio": 0.648
+            },
+            "overflow": []
+          },
+          "match": true,
+          "gate": "enforced"
+        },
+        {
+          "item": "slide08.image_aspect",
+          "template_value": "display aspect within 2% of native pixel aspect",
+          "applied": {
+            "pictures": 0
+          },
+          "match": null,
+          "gate": "skipped_not_provided",
+          "detail": "no picture on this slide"
+        },
+        {
+          "item": "slide08.footer",
+          "template_value": "layout footer placeholder is carried on the slide with text",
+          "applied": {
+            "layout_has_ftr": true,
+            "on_slide": true,
+            "text": "工程效能平台 · 2026 年度回顾"
+          },
+          "match": true,
+          "gate": "enforced"
+        },
+        {
+          "item": "slide08.slide_number",
+          "template_value": "layout slide-number placeholder carries a live slidenum field",
+          "applied": {
+            "layout_has_sldNum": true,
+            "on_slide": true,
+            "fields": [
+              "slidenum"
+            ],
+            "text": "8"
+          },
+          "match": true,
+          "gate": "enforced"
+        },
+        {
+          "item": "slide08.caption_ref",
+          "template_value": "figure/table caption number is referenced by the body text",
+          "applied": {
+            "captions": []
+          },
+          "match": null,
+          "gate": "skipped_not_provided",
+          "detail": "no caption on this slide"
+        },
+        {
+          "item": "slide08.notes",
+          "template_value": "notes slide exists and is not empty",
+          "applied": {
+            "chars": 58
+          },
+          "match": true,
+          "gate": "enforced"
+        },
+        {
+          "item": "slide08.notes_not_repeat",
+          "template_value": "no body paragraph (>=10 chars) appears verbatim in notes",
+          "applied": {
+            "repeated": [],
+            "notes_chars": 58
+          },
+          "match": true,
+          "gate": "enforced"
+        },
+        {
+          "item": "slide08.evidence_trace",
+          "template_value": "every quote verbatim in source; every page number appears in a quote",
+          "applied": {
+            "quotes": 3,
+            "verbatim": 3,
+            "numbers": [],
+            "backed": [],
+            "unbacked": [],
+            "missing_quotes": []
+          },
+          "match": true,
+          "gate": "enforced"
+        },
+        {
+          "item": "slide08.plan_layout",
+          "template_value": "deck layout equals the plan layout",
+          "applied": {
+            "planned": "Title and Content",
+            "applied": "Title and Content"
+          },
+          "match": true,
+          "gate": "enforced"
+        }
+      ]
+    },
+    {
+      "slide": 9,
+      "layout": "Title Slide",
+      "items": [
+        {
+          "item": "slide09.layout_inheritance",
+          "template_value": "layout part exists in template and every ph (type,idx) matches it",
+          "applied": {
+            "layout": "Title Slide",
+            "layout_part": "ppt/slideLayouts/slideLayout1.xml",
+            "in_template": true,
+            "placeholders": 5,
+            "unmatched": []
+          },
+          "match": true,
+          "gate": "enforced"
+        },
+        {
+          "item": "slide09.no_xfrm_override",
+          "template_value": "placeholder <p:spPr> has no <a:xfrm> (geometry inherited)",
+          "applied": {
+            "placeholders": 4,
+            "explicit_xfrm": []
+          },
+          "match": true,
+          "gate": "enforced"
+        },
+        {
+          "item": "slide09.font_ladder",
+          "template_value": "title >= body >= caption and all >= template floor (title 44 / body 28 / caption 12 / sub 32)",
+          "applied": {
+            "title_pt": [
+              44.0
+            ],
+            "subtitle_pt": [
+              32.0
+            ],
+            "body_pt": [],
+            "caption_pt": [],
+            "floor_pt": {
+              "title": 44.0,
+              "body": 28.0,
+              "caption": 12.0,
+              "subtitle": 32.0
+            },
+            "violations": []
+          },
+          "match": true,
+          "gate": "enforced"
+        },
+        {
+          "item": "slide09.text_fit",
+          "template_value": "chars x size budget fits the inherited box (no overflow, no silent shrink)",
+          "applied": {
+            "boxes": 2,
+            "worst": {
+              "name": "Title 2",
+              "slot": "title",
+              "pt": 44.0,
+              "lines": 1,
+              "need_in": 0.746,
+              "box_in": 1.508,
+              "ratio": 0.495
+            },
+            "overflow": []
+          },
+          "match": true,
+          "gate": "enforced"
+        },
+        {
+          "item": "slide09.image_aspect",
+          "template_value": "display aspect within 2% of native pixel aspect",
+          "applied": {
+            "pictures": 0
+          },
+          "match": null,
+          "gate": "skipped_not_provided",
+          "detail": "no picture on this slide"
+        },
+        {
+          "item": "slide09.footer",
+          "template_value": "layout footer placeholder is carried on the slide with text",
+          "applied": {
+            "layout_has_ftr": true,
+            "on_slide": true,
+            "text": "工程效能平台 · 2026 年度回顾"
+          },
+          "match": true,
+          "gate": "enforced"
+        },
+        {
+          "item": "slide09.slide_number",
+          "template_value": "layout slide-number placeholder carries a live slidenum field",
+          "applied": {
+            "layout_has_sldNum": true,
+            "on_slide": true,
+            "fields": [
+              "slidenum"
+            ],
+            "text": "9"
+          },
+          "match": true,
+          "gate": "enforced"
+        },
+        {
+          "item": "slide09.caption_ref",
+          "template_value": "figure/table caption number is referenced by the body text",
+          "applied": {
+            "captions": []
+          },
+          "match": null,
+          "gate": "skipped_not_provided",
+          "detail": "no caption on this slide"
+        },
+        {
+          "item": "slide09.notes",
+          "template_value": "notes slide exists and is not empty",
+          "applied": {
+            "chars": 44
+          },
+          "match": true,
+          "gate": "enforced"
+        },
+        {
+          "item": "slide09.notes_not_repeat",
+          "template_value": "no body paragraph (>=10 chars) appears verbatim in notes",
+          "applied": {
+            "repeated": [],
+            "notes_chars": 44
+          },
+          "match": true,
+          "gate": "enforced"
+        },
+        {
+          "item": "slide09.evidence_trace",
+          "template_value": "every quote verbatim in source; every page number appears in a quote",
+          "applied": {
+            "quotes": 2,
+            "verbatim": 2,
+            "numbers": [],
+            "backed": [],
+            "unbacked": [],
+            "missing_quotes": []
+          },
+          "match": true,
+          "gate": "enforced"
+        },
+        {
+          "item": "slide09.plan_layout",
+          "template_value": "deck layout equals the plan layout",
+          "applied": {
+            "planned": "Title Slide",
+            "applied": "Title Slide"
+          },
+          "match": true,
+          "gate": "enforced"
+        }
+      ]
+    }
+  ],
+  "consistency_check": {
+    "verdict": "pass",
+    "summary": {
+      "items": 115,
+      "enforced": 101,
+      "matched": 101,
+      "failed": 0,
+      "skipped": 14,
+      "not_found": 0,
+      "unreadable": 0
+    },
+    "pages": 9,
+    "all_pages_audited": true,
+    "max_slides": 9,
+    "template_preserved": true,
+    "gates": {
+      "contract": "enforced",
+      "template": "enforced",
+      "plan": "enforced",
+      "start_deck": "enforced",
+      "source": "enforced",
+      "render": "enforced",
+      "audit": "enforced"
+    },
+    "audit_file": "/app/work/audit.json"
+  },
+  "verification": {
+    "ok": true,
+    "command": "verify",
+    "version": "1.1.0",
+    "pptx": "/app/output/deck.pptx",
+    "file": "/app/work/verify.json",
+    "plan": "/app/work/plan.json",
+    "template": "/input/template.pptx",
+    "verdict": "pass",
+    "checks": [
+      {
+        "item": "zip_integrity",
+        "template_value": "valid OPC zip",
+        "applied": "zipfile.testzip() -> None",
+        "match": true,
+        "gate": "enforced"
+      },
+      {
+        "item": "xml_wellformed",
+        "template_value": "all XML parse",
+        "applied": "0 bad",
+        "match": true,
+        "gate": "enforced"
+      },
+      {
+        "item": "content_types_cover_parts",
+        "template_value": "every part covered",
+        "applied": "0 uncovered",
+        "match": true,
+        "gate": "enforced"
+      },
+      {
+        "item": "sldIdLst_count",
+        "template_value": "len(sldIdLst) == slide parts",
+        "applied": "9 ids / 9 slide parts",
+        "match": true,
+        "gate": "enforced"
+      },
+      {
+        "item": "no_orphan_rels",
+        "template_value": "all rel targets/owners exist",
+        "applied": "0 problems",
+        "match": true,
+        "gate": "enforced"
+      },
+      {
+        "item": "slide_layout_links",
+        "template_value": "each slide -> existing layout",
+        "applied": "0 missing",
+        "match": true,
+        "gate": "enforced"
+      },
+      {
+        "item": "placeholder_in_layout",
+        "template_value": "ph (type,idx) exists in layout",
+        "applied": "37 placeholders, 0 unmatched",
+        "match": true,
+        "gate": "enforced"
+      },
+      {
+        "item": "placeholder_no_xfrm",
+        "template_value": "slide ph carries no <a:xfrm>",
+        "applied": "0 explicit xfrm",
+        "match": true,
+        "gate": "enforced"
+      },
+      {
+        "item": "image_embed_valid",
+        "template_value": "each a:blip r:embed -> media part",
+        "applied": "2 images, 0 broken",
+        "match": true,
+        "gate": "enforced"
+      },
+      {
+        "item": "cjk_no_replacement_char",
+        "template_value": "no U+FFFD in slide/notes XML",
+        "applied": "0 parts with U+FFFD",
+        "match": true,
+        "gate": "enforced"
+      },
+      {
+        "item": "plan_conformance",
+        "template_value": "text/layout/notes/images match plan",
+        "applied": "36/36 sub-checks pass",
+        "match": true,
+        "gate": "enforced"
+      },
+      {
+        "item": "template_parts_unchanged",
+        "template_value": "6 master/layout/theme parts",
+        "applied": "0 changed",
+        "match": true,
+        "gate": "enforced"
+      }
+    ],
+    "summary": {
+      "total": 12,
+      "matched": 12,
+      "failed": 0,
+      "skipped": 0,
+      "not_found": 0,
+      "unreadable": 0
+    },
+    "plan_checks": [
+      {
+        "item": "slide0_layout",
+        "match": true,
+        "template_value": "Title Slide",
+        "applied": "ppt/slideLayouts/slideLayout1.xml"
+      },
+      {
+        "item": "slide0_text",
+        "match": true,
+        "template_value": {
+          "ctrTitle/None": "季度业务回顾",
+          "subTitle/1": "2026 财年 · 工程效能平台",
+          "ftr/11": "工程效能平台 · 2026 年度回顾",
+          "sldNum/12": "1"
+        },
+        "applied": {
+          "ctrTitle/None": "季度业务回顾",
+          "subTitle/1": "2026 财年 · 工程效能平台",
+          "ftr/11": "工程效能平台 · 2026 年度回顾",
+          "sldNum/12": "1"
+        }
+      },
+      {
+        "item": "slide0_notes",
+        "match": true,
+        "template_value": "开场先用一句话交代范围：这是一个财年的工程效能回顾，重点看三条指标和两类风险。每一页都会给出处，方便会后核对；如果时间紧，附录两页可以直接跳过。",
+        "applied": "开场先用一句话交代范围：这是一个财年的工程效能回顾，重点看三条指标和两类风险。每一页都会给出处，方便会后核对；如果时间紧，附录两页可以直接跳过。"
+      },
+      {
+        "item": "slide0_images",
+        "match": true,
+        "template_value": 0,
+        "applied": 0
+      },
+      {
+        "item": "slide1_layout",
+        "match": true,
+        "template_value": "Title and Content",
+        "applied": "ppt/slideLayouts/slideLayout2.xml"
+      },
+      {
+        "item": "slide1_text",
+        "match": true,
+        "template_value": {
+          "title/None": "议程",
+          "obj/1": "背景与目标\n关键指标\n第二段说明\n下一步计划",
+          "ftr/11": "工程效能平台 · 2026 年度回顾",
+          "sldNum/12": "2"
+        },
+        "applied": {
+          "title/None": "议程",
+          "obj/1": "背景与目标\n关键指标\n第二段说明\n下一步计划",
+          "ftr/11": "工程效能平台 · 2026 年度回顾",
+          "sldNum/12": "2"
+        }
+      },
+      {
+        "item": "slide1_notes",
+        "match": true,
+        "template_value": "先把路线图说清楚：从背景讲到指标，再讨论风险，最后收敛到下一步。全程控制在十分钟以内，中间可以随时打断提问。",
+        "applied": "先把路线图说清楚：从背景讲到指标，再讨论风险，最后收敛到下一步。全程控制在十分钟以内，中间可以随时打断提问。"
+      },
+      {
+        "item": "slide1_images",
+        "match": true,
+        "template_value": 0,
+        "applied": 0
+      },
+      {
+        "item": "slide2_layout",
+        "match": true,
+        "template_value": "Title and Content",
+        "applied": "ppt/slideLayouts/slideLayout2.xml"
+      },
+      {
+        "item": "slide2_text",
+        "match": true,
+        "template_value": {
+          "title/None": "关键指标",
+          "obj/1": "收入同比增长 23%\n活跃客户 1,284 家\n交付周期缩短 31%\n见图 1\n图 1 收入与交付周期趋势（示意图）",
+          "ftr/11": "工程效能平台 · 2026 年度回顾",
+          "sldNum/12": "3"
+        },
+        "applied": {
+          "title/None": "关键指标",
+          "obj/1": "收入同比增长 23%\n活跃客户 1,284 家\n交付周期缩短 31%\n见图 1\n图 1 收入与交付周期趋势（示意图）",
+          "ftr/11": "工程效能平台 · 2026 年度回顾",
+          "sldNum/12": "3"
+        }
+      },
+      {
+        "item": "slide2_notes",
+        "match": true,
+        "template_value": "这一页只强调三个数：收入、活跃客户和交付周期。图一展示的是同一组数据的时间趋势，纵轴从零开始，避免视觉上夸大增幅。",
+        "applied": "这一页只强调三个数：收入、活跃客户和交付周期。图一展示的是同一组数据的时间趋势，纵轴从零开始，避免视觉上夸大增幅。"
+      },
+      {
+        "item": "slide2_images",
+        "match": true,
+        "template_value": 1,
+        "applied": 1
+      },
+      {
+        "item": "slide3_layout",
+        "match": true,
+        "template_value": "Two Content",
+        "applied": "ppt/slideLayouts/slideLayout4.xml"
+      },
+      {
+        "item": "slide3_text",
+        "match": true,
+        "template_value": {
+          "title/None": "双栏对比",
+          "obj/1": "左侧：现状\n流程分散\n工具链割裂",
+          "obj/2": "右侧：目标\n统一引擎\n标准模板",
+          "ftr/11": "工程效能平台 · 2026 年度回顾",
+          "sldNum/12": "4"
+        },
+        "applied": {
+          "title/None": "双栏对比",
+          "obj/1": "左侧：现状\n流程分散\n工具链割裂",
+          "obj/2": "右侧：目标\n统一引擎\n标准模板",
+          "ftr/11": "工程效能平台 · 2026 年度回顾",
+          "sldNum/12": "4"
+        }
+      },
+      {
+        "item": "slide3_notes",
+        "match": true,
+        "template_value": "左边是现状，右边是目标，两边其实一一对应：流程分散对应统一引擎，工具链割裂对应标准模板。这一页一分钟讲完，不展开细节。",
+        "applied": "左边是现状，右边是目标，两边其实一一对应：流程分散对应统一引擎，工具链割裂对应标准模板。这一页一分钟讲完，不展开细节。"
+      },
+      {
+        "item": "slide3_images",
+        "match": true,
+        "template_value": 0,
+        "applied": 0
+      },
+      {
+        "item": "slide4_layout",
+        "match": true,
+        "template_value": "Title and Content",
+        "applied": "ppt/slideLayouts/slideLayout2.xml"
+      },
+      {
+        "item": "slide4_text",
+        "match": true,
+        "template_value": {
+          "title/None": "风险与应对",
+          "obj/1": "供应链波动 → 双源采购\n人才缺口 → 内部培养",
+          "ftr/11": "工程效能平台 · 2026 年度回顾",
+          "sldNum/12": "5"
+        },
+        "applied": {
+          "title/None": "风险与应对",
+          "obj/1": "供应链波动 → 双源采购\n人才缺口 → 内部培养",
+          "ftr/11": "工程效能平台 · 2026 年度回顾",
+          "sldNum/12": "5"
+        }
+      },
+      {
+        "item": "slide4_notes",
+        "match": true,
+        "template_value": "风险只讲两条最可能影响交付的：供应链和人才。箭头后面是对应动作，责任人和时间点会后单独发给大家，这里不占时间。",
+        "applied": "风险只讲两条最可能影响交付的：供应链和人才。箭头后面是对应动作，责任人和时间点会后单独发给大家，这里不占时间。"
+      },
+      {
+        "item": "slide4_images",
+        "match": true,
+        "template_value": 0,
+        "applied": 0
+      },
+      {
+        "item": "slide5_layout",
+        "match": true,
+        "template_value": "Title and Content",
+        "applied": "ppt/slideLayouts/slideLayout2.xml"
+      },
+      {
+        "item": "slide5_text",
+        "match": true,
+        "template_value": {
+          "title/None": "附录 A：术语",
+          "obj/1": "EMU：English Metric Unit\nPlaceholder：占位符",
+          "ftr/11": "工程效能平台 · 2026 年度回顾",
+          "sldNum/12": "6"
+        },
+        "applied": {
+          "title/None": "附录 A：术语",
+          "obj/1": "EMU：English Metric Unit\nPlaceholder：占位符",
+          "ftr/11": "工程效能平台 · 2026 年度回顾",
+          "sldNum/12": "6"
+        }
+      },
+      {
+        "item": "slide5_notes",
+        "match": true,
+        "template_value": "术语页留给不熟悉 OOXML 的同事：EMU 是 Office 内部的长度单位，占位符则是模板继承的入口。正式汇报时可以快速带过。",
+        "applied": "术语页留给不熟悉 OOXML 的同事：EMU 是 Office 内部的长度单位，占位符则是模板继承的入口。正式汇报时可以快速带过。"
+      },
+      {
+        "item": "slide5_images",
+        "match": true,
+        "template_value": 0,
+        "applied": 0
+      },
+      {
+        "item": "slide6_layout",
+        "match": true,
+        "template_value": "Title and Content",
+        "applied": "ppt/slideLayouts/slideLayout2.xml"
+      },
+      {
+        "item": "slide6_text",
+        "match": true,
+        "template_value": {
+          "title/None": "附录 B：数据",
+          "obj/1": "图表见右（图 2）\n数据来源：内部报表\n备注：样本 2025Q4\n图 2 样本分布（示意图）",
+          "ftr/11": "工程效能平台 · 2026 年度回顾",
+          "sldNum/12": "7"
+        },
+        "applied": {
+          "title/None": "附录 B：数据",
+          "obj/1": "图表见右（图 2）\n数据来源：内部报表\n备注：样本 2025Q4\n图 2 样本分布（示意图）",
+          "ftr/11": "工程效能平台 · 2026 年度回顾",
+          "sldNum/12": "7"
+        }
+      },
+      {
+        "item": "slide6_notes",
+        "match": true,
+        "template_value": "附录是数据口径和样本说明，正式汇报不展开，放在这里备查。如果评审问起样本来源，就指这一页，不要临场推断。",
+        "applied": "附录是数据口径和样本说明，正式汇报不展开，放在这里备查。如果评审问起样本来源，就指这一页，不要临场推断。"
+      },
+      {
+        "item": "slide6_images",
+        "match": true,
+        "template_value": 1,
+        "applied": 1
+      },
+      {
+        "item": "slide7_layout",
+        "match": true,
+        "template_value": "Title and Content",
+        "applied": "ppt/slideLayouts/slideLayout2.xml"
+      },
+      {
+        "item": "slide7_text",
+        "match": true,
+        "template_value": {
+          "title/None": "结论与下一步",
+          "obj/1": "下一步计划：统一引擎接入试点\n标准模板在三条业务线推广",
+          "ftr/11": "工程效能平台 · 2026 年度回顾",
+          "sldNum/12": "8"
+        },
+        "applied": {
+          "title/None": "结论与下一步",
+          "obj/1": "下一步计划：统一引擎接入试点\n标准模板在三条业务线推广",
+          "ftr/11": "工程效能平台 · 2026 年度回顾",
+          "sldNum/12": "8"
+        }
+      },
+      {
+        "item": "slide7_notes",
+        "match": true,
+        "template_value": "最后收敛到下一步：先把统一引擎接进试点，再把标准模板推到三条业务线。这两件事都不需要新增预算，主要是排期和人力协调。",
+        "applied": "最后收敛到下一步：先把统一引擎接进试点，再把标准模板推到三条业务线。这两件事都不需要新增预算，主要是排期和人力协调。"
+      },
+      {
+        "item": "slide7_images",
+        "match": true,
+        "template_value": 0,
+        "applied": 0
+      },
+      {
+        "item": "slide8_layout",
+        "match": true,
+        "template_value": "Title Slide",
+        "applied": "ppt/slideLayouts/slideLayout1.xml"
+      },
+      {
+        "item": "slide8_text",
+        "match": true,
+        "template_value": {
+          "ctrTitle/None": "谢谢",
+          "subTitle/1": "欢迎提问",
+          "ftr/11": "工程效能平台 · 2026 年度回顾",
+          "sldNum/12": "9"
+        },
+        "applied": {
+          "ctrTitle/None": "谢谢",
+          "subTitle/1": "欢迎提问",
+          "ftr/11": "工程效能平台 · 2026 年度回顾",
+          "sldNum/12": "9"
+        }
+      },
+      {
+        "item": "slide8_notes",
+        "match": true,
+        "template_value": "以上就是本次回顾的全部内容，欢迎提问。材料和数据附录都留在共享目录里，会后可以按页核对。",
+        "applied": "以上就是本次回顾的全部内容，欢迎提问。材料和数据附录都留在共享目录里，会后可以按页核对。"
+      },
+      {
+        "item": "slide8_images",
+        "match": true,
+        "template_value": 0,
+        "applied": 0
+      }
+    ],
+    "slide_count": 9,
+    "masters": 1,
+    "layouts": 3
+  },
+  "render": {
+    "ok": true,
+    "status": "ok",
+    "renderer": "powerpoint_com",
+    "pages": 9,
+    "pdf": "/app/output/preview/deck.pdf",
+    "pngs": [
+      "/app/output/preview/slide01.png",
+      "/app/output/preview/slide02.png",
+      "/app/output/preview/slide03.png",
+      "/app/output/preview/slide04.png",
+      "/app/output/preview/slide05.png",
+      "/app/output/preview/slide06.png",
+      "/app/output/preview/slide07.png",
+      "/app/output/preview/slide08.png",
+      "/app/output/preview/slide09.png"
+    ],
+    "png_count": 9,
+    "attempts": [
+      {
+        "renderer": "soffice",
+        "status": "not_found"
+      },
+      {
+        "renderer": "libreoffice",
+        "status": "not_found"
+      },
+      {
+        "renderer": "unoconv",
+        "status": "not_found"
+      },
+      {
+        "renderer": "powerpoint_com",
+        "status": "ok",
+        "pages": 9
+      }
+    ],
+    "out_dir": null,
+    "message": null
+  },
+  "gates": {
+    "contract": "enforced",
+    "template": "enforced",
+    "plan": "enforced",
+    "start_deck": "enforced",
+    "source": "enforced",
+    "render": "enforced",
+    "audit": "enforced",
+    "verify": "enforced"
+  },
+  "limits": [],
+  "uncertainty": [
+    "示例图像是占位示意图（800×450 与 600×900），不对应真实数据；正式案例必须换成材料中的图表并逐字回证。",
+    "模板未定义题注（caption）样式；题注 14pt 由 body 32pt 按 0.45 派生，若组织方模板另有题注规范，应以模板为准并在 plan.type_scale 覆盖。",
+    "起始 deck 的备注是占位文本（“第 N 页备注：讲稿要点 N。”），9 页备注为重写，未保留原文。"
+  ],
+  "change_log": [
+    {
+      "step": "case",
+      "action": "读取 case.json 并归一化：template=/input/template.pptx, start_deck=/input/start.pptx, max_slides=9, minutes=10"
+    },
+    {
+      "step": "inspect+dump",
+      "action": "模板：16:9 / 1 master / 3 layouts（Title Slide, Title and Content, Two Content）/ 主题 ea 微软雅黑；起始 deck：8 页 / 1 图 / 8 条备注 / 3 个版式"
+    },
+    {
+      "step": "plan",
+      "action": "9 页计划：8 页迁移 + 1 页结论综合；2 页带图（16:9 与 2:3）；1 页两栏；tradeoffs 2 条（软换行、占位备注）"
+    },
+    {
+      "step": "build",
+      "action": "以模板 zip 为底重建 9 页；母版/版式/主题 6 个 part sha256 前后一致；题注 2 处为显式 14pt，其余 run 全部继承"
+    },
+    {
+      "step": "audit+verify",
+      "action": "audit 115 项中 101 项 enforced 全部 match、14 项按四态记 skipped；verify 12/12 + plan 36/36；status 由脚本计算为 complete"
+    }
+  ],
+  "sources": [
+    "/input/template.pptx",
+    "/input/start.pptx"
+  ],
+  "artifacts": [
+    "/app/output/deck.pptx",
+    "/app/output/preview/deck.pdf",
+    "/app/output/preview/slide01.png",
+    "/app/output/preview/slide02.png",
+    "/app/output/preview/slide03.png",
+    "/app/output/preview/slide04.png",
+    "/app/output/preview/slide05.png",
+    "/app/output/preview/slide06.png",
+    "/app/output/preview/slide07.png",
+    "/app/output/preview/slide08.png",
+    "/app/output/preview/slide09.png",
+    "/app/work/audit.json",
+    "/app/work/verify.json"
+  ],
+  "case_id": "example-deck-adaptation",
+  "task": "EXAMPLE ONLY (not an official case): migrate the 8-slide starting deck onto the given 16:9 master/layout template, keep every starting-deck message, fit the 9-slide / 10-minute constraint, add a two-column page and two figure pages, and return result.json with per-page template triples. All content comes from the shipped fixture deck; no official paper is used.",
+  "output_contract": {
+    "type": "object",
+    "required": [
+      "case_id",
+      "status",
+      "artifacts",
+      "sources",
+      "evidence",
+      "checks",
+      "uncertainty",
+      "change_log"
+    ],
+    "properties": {
+      "case_id": {
+        "const": "example-deck-adaptation"
+      },
+      "status": {
+        "enum": [
+          "complete",
+          "partial",
+          "failed"
+        ]
+      },
+      "artifacts": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "sources": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "evidence": {
+        "type": "array"
+      },
+      "checks": {
+        "type": "object"
+      },
+      "uncertainty": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "change_log": {
+        "type": "array"
+      }
+    }
+  },
+  "contract_keys": [
+    "case_id",
+    "status",
+    "artifacts",
+    "sources",
+    "evidence",
+    "checks",
+    "uncertainty",
+    "change_log"
+  ],
+  "contract_unresolved": [],
+  "template": "/input/template.pptx",
+  "start_deck": "/input/start.pptx",
+  "constraints": {
+    "audience": "季度业务回顾会（管理层 + 业务线负责人）",
+    "minutes": 10,
+    "max_slides": 9,
+    "language": "zh-CN"
+  },
+  "evidence": [
+    {
+      "slide": 1,
+      "claim": "用一个财年的数据回答三件事：交付是否变快、风险在哪里、下一步做什么。",
+      "quote": "季度业务回顾",
+      "source_loc": "start.pptx#slide1",
+      "verbatim": true,
+      "numbers": [],
+      "checked_against": "/input/start.pptx"
+    },
+    {
+      "slide": 1,
+      "claim": "用一个财年的数据回答三件事：交付是否变快、风险在哪里、下一步做什么。",
+      "quote": "2026 财年 · 工程效能平台",
+      "source_loc": "start.pptx#slide1",
+      "verbatim": true,
+      "numbers": [
+        "2026"
+      ],
+      "checked_against": "/input/start.pptx"
+    },
+    {
+      "slide": 2,
+      "claim": "十分钟走完背景、指标、风险、下一步四段。",
+      "quote": "背景与目标",
+      "source_loc": "start.pptx#slide2",
+      "verbatim": true,
+      "numbers": [],
+      "checked_against": "/input/start.pptx"
+    },
+    {
+      "slide": 2,
+      "claim": "十分钟走完背景、指标、风险、下一步四段。",
+      "quote": "下一步计划",
+      "source_loc": "start.pptx#slide2",
+      "verbatim": true,
+      "numbers": [],
+      "checked_against": "/input/start.pptx"
+    },
+    {
+      "slide": 3,
+      "claim": "三项核心指标同向改善：收入、客户数、交付周期。",
+      "quote": "收入同比增长 23%",
+      "source_loc": "start.pptx#slide3",
+      "verbatim": true,
+      "numbers": [
+        "23%"
+      ],
+      "checked_against": "/input/start.pptx"
+    },
+    {
+      "slide": 3,
+      "claim": "三项核心指标同向改善：收入、客户数、交付周期。",
+      "quote": "活跃客户 1,284 家",
+      "source_loc": "start.pptx#slide3",
+      "verbatim": true,
+      "numbers": [
+        "1,284"
+      ],
+      "checked_against": "/input/start.pptx"
+    },
+    {
+      "slide": 3,
+      "claim": "三项核心指标同向改善：收入、客户数、交付周期。",
+      "quote": "交付周期缩短 31%",
+      "source_loc": "start.pptx#slide3",
+      "verbatim": true,
+      "numbers": [
+        "31%"
+      ],
+      "checked_against": "/input/start.pptx"
+    },
+    {
+      "slide": 4,
+      "claim": "现状与目标一一对应：流程对引擎、工具链对模板。",
+      "quote": "流程分散",
+      "source_loc": "start.pptx#slide4",
+      "verbatim": true,
+      "numbers": [],
+      "checked_against": "/input/start.pptx"
+    },
+    {
+      "slide": 4,
+      "claim": "现状与目标一一对应：流程对引擎、工具链对模板。",
+      "quote": "统一引擎",
+      "source_loc": "start.pptx#slide4",
+      "verbatim": true,
+      "numbers": [],
+      "checked_against": "/input/start.pptx"
+    },
+    {
+      "slide": 4,
+      "claim": "现状与目标一一对应：流程对引擎、工具链对模板。",
+      "quote": "标准模板",
+      "source_loc": "start.pptx#slide4",
+      "verbatim": true,
+      "numbers": [],
+      "checked_against": "/input/start.pptx"
+    },
+    {
+      "slide": 5,
+      "claim": "两条最可能影响交付的风险，各有一个已启动的应对动作。",
+      "quote": "供应链波动 → 双源采购",
+      "source_loc": "start.pptx#slide5",
+      "verbatim": true,
+      "numbers": [],
+      "checked_against": "/input/start.pptx"
+    },
+    {
+      "slide": 5,
+      "claim": "两条最可能影响交付的风险，各有一个已启动的应对动作。",
+      "quote": "人才缺口 → 内部培养",
+      "source_loc": "start.pptx#slide5",
+      "verbatim": true,
+      "numbers": [],
+      "checked_against": "/input/start.pptx"
+    },
+    {
+      "slide": 6,
+      "claim": "两个术语解释，供不熟悉 OOXML 的同事查阅。",
+      "quote": "EMU：English Metric Unit",
+      "source_loc": "start.pptx#slide7",
+      "verbatim": true,
+      "numbers": [],
+      "checked_against": "/input/start.pptx"
+    },
+    {
+      "slide": 6,
+      "claim": "两个术语解释，供不熟悉 OOXML 的同事查阅。",
+      "quote": "Placeholder：占位符",
+      "source_loc": "start.pptx#slide7",
+      "verbatim": true,
+      "numbers": [],
+      "checked_against": "/input/start.pptx"
+    },
+    {
+      "slide": 7,
+      "claim": "数据口径与样本范围备查：内部报表、2025Q4 样本。",
+      "quote": "数据来源：内部报表",
+      "source_loc": "start.pptx#slide8",
+      "verbatim": true,
+      "numbers": [],
+      "checked_against": "/input/start.pptx"
+    },
+    {
+      "slide": 7,
+      "claim": "数据口径与样本范围备查：内部报表、2025Q4 样本。",
+      "quote": "备注：样本 2025Q4",
+      "source_loc": "start.pptx#slide8",
+      "verbatim": true,
+      "numbers": [
+        "2025"
+      ],
+      "checked_against": "/input/start.pptx"
+    },
+    {
+      "slide": 8,
+      "claim": "把前面的指标与风险收敛成两条可执行的下一步。",
+      "quote": "下一步计划",
+      "source_loc": "start.pptx#slide2",
+      "verbatim": true,
+      "numbers": [],
+      "checked_against": "/input/start.pptx"
+    },
+    {
+      "slide": 8,
+      "claim": "把前面的指标与风险收敛成两条可执行的下一步。",
+      "quote": "统一引擎",
+      "source_loc": "start.pptx#slide4",
+      "verbatim": true,
+      "numbers": [],
+      "checked_against": "/input/start.pptx"
+    },
+    {
+      "slide": 8,
+      "claim": "把前面的指标与风险收敛成两条可执行的下一步。",
+      "quote": "标准模板",
+      "source_loc": "start.pptx#slide4",
+      "verbatim": true,
+      "numbers": [],
+      "checked_against": "/input/start.pptx"
+    },
+    {
+      "slide": 9,
+      "claim": "结束并邀请提问。",
+      "quote": "谢谢",
+      "source_loc": "start.pptx#slide6",
+      "verbatim": true,
+      "numbers": [],
+      "checked_against": "/input/start.pptx"
+    },
+    {
+      "slide": 9,
+      "claim": "结束并邀请提问。",
+      "quote": "欢迎提问",
+      "source_loc": "start.pptx#slide6",
+      "verbatim": true,
+      "numbers": [],
+      "checked_against": "/input/start.pptx"
+    }
+  ],
+  "checks": {
+    "audit": {
+      "items": 115,
+      "enforced": 101,
+      "matched": 101,
+      "failed": 0,
+      "skipped": 14,
+      "not_found": 0,
+      "unreadable": 0
+    },
+    "verify": {
+      "total": 12,
+      "matched": 12,
+      "failed": 0,
+      "skipped": 0,
+      "not_found": 0,
+      "unreadable": 0
+    },
+    "render": "ok"
+  },
+  "audit": {
+    "verdict": "pass",
+    "summary": {
+      "items": 115,
+      "enforced": 101,
+      "matched": 101,
+      "failed": 0,
+      "skipped": 14,
+      "not_found": 0,
+      "unreadable": 0
+    },
+    "limits": [],
+    "file": "/app/work/audit.json"
+  },
+  "status_reason": "verification pass; audit 101/101 enforced items matched; 9 slides; render=ok",
+  "status_level": "complete",
+  "example": true,
+  "synthetic": true,
+  "example_note": "示例，非正式案例答案。数据来自 deckkit/fixtures 的替身 deck（8 页业务回顾）与替身模板，不是任何官方案例的答案；路径已归一化为运行时布局（/input, /app/work, /app/output），计数/verdict/status 未改动。可编辑 deck 与 PDF/PNG 为二进制，按提交包规则不随包提供。"
+}
