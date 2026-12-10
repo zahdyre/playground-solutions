@@ -1,0 +1,273 @@
+{
+  "meta": {
+    "title": "低温等离子体种子处理对番茄幼苗耐盐性的影响",
+    "case_id": "example-synthetic-tomato-plasma",
+    "audience": "植物生理与园艺方向组会",
+    "duration_min": 15,
+    "slide_limit": 10,
+    "example": true,
+    "synthetic": true
+  },
+  "source": {
+    "text_path": "example_paper.md",
+    "note": "虚构示例材料；正式运行时替换为从 /input 论文提取的文本"
+  },
+  "font": null,
+  "slides": [
+    {
+      "role": "title",
+      "layout": "Title Slide",
+      "title": "低温等离子体种子处理缓解番茄幼苗盐胁迫",
+      "subtitle": "示例论文汇报 · 温室对照实验 · 10 页",
+      "notes": "开场 20 秒：说明这是一项温室对照实验，核心问题是等离子体种子处理能否缓解盐胁迫。提醒听众示例材料为虚构，正式汇报时应替换为真实论文与真实图件。"
+    },
+    {
+      "role": "question",
+      "layout": "Title and Content",
+      "title": "盐胁迫下，等离子体种子处理能否保住早期生长？",
+      "claim": "NTP 种子处理可能维持盐胁迫下的发芽与幼苗生长，但需要可重复的温室证据。",
+      "body": [
+        "番茄对盐分敏感，土壤盐渍化可造成减产",
+        "NTP 处理可能改变种皮通透性与活性氧水平",
+        "本研究聚焦 150 mM NaCl 下的发芽与幼苗生理",
+        "主线：问题 → 设计 → 三项结果 → 局限 → 结论"
+      ],
+      "evidence": [
+        {
+          "kind": "quote",
+          "quote": "本研究拟回答：NTP 种子处理能否在 150 mM NaCl 下维持番茄幼苗的发芽与生长，并伴随抗氧化与光合指标的改善？",
+          "source_loc": "p.2 §1 引言",
+          "supports": "研究问题与 150 mM 盐胁迫条件"
+        },
+        {
+          "kind": "quote",
+          "quote": "土壤盐渍化可造成减产",
+          "source_loc": "p.2 §1 引言",
+          "supports": "研究背景"
+        }
+      ],
+      "notes": "开场先给方向：这不是一篇证明增产的论文，而是在温室里检验一个可证伪的问题。讲完问题后停顿一下，让听众带着‘缓解还是恢复’的疑问进入设计页。若被问为什么选 150 mM，说明这是常用中度盐胁迫浓度，但本文没有做浓度梯度。"
+    },
+    {
+      "role": "method",
+      "layout": "Title and Content",
+      "title": "四处理、三重复、240 株幼苗",
+      "claim": "实验采用四处理完全随机设计，以重复为单位统计。",
+      "body": [
+        "CK、NT、SS、NT+SS 四个处理",
+        "每处理 3 个重复，每重复 20 株",
+        "共 240 株幼苗，温室培养",
+        "25/18 °C、16 h 光照"
+      ],
+      "caption": "图 1 实验流程示意图（示意，不含数据）",
+      "evidence": [
+        {
+          "kind": "quote",
+          "quote": "实验设 CK、NT、SS、NT+SS 四个处理，每处理 3 个重复，每重复 20 株，共 240 株。培养条件为 25/18 °C（昼/夜）、16 h 光照、相对湿度 65%。",
+          "source_loc": "p.3 §2.1 实验设计",
+          "supports": "处理数、重复数、样本量与培养条件"
+        },
+        {
+          "kind": "schematic",
+          "quote": "图 1 低温等离子体种子处理与盐胁迫实验流程示意图。图中流程为示意，不包含实验数据。",
+          "source_loc": "p.6 图 1",
+          "supports": "流程示意图，不能从图中读数"
+        }
+      ],
+      "notes": "设计页只讲三件事：处理代码、重复数、培养条件。强调 n=3 是以重复为单位，不是 240 个独立样本，这一点在局限页还会回收。图 1 只是流程示意，不能从图里读任何数值，讲到时用手指流程而不是柱状图。"
+    },
+    {
+      "role": "method",
+      "layout": "Title and Content",
+      "title": "处理与测定：60 s、150 mM、21 天",
+      "claim": "关键可复现参数集中在处理强度、盐浓度、取样时间与统计方法。",
+      "body": [
+        "NT：60 s、30 W、5 mm",
+        "盐胁迫：150 mM NaCl，每 3 天一次",
+        "第 21 天测 MDA、SOD、叶绿素",
+        "统计：ANOVA + Tukey HSD，p < 0.05"
+      ],
+      "evidence": [
+        {
+          "kind": "quote",
+          "quote": "NT 组种子置于介质阻挡放电装置中处理 60 s，工作气体为空气，放电功率 30 W，处理距离 5 mm。",
+          "source_loc": "p.3 §2.2 低温等离子体处理",
+          "supports": "处理时间、功率与距离"
+        },
+        {
+          "kind": "quote",
+          "quote": "SS 与 NT+SS 组用含 150 mM NaCl 的营养液灌溉，每 3 天一次",
+          "source_loc": "p.3 §2.3 盐胁迫处理",
+          "supports": "盐浓度与灌溉频率"
+        },
+        {
+          "kind": "quote",
+          "quote": "第 21 天测定株高、根长、地上部鲜重、丙二醛（MDA）、超氧化物歧化酶（SOD）和叶绿素含量。",
+          "source_loc": "p.3 §2.4 测定指标",
+          "supports": "取样时间与指标"
+        },
+        {
+          "kind": "quote",
+          "quote": "采用单因素方差分析（ANOVA）与 Tukey HSD 检验，p < 0.05 为差异显著。",
+          "source_loc": "p.4 §2.5 统计分析",
+          "supports": "统计方法"
+        }
+      ],
+      "notes": "方法页不要逐条念参数，挑三个可能被追问的点：60 s 是否足以改变种皮、150 mM 是否过强、21 天是否太短。把 30 W 和 5 mm 留在页面上作为可复现记录，口头补充未处理组同样放置 60 s 以排除放置效应。"
+    },
+    {
+      "role": "result",
+      "layout": "Title and Content",
+      "title": "发芽率：84.6% 是缓解，不是恢复",
+      "claim": "等离子体预处理显著提高盐胁迫下的发芽率，但未恢复到对照水平。",
+      "body": [
+        "CK 92.4%、NT 95.1%，无显著差异",
+        "SS 降至 71.3%",
+        "NT+SS 84.6%，显著高于 SS",
+        "但仍低于 CK，说明缓解而非完全恢复"
+      ],
+      "caption": "图 2A 发芽率（mean ± SD，n=3）",
+      "evidence": [
+        {
+          "kind": "quote",
+          "quote": "CK 与 NT 的发芽率分别为 92.4% 和 95.1%，二者无显著差异。SS 的发芽率降至 71.3%，显著低于 CK（p < 0.05）。NT+SS 的发芽率为 84.6%，显著高于 SS，但仍低于 CK。",
+          "source_loc": "p.4 §3.1 发芽率",
+          "supports": "四处理发芽率与显著性"
+        },
+        {
+          "kind": "figure",
+          "quote": "图 2 各处理发芽率与第 21 天地上部鲜重。误差线为 SD，n=3，不同小写字母表示 p < 0.05。",
+          "source_loc": "p.6 图 2",
+          "supports": "图注、误差线与样本量"
+        }
+      ],
+      "notes": "先让听众看 SS 与 NT+SS 的差距，再补一句仍低于 CK。这里的关键词是‘缓解而非恢复’，为结论页埋伏笔。若被问显著性，说明是 Tukey HSD、p < 0.05，n=3，误差线为 SD；不要夸大为田间效应。"
+    },
+    {
+      "role": "result",
+      "layout": "Title and Content",
+      "title": "幼苗生长：鲜重 2.54 g、根长 6.3 cm",
+      "claim": "盐胁迫下等离子体处理提高了地上部鲜重与根长，方向与发芽率一致。",
+      "body": [
+        "CK 3.42 g、NT 3.68 g",
+        "SS 1.87 g、根长 4.6 cm",
+        "NT+SS 2.54 g、根长 6.3 cm",
+        "均显著高于 SS"
+      ],
+      "caption": "图 2B 地上部鲜重（mean ± SD，n=3）",
+      "evidence": [
+        {
+          "kind": "quote",
+          "quote": "第 21 天，CK 与 NT 的地上部鲜重分别为 3.42 g 和 3.68 g。SS 降至 1.87 g，根长降至 4.6 cm。NT+SS 的鲜重为 2.54 g、根长为 6.3 cm，均显著高于 SS。",
+          "source_loc": "p.4 §3.2 幼苗生长",
+          "supports": "鲜重与根长"
+        },
+        {
+          "kind": "figure",
+          "quote": "图 2 各处理发芽率与第 21 天地上部鲜重。误差线为 SD，n=3，不同小写字母表示 p < 0.05。",
+          "source_loc": "p.6 图 2",
+          "supports": "图注与样本量"
+        }
+      ],
+      "notes": "生长数据与发芽率方向一致，讲的时候把鲜重和根长并列，强调两项都高于 SS。提醒听众这是第 21 天的破坏性取样，不能追踪同一株的时间变化；这也是后面局限页要展开的点。"
+    },
+    {
+      "role": "result",
+      "layout": "Title and Content",
+      "title": "氧化胁迫：MDA 12.4、SOD 68.9",
+      "claim": "NT+SS 的膜脂过氧化低于 SS，抗氧化酶活性高于 SS。",
+      "body": [
+        "SS MDA 18.7 nmol/g FW，CK 8.1 nmol/g FW",
+        "NT+SS 12.4 nmol/g FW，显著低于 SS",
+        "SS SOD 42.3 U/mg protein",
+        "NT+SS SOD 68.9 U/mg protein"
+      ],
+      "caption": "图 3A-B MDA 与 SOD（mean ± SD，n=3）",
+      "evidence": [
+        {
+          "kind": "quote",
+          "quote": "SS 的 MDA 含量为 18.7 nmol/g FW，显著高于 CK 的 8.1 nmol/g FW。NT+SS 的 MDA 为 12.4 nmol/g FW，显著低于 SS。SS 的 SOD 活性为 42.3 U/mg protein，NT+SS 为 68.9 U/mg protein。",
+          "source_loc": "p.5 §3.3 氧化胁迫",
+          "supports": "MDA 与 SOD 的原始均值"
+        },
+        {
+          "kind": "figure",
+          "quote": "图 3 各处理 MDA、SOD 与叶绿素含量。误差线为 SD，n=3。",
+          "source_loc": "p.6 图 3",
+          "supports": "图注与样本量"
+        }
+      ],
+      "notes": "氧化指标是机制线索，不是机制证明。先讲 MDA 降低，再讲 SOD 升高，最后补一句没有测基因表达。若被问‘33% 还是 34%’，不要临场换算，直接说本文只报告原始均值与显著性，避免产生论文中不存在的数字。"
+    },
+    {
+      "role": "result",
+      "layout": "Title and Content",
+      "title": "光合色素：1.74 mg/g FW，改善但未恢复",
+      "claim": "NT+SS 的叶绿素含量高于 SS，但仍低于 CK。",
+      "body": [
+        "SS 1.28 mg/g FW",
+        "CK 1.96 mg/g FW",
+        "NT+SS 1.74 mg/g FW",
+        "仍低于 CK"
+      ],
+      "caption": "图 3C 叶绿素含量（mean ± SD，n=3）",
+      "evidence": [
+        {
+          "kind": "quote",
+          "quote": "SS 的叶绿素含量为 1.28 mg/g FW，显著低于 CK 的 1.96 mg/g FW。NT+SS 为 1.74 mg/g FW，显著高于 SS，但仍低于 CK。",
+          "source_loc": "p.5 §3.4 光合色素",
+          "supports": "叶绿素含量"
+        },
+        {
+          "kind": "figure",
+          "quote": "图 3 各处理 MDA、SOD 与叶绿素含量。误差线为 SD，n=3。",
+          "source_loc": "p.6 图 3",
+          "supports": "图注与样本量"
+        }
+      ],
+      "notes": "光合色素页落点在‘改善但未恢复’，与发芽率页形成呼应。可以提示听众：叶绿素仍低于 CK，说明等离子体处理没有完全抵消盐胁迫，讨论时不要把它说成修复。"
+    },
+    {
+      "role": "limitation",
+      "layout": "Title and Content",
+      "title": "四点局限：温室、单品种、60 s、无产量",
+      "claim": "结论只能限定在温室、单品种、21 天的早期生理响应。",
+      "body": [
+        "仅一个品种、一个温室季节，n=3",
+        "仅 60 s 处理，未建立剂量-效应曲线",
+        "未测产量、果实品质与土壤微生物",
+        "MDA/SOD 仅单一时间点，机制属推测"
+      ],
+      "evidence": [
+        {
+          "kind": "quote",
+          "quote": "第一，实验仅在一个番茄品种和一个温室季节完成，样本以重复为单位（n=3），不能代表田间条件。第二，处理时间仅 60 s，未建立剂量-效应曲线。第三，未测定产量、果实品质和土壤微生物，因此不能推断田间增产。第四，MDA 与 SOD 仅反映单一时间点，机制解释仍属推测。",
+          "source_loc": "p.5 §4.2 局限性",
+          "supports": "四条局限的逐字依据"
+        }
+      ],
+      "notes": "局限页要主动讲，不要等提问。四条按‘外推风险—剂量—产量—机制’排序，每条一句话。特别强调没有测产量，所以任何增产说法都超出本文证据范围；这句话也是评审最可能追问的地方。"
+    },
+    {
+      "role": "conclusion",
+      "layout": "Title and Content",
+      "title": "结论：缓解早期抑制，不能外推田间产量",
+      "claim": "60 s 等离子体种子处理缓解了 150 mM NaCl 下的早期抑制，但证据止于温室。",
+      "body": [
+        "发芽率 71.3% → 84.6%",
+        "鲜重 1.87 g → 2.54 g",
+        "限于温室、单品种、21 天",
+        "需田间多年验证"
+      ],
+      "evidence": [
+        {
+          "kind": "quote",
+          "quote": "低温等离子体种子处理（60 s）可缓解 150 mM NaCl 对番茄幼苗的早期抑制，表现为发芽率由 71.3% 提高到 84.6%、鲜重由 1.87 g 提高到 2.54 g。该结论限于温室、单品种、21 天实验，需田间多年验证。",
+          "source_loc": "p.6 §5 结论",
+          "supports": "结论原句与适用边界"
+        }
+      ],
+      "notes": "结论只回收两个数字和三条边界：发芽率、鲜重，以及温室、单品种、21 天。最后把下一步放在田间多年验证，不要现场承诺产量。留 30 秒给提问，优先回答样本单位和统计方法。"
+    }
+  ]
+}
