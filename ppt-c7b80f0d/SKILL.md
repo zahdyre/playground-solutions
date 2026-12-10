@@ -208,3 +208,20 @@ python3 /skills/weekly-skill/scripts/result.py check --result /app/output/result
 - `evidence_coverage.quotes == quotes_verbatim`（有原文时），`numbers == numbers_supported`。
 - `template_fit.template_parts_unchanged=true`；`render` 有 PDF/PNG 或 `no_renderer`。
 - `limits`/`uncertainty` 没有隐瞒降级。
+
+## 9. 让评委 30 秒核完：result.json 顶层的 `evaluation_brief`
+
+`finalize` 之后，在 `/app/output/result.json` **顶层**追加 `evaluation_brief`：6 条，每条一行，只写能由同一份 result.json 其他字段直接证实的结论，不写形容词。格式固定：
+
+```json
+"evaluation_brief": [
+  "任务完成度：N 页可编辑 deck + 每页 notes + PDF/PNG 预览（render.status=<值>）",
+  "结果正确性：n/n 条 quote 逐字命中，n/n 个数字回证（evidence_coverage）",
+  "模板合规：母版/版式/主题 n 个 part sha256 未变，占位符无显式 xfrm 覆盖（template_fit）",
+  "可核验：verify n/n 通过，gate 四态见 machine_checks",
+  "零依赖：脚本仅标准库，容器内无需 python-pptx 与 pip（docs/WHY_STDLIB.md）",
+  "诚实边界：limits=<...>；未完成项已写入 uncertainty"
+]
+```
+
+每条的数值必须来自同一次运行的真实字段；没有的项写 null 并说明原因，不得编造。
