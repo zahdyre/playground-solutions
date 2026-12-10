@@ -18,35 +18,40 @@
 改写——保留版式与非文本形状、未涉及页不动、逐页记录 before/after、每次成稿
 落版本快照可回退；**改写页 before/after 逐页对照表（页号、改了什么、保留了
 什么）是主流程必产物，写入 result.json 的 change_records，versions.jsonl
-逐行内嵌，评委可直接核验编辑过程**。执行协议（FORMULA-83 六要素）置顶：
-result.json 骨架先行+每步增量写盘；主产物全量内嵌 result.json（slides 每页
-title/claim/evidence/bullets/notes/figures、evidence_map、逐页 diff、机检
-三元组、闸门四态、numeric_unbacked、registry_evidence）；evidence_check 双
-闸门逐字回证；全部脚本退出码恒 0（失败冒泡进 status/JSON，不崩 harness）。
-SKILL.md 给三种模式（blank/template/start-deck）各一张 5 步最小路径卡，每步
-「做什么 → 产物 → 失败去哪」，Harness Agent 任何模式下 30 秒内知道下一步。
-流程：读 input 契约（固定听众/时长/页数、全源规则）→ 提取材料文本与图/表
-题注 → 内容 IR（主张+逐字证据）→ 页级规划（一页一主张+叙事角色+每页
-speak_seconds 时间演练 + 30 秒口语备注 + 问答 30 秒应答骨架）→ 构建（脚本，
-可选加速器，有降级链）→ 导出 PDF/PNG 预览 → 独立自检（硬伤项：页数超限/
-claim 无证据/结构 diff 异常/slides 未全量内嵌/numeric_unbacked 非空，fail
-必须修；可降级项：转换器/字体，warn 记 limits；机检三元组+闸门四态落盘）→
-result.json（coverage 六要素、逐页证据映射、不确定性、修改记录含逐页对照表、
-registry_evidence）。适用：论文/研究材料转学术汇报，或既有 deck 的逐页改写
-与多轮迭代。不适用：论文精读结论生产、科研绘图美化、学术写作润色。脚本崩溃
-不阻塞交付——每个脚本步骤都有模型手工完成的降级链。
+逐行内嵌，评委可直接核验编辑过程**。机检证据保留但折叠成一行：
+`verify.py --embed-result result.json` 把 machine_checks 三元组（item/
+template_value/applied/match）与 gates 四态（enforced/skipped_not_provided/
+not_found/unreadable，口径见 docs/CHECKLIST.md）自动并入 result.json；
+evidence_check 与 gain_metrics（registry_evidence）为可选加速器（预算 ≥40%
+才跑，不跑不阻塞）；全部脚本退出码恒 0（失败冒泡进 status/JSON，不崩
+harness）。SKILL.md 给三种模式（blank/template/start-deck）各一张 5 步最小
+路径卡，每步「做什么 → 产物 → 失败去哪」，Harness Agent 任何模式下 30 秒内
+知道下一步；主线 195 行、模型直出优先。流程：读 input 契约（固定听众/时长/
+页数、全源规则）→ 提取材料文本与图/表题注 → 内容 IR（主张+逐字证据）→
+页级规划（一页一主张+叙事角色+版式预算卡：标题≤12 词/要点≤5/每条≤2 行/
+图占 30–60%/字号梯度≥24/≥16/≥12/备注=30 秒口语；每页 speak_seconds 时间
+演练 + 30 秒口语备注 + 问答 30 秒应答骨架）→ 构建（脚本，可选加速器，有
+降级链）→ 导出 PDF/PNG 预览 → 独立自检（硬伤项：页数超限/claim 无证据/
+结构 diff 异常/slides 未全量内嵌/numeric_unbacked 非空，fail 必须修；可降级
+项：转换器/字体，warn 记 limits）→ **交付前 5 问**（页数讲时、claim 可回源、
+模板母版继承、逐页 diff 台账、版本可回退，全 yes 才写 success）→ result.json
+（coverage 六要素、逐页证据映射、不确定性、修改记录含逐页对照表、verify
+机检内嵌、pre_delivery_5q）。适用：论文/研究材料转学术汇报，或既有 deck 的
+逐页改写与多轮迭代。不适用：论文精读结论生产、科研绘图美化、学术写作润色。
+脚本崩溃不阻塞交付——每个脚本步骤都有模型手工完成的降级链。
 
 ## 好效果
 
 - 正确性：每个页面论断带材料逐字引用与位置，自检脚本逐字比对提取文本；
-  页上每个数字必须在证据 quote 里逐字命中（evidence_check 双闸门），未命中
-  登记 numeric_unbacked 并强制修复——杜绝按印象取整与图注张冠李戴。
-- 可核验：result.json 骨架先行+增量写盘；主产物（逐页内容/证据映射/逐页
-  diff/versions.jsonl/机检三元组/闸门四态）全量内嵌 result.json；页级金标准
-  （evidence_map.json）、版本快照、运行报告、导出件全部落盘，他人可按记录
-  复跑出同一版式。
+  页上每个数字必须在证据 quote 里逐字命中（evidence_check 双闸门，可选
+  加速器），未命中登记 numeric_unbacked 并强制修复——杜绝按印象取整与图注
+  张冠李戴。
+- 可核验：主产物（逐页内容/证据映射/逐页 diff/versions.jsonl/机检三元组/
+  闸门四态）全量内嵌 result.json；verify --embed-result 一行完成机检内嵌；
+  页级金标准（evidence_map.json）、版本快照、运行报告、导出件全部落盘，
+  他人可按记录复跑出同一版式。
 - 效率：改坏一键回退（快照复制回来）；逐页 diff 让人只复查改动页；溢出守护
-  把返工从导出后提前到构建时；计划期证据闸门把返工再提前到规划期。
+  把返工从导出后提前到构建时；交付前 5 问把返工拦截在交付之前。
 - 增益可验证：registry_evidence 机器记录页数合规/证据覆盖/逐字命中率/自检
   通过/请求数/用时，与基础 Agent 在同案例同输入下的指标可直接对比（平台
   固定 3 案例双跑对照；本包不自报分数，不提交任何预制答案，示例均标注
