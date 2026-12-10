@@ -1,4 +1,4 @@
-# sci-diagram 使用与方法说明 v3.0
+# sci-diagram 使用与方法说明 v3.1
 
 ## 这是什么
 
@@ -12,6 +12,9 @@
 - 图稿是可编辑的分层 SVG 源文件（含内嵌 IR），同时交付 PNG（≥200 dpi）与
   PDF（矢量、字体嵌入）；
 - 同一 IR 经 `render.py` 复跑输出逐字节一致，他人可独立复核；
+- **装置图规范卡**：图元编号左上→右下、箭头只在流向/指示方向时使用、图例
+  不遮数据区、同一实体只画一次、文字不压线；配套「图稿三步自查」（实体可
+  回源/方向可回源/编号与图例双向一致），见 `docs/CHECKLIST.md` B 节；
 - **FORMULA-83**：result.json 骨架先行、增量写盘；机检三元组
   {item, template_value, applied, match}、闸门四态、数字逐字回证
   （numeric_unbacked）、产物 sha256 清单、增益双跑（registry_evidence）
@@ -25,16 +28,17 @@
 **路径 A（主路径，模型直出）**：阶段 1 先写 result.json 骨架；阶段 2 模型按
 `docs/SCHEMA.md` 直接写 `/app/work/<case_id>/ir.json` + content_map.json；
 阶段 3 直接写分层 `diagram.svg`（含 metadata IR、语义 id 分组），再用手边
-转换器导出 PNG/PDF；阶段 4 手工按 SKILL.md Validation 七项核对并把逐项
-pass/fail + 四态写进 result.json；阶段 5 手工按 gain_evidence 同口径计算；
-阶段 6 直接写全量 result.json。
+转换器导出 PNG/PDF，并过一遍「装置图规范卡 + 图稿三步自查」；阶段 4 手工按
+SKILL.md Validation 七项核对并把逐项 pass/fail + 四态写进 result.json；
+阶段 5 预算 ≥40% 时跳过 gain_evidence，直接写全量 result.json。
 
 **路径 B（脚本加速器）**：同一 IR，用脚本完成渲染与自检（每个脚本失败都有
 降级链，见 SKILL.md 阶段 0–5；所有脚本退出码恒 0，真实状态读报告 JSON）：
 
 ```bash
-# PDF 提取（失败则直接 pdftotext -layout / pdftoppm+OCR）
-python3 /skills/weekly-skill/scripts/pdf_extract.py --pdf <f> \
+# PDF 提取（render.py 的 extract 子命令；失败则直接 pdftotext -layout /
+#        pdftoppm + OCR）
+python3 /skills/weekly-skill/scripts/render.py extract --pdf <f> \
   --out-dir /app/work/<case_id>/ --pages
 
 # 渲染（SVG 生成纯标准库；PNG/PDF 转换链 cairosvg→chromium→inkscape→
@@ -47,7 +51,7 @@ python3 /skills/weekly-skill/scripts/render.py \
 python3 /skills/weekly-skill/scripts/svg_verify.py \
   /app/output/<case_id>/diagram.svg \
   --map /app/output/<case_id>/content_map.json \
-  --out /app/output/<case_id>/verify_report.json \
+  --out /app/output/<case_id>/svg_verify_report.json \
   --embed-result /app/output/result.json
 
 # 编辑工单逐元素 diff（source-preserving 证据；整份 edit_diff 内嵌）
@@ -57,12 +61,14 @@ python3 /skills/weekly-skill/scripts/svg_verify.py \
   --out /app/output/<case_id>/edit_diff.json \
   --embed-result /app/output/result.json
 
-# 自检（四态 + 数字逐字回证 + 产物 sha256 清单；失败则修 IR 重跑 ≤2 轮）
+# 自检（一行：四态 + 数字逐字回证 + 产物 sha256 清单，全量内嵌 result.json
+#       的 verification/numeric_unbacked/outputs_manifest；失败则修 IR 重跑 ≤2 轮）
 python3 /skills/weekly-skill/scripts/verify.py \
   --ir /app/work/<case_id>/ir.json \
-  --sources <材料目录> --artifacts /app/output/<case_id>/
+  --sources <材料目录> --artifacts /app/output/<case_id>/ \
+  --embed-result /app/output/result.json
 
-# 增益证据双跑（基线 vs Skill；--write 写回 result.json.registry_evidence）
+# 增益证据双跑（预算 ≥40% 可选，可跳过；--write 写回 registry_evidence）
 python3 /skills/weekly-skill/scripts/gain_evidence.py \
   --result /app/output/result.json --source <材料目录> --baseline
 python3 /skills/weekly-skill/scripts/gain_evidence.py \
@@ -96,11 +102,16 @@ python3 /skills/weekly-skill/scripts/gain_evidence.py \
   enforced / skipped_not_provided / not_found / unreadable，没跑 ≠ 通过。
 - **不明连接虚线化**：来源未明示的连接 `evidence_quality:"inferred"` →
   渲染器自动画虚线箭头，并在 uncertainty 登记（R03 机械检查）。
+- **装置图规范卡（v3.1 新增）**：图元编号左上→右下、箭头只在流向/指示方向
+  时使用、图例不遮数据区、同一实体只画一次、文字不压线；配套「图稿三步自
+  查」（实体可回源/方向可回源/编号与图例双向一致），与机检（svg_verify 三元
+  组、verify 四态）形成「规则卡 → 人工自查 → 机械复核」三层防线。
 - **来源保留式编辑**：对既有图稿先提取全部元素为 IR，仅做任务要求的改动，
   每项改动进 edit_log，未要求内容一律保留；svg_verify --diff 逐元素
   changed/before/after 提供机械证据。
 - **增益证据双跑**：同源材料下「基础 Agent 不登记证据」路径 vs 本 Skill
-  实际路径的可核对规模对照，写进 result.json.registry_evidence。
+  实际路径的可核对规模对照，写进 result.json.registry_evidence（预算 ≥40%
+  可跳过，不阻塞交付）。
 
 ## 适用场景与限制
 
@@ -124,13 +135,16 @@ python3 /skills/weekly-skill/scripts/gain_evidence.py \
 
 ## 版本与依赖
 
-- 需要 Python 3.8+；`render.py`/`verify.py`/`svg_verify.py`/`gain_evidence.py`/
-  `pdf_extract.py` 纯标准库；仅当 SVG 转换器全部缺失时使用 matplotlib 兜底
-  （平台 scientific-python 预装）。
+- 需要 Python 3.8+；`render.py`（含 extract 子命令）/`verify.py`/
+  `svg_verify.py`/`gain_evidence.py` 纯标准库；仅当 SVG 转换器全部缺失时使用
+  matplotlib 兜底（平台 scientific-python 预装）。
 - 中文字体：运行时自动发现（fc-list / 常见路径）；找不到时 SVG 仍可交付并
   在 render_report 中记录告警。
-- 本作品版本：3.0.0（2026-12）。v3 变化：FORMULA-83 六要素——骨架先行+
-  增量写盘、主产物全量内嵌 result.json（content_map/机检三元组/四态/
-  numeric_unbacked/outputs_manifest/registry_evidence/edit_diff）、数字逐字
-  回证、不明连接一律虚线+登记、gain_evidence 双跑、脚本退出码恒 0、
-  预算熔断 48 请求/700 秒。
+- 本作品版本：3.1.0（2026-12）。v3.1 变化（在 v3 FORMULA-83 基础上做精简
+  纠偏）：①SKILL.md 压回「模型直出优先」6 步主线（读契约→写骨架→IR→渲染→
+  自检→交付），四态/三元组细则移入 docs/CHECKLIST.md；②脚本合并为 4 个
+  （pdf_extract 并入 render.py extract 子命令，render/verify 原行为不变），
+  全部退出码恒 0；③verify.py 新增 --embed-result（一行自检全量内嵌
+  result.json，FAIL 自动降 status）；④gain_evidence 标为「预算 ≥40% 可选」；
+  ⑤新增「装置图规范卡」（编号顺序/箭头纪律/图例位置/单次绘制/文字不压线）
+  +「图稿三步自查」。
