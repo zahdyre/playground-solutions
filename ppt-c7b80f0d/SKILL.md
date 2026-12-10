@@ -1,241 +1,210 @@
 ---
-name: paper2slides
-description: Turn research papers and study materials into an evidence-mapped, template-compliant academic slide deck: extract the narrative thread (question, methods, key evidence, limits, conclusions), plan pages with one claim per page bound to the paper's figures/tables/sections via verbatim quotes, write speaker notes that do not repeat slide text, build an editable PPTX on an actual master/layout template or adapt a starting deck in place, export real PDF/PNG previews, and verify with a pre-build PLAN gate (quote verbatim + numeric back-check + evidence coverage, four-state gates) plus a post-build audit with template-fit triplets; the main artifact (per-page title/claim/bullets/figures/notes/evidence) is fully embedded in result.json. Includes a zero-dependency delivery chain (build scripts when python-pptx is present -> stdlib pptx_minimal.py zipfile-OOXML writer, no import pptx, no pip -> HTML -> text outline) so result.json and an editable deck are always delivered. Use when the task asks for an editable presentation file plus rendered previews and per-page evidence mapping from scientific source material (学术汇报/答辩/组会PPT).
+name: paper-to-deck
+description: "把论文、PDF 转成可编辑、模板合规、证据可追溯的学术汇报 PPT：逐页主张绑定论文图表与逐字引文，讲稿不重复页面，纯标准库生成或改写 pptx，渲染 PDF/PNG，输出页级证据映射、模板符合度/渲染记录的 result.json。适用于学术汇报、组会、答辩、会议 slides，案例给模板/起始 deck、要求可编辑与预览。"
+version: 1.0.0
 ---
 
-# paper2slides — 论文转学术汇报 Skill（FORMULA-83 零依赖版）
+# paper-to-deck — 论文转学术汇报 PPT（纯标准库引擎）
 
-**第一步永远是逐条读 `/input/case.json` 与 task.md 的 output_contract，抠出
-确切要求的文件名、JSON 字段、导出格式与证据范围，再读「组织方具体输入修订」
-段；然后读全部材料文件（PDF 用实际提取文本，无预解析层），从实际内容提取，
-绝不凭文件名或领域标签猜内容。** 可评主体是 result.json 里**全量内嵌的
-slides**（每页 title/claim/bullets/figures/notes/evidence），评审不开附件即可
-逐页核对；pptx + PDF/PNG 渲染件 + 证据映射是配套实物。
+先逐条读 `/input/case.json` 与 `task.md` 的 `output_contract`，抠出**确切文件名、字段名、页数上限、模板/起始 deck 路径**，再读全部材料；不要凭文件名或领域标签猜内容。
 
-## 0. 执行协议（最高优先级，先于一切工作）
+本 Skill 的可评主体是 `/app/output/result.json` 里**全量内嵌的 slides**（每页 title/claim/bullets/notes/evidence），配套 `/app/output/deck.pptx`（可编辑）与 `preview/`（PDF/PNG）。所有脚本只依赖 Python 标准库；**不要 pip install，不要 import python-pptx**。
 
-0. **主路径收敛令（P0，覆盖其他指令）**：交付优先序 = 骨架 → 主字段/主内容补全
-   → **result.json 完整可解析（此步完成即达到可交付态）** → 校验器 → 增益层。
-   增益层（gain_evidence 双跑）仅在剩余预算（请求+时间）≥40% 时执行，预算不足
-   直接跳过并写 `gain_evidence.available=false, reason="budget_exhausted"`，禁止
-   为增益证据挤占交付预算；任一时刻请求数或时间过半仍未完成校验，**立即以当前
-   result.json 定稿交付并写 limits**，禁止继续展开任何支线。
-1. **第 1 步（首个响应内）**：读 `/input/case.json`，把 `output_contract` 全部
-   字段名原样抄下 + `case_id`。
-2. **第 2 步（同响应内）**：立即写 `/app/output/result.json` **骨架**（case_id
-   + 契约全字段，值 null，`status:"in_progress"`）。此后每完成一步回填；
-   即使熔断/崩溃，result.json 必须存在、字段完整、JSON 合法（失败也交付）。
-3. **每步一次写盘动作**：脚本输出或 result.json 回填，不许只打印不落盘；
-   写盘后 `python3 -c "import json;print(len(json.load(open('/app/output/result.json'))))"`
-   自检，字段只增不减。
-4. **广度优先**：先跑通全链拿到可评产物，再回头逐页精修；禁止单页打磨。
-5. **预算熔断**：48 次模型请求 / 700 秒即停止新工作，保存已有产物，status
-   如实降级 partial（≥64 请求/900 秒是官方上限，熔断留裕量）；预算告急
-   （请求或时间过半仍未完成校验）即按 P0 定稿并写 limits。
-6. **退出码恒 0**：所有脚本（含闸门/校验/构建）退出码一律 0，失败只经由
-   verdict/报告传递——非零退出会中断平台会话导致整跑 failed。
-7. **不许编造**：数字/quote/模板值/渲染状态只来自机器输出；材料缺失、无法
-   判断、运行失败三者分开写进 uncertainty。
+## 0. 硬性规则（违反任一条即视为不合格）
 
-## 1. 零依赖交付链（首要机制，任何一级失败就降一级，永不空手）
+1. **一页一主张**：每页 `title` 是一个可陈述的断言，`claim` 用一句话说明该页要证明什么；按论文贡献重排页序，不按章节顺序搬运。
+2. **每页有证据**：内容页至少 1 条 `evidence`，每条含**逐字** `quote` 与 `source_loc`（图/表/节/页码）；`quote` 不改写、不取整、不翻译、不拼接。
+3. **数字必须回证**：页面上的百分数、小数、带单位数、3 位以上数字，必须在该页某条 `quote` 里逐字出现；**禁止临场计算派生百分比**（如由 18.7 与 12.4 算“降 33%”），除非论文原句写了该数字。
+4. **模板不覆盖**：母版、版式、主题、页脚规则一律继承；只在版式占位符里写文字，绝不给 slide 形状写死 `xfrm`/字号/字体。无模板时用 `make_blank.py` 生成，不修改组织方模板文件。
+5. **备注不复述页面**：`notes` 写讲法、过渡、强调点、可能追问与补充证据，40–800 字；不得整句重复标题或任一条 bullet。
+6. **状态由自检决定**：`status` 只能由 `finalize` 依据 `verify`、render 与契约完整度计算；禁止手写 `complete`。`complete / partial / failed` 的判定见 §5。
+7. **失败不阻塞交付**：任一脚本返回 `ok=false` 都继续走兜底；`/app/output/result.json` 必须始终存在、JSON 合法、`output_contract` 全键在位，降级原因写 `limits`/`uncertainty`。
+8. **只写机器能证明的事**：页数、模板哈希、渲染页数、quote 是否逐字命中，全部引用脚本 JSON；材料缺失、无法判断、运行失败三者分开写。
 
-| 级 | 交付方式 | 触发条件 | 产物 |
-|---|---|---|---|
-| L1 | 脚本链 `scripts/`（build_pptx 等 8 个，需 python-pptx） | 脚本在位且 python-pptx 可导入 | deck.pptx + 全部报告 |
-| L2 | `scripts/pptx_minimal.py`（纯 stdlib：zipfile+手写 OOXML，**不 import pptx**） | L1 报 python-pptx 缺失/脚本不可用 → **立即**降级，**禁止 pip install**（评测沙箱无 pip） | 可编辑 deck.pptx（标题+要点+备注+页脚）+ minimal_report.json |
-| L3 | 模型直接写 HTML（`/app/output/<case_id>/deck.html`） | L2 也失败 | 可打开可放映的 HTML 页面版 |
-| L4 | 模型直接写纯文本提纲（`deck_outline.txt`） | L3 也失败 | 逐页提纲（可再喂给 pptx_minimal.py `--outline` 还原成 pptx） |
-| L0 | **result.json 骨架先行 + 增量写盘**（永不失败） | 一切失败 | 全字段 + 内嵌 slides |
+## 1. 输入与产物
 
-L2 用法（提交包 `scripts/` 下；容器内位于 `/skills/weekly-skill/scripts/`，路径
-先用 `find /skills /app -name 'pptx_minimal.py'` 定位再运行）：
-
-```bash
-python3 scripts/pptx_minimal.py --plan plan.json --out deck.pptx \
-    --report minimal_report.json           # plan.json 输入（slides+backup_slides 全部成页）
-python3 scripts/pptx_minimal.py --outline deck_outline.txt --out deck.pptx   # L4 提纲输入
-python3 scripts/pptx_minimal.py            # 无参数自检：内置 12 页示例 deck（退出码恒 0）
-```
-
-- 纯 stdlib（zipfile+手写 OOXML），**不 import pptx、不 pip install**；16:9、
-  母版+标题/正文/页脚/页码版式、每页 title(24pt)+claim(18pt)+bullets(16pt)+
-  图注/证据行(10pt)+整页备注（备注不复述页面），PowerPoint/WPS 可开可编辑。
-- report 记 `{mode, builder:"pptx_minimal(fallback, stdlib-only)", inheritance:
-  "standalone_minimal_fallback", pages, zip_ok, reopen_python_pptx}`，降级如实登记
-  degrade_chain（无模板主题继承、无图片嵌入是该级的诚实代价，写入 uncertainty）。
-
-L3 HTML：模型直接写，每页一个 `<section>`，`<h1>`标题、`<p>`主张、
-`<ul><li>`要点、`<footer>证据: “quote”（locator）</footer>`、备注放
-`<aside class="notes">`。L4 提纲格式：`# P页号 title｜claim` + 每行
-`- 要点 / - 证据: "quote"（locator）/ - 备注: ...`。**无论落到哪级，
-result.json 的 deliverable.slides 都要全量内嵌（见第 6 步），且 degrade_chain
-逐级登记**。
-
-## 2. Workflow（线性 6 步，第 2 步之外全走脚本）
-
-### 第 1 步 — 契约、骨架、材料与模板探查（全脚本）
-```bash
-python3 /skills/weekly-skill/scripts/pdf_extract.py <论文.pdf> --out /app/work/<case_id>/sources
-python3 /skills/weekly-skill/scripts/template_inspect.py <模板或起始deck.pptx> \
-    --out /app/work/<case_id>/template_report.json   # 无模板则跳过，登记 skipped_not_provided
-```
-- 按协议 1-2 抄契约、写骨架；听众/时长/页数上限记入 config.json。
-- 模板基线（母版数、版式占位符几何、主题字体 major/minor latin+ea、accent
-  配色、主题哈希、起始 deck 每页非文本形状数）**后续每条模板映射都引用这份
-  机器报告的值，不许模型手抄转述**。
-- 提取输出：`<stem>.txt`（文本）、`captions.json`（图/表题注+页码）、
-  `figures_report.json`；纯扫描件才走 OCR，不确定处标 uncertainty。
-
-### 第 2 步 — 内容 IR（第 1 次模型调用，按 docs/SCHEMA.md 写 ir.json）
-- `objective/methods/results/limits/conclusions` 每条带 evidence
-  {quote, source_loc}；**quote 逐字来自提取文本，数字必须出现在 quote 里**。
-- `figures/tables` 从 captions.json 取逐字题注+页码；`kind` 必填
-  （data/schematic/photo/unknown，题注含 schematic/diagram/flow 的标
-  schematic——**示意图不是实验数据，页面标注，不得从图里读数**）。
-
-### 第 3 步 — 页级规划（脚本，确定性）
-```bash
-python3 /skills/weekly-skill/scripts/plan_deck.py \
-    --ir /app/work/<case_id>/ir.json --config /app/work/<case_id>/config.json \
-    --out /app/work/<case_id>/plan.json --md /app/work/<case_id>/plan.md
-```
-- 排页：标题→问题→方法→结果→**限制（主线页，不进备用）**→结论→QA。**按论文
-  贡献排页序，不是按章节顺序搬运**；超限先砍方法细节页，**不砍结果页与限制
-  页**，取舍记 tradeoffs/change_log。主结论与支撑细节分开：支撑细节只进
-  notes 或备用页。
-- 页面组织规则（密度硬约束，闸门会查）：每页唯一 claim、≤5 条要点、单页文本
-  ≤700 字符；备注 40-800 字且**不得复述页面文字**（takeaway/讲法/指哪里/
-  过渡/可能追问/备用证据）；一页一主张，主张强度四档 direct/indirect/
-  inferred/unreported。
-- 第 2 次模型调用复核 plan.md：主线与论文贡献一致、页序可讲、图绑定对。
-
-### 第 4 步 — 构建前 PLAN 闸门（fail 必须修完才准构建）
-```bash
-python3 /skills/weekly-skill/scripts/verify.py PLAN /app/work/<case_id>/plan.json \
-    --paper /app/work/<case_id>/sources --out /app/work/<case_id>/gate_report.json
-```
-- **quote 闸门**：每条 quote 空白归一化后必须逐字出现在论文原文（改写/取整/
-  换算一律 fail）。**数字闸门**：页面每个百分数/小数/带单位数必须在该页 quote
-  里逐字出现，未命中登记 `numeric_unbacked`（有据但未回证的页面数字也要登
-  uncertainty，不许编 quote 迁就页面）。**覆盖闸门**：每个内容页
-  (intro/method/results/limitation/conclusion) ≥1 条带 locator 证据。
-- verdict=fail → 改页面或补 quote，重跑闸门；**闸门退出码恒 0**。四态见第 4
-  节：未运行的闸门在 uncertainty 登记「不得宣称已核对」。
-- gate_report.json 的 `slides_embed`（每页 no/section/role/title/claim/
-  bullets/figures/notes/evidence 机器合并）是 result.json 内嵌的唯一来源，
-  **禁止手写**。
-
-### 第 5 步 — 构建 + 渲染 + 构建后校验（脚本）
-```bash
-# 案例给模板：克隆模板构建（模板文件本身绝不修改）；给起始 deck：原位改写
-python3 /skills/weekly-skill/scripts/build_pptx.py --plan plan.json \
-    --template <模板路径|起始deck路径> --images /app/work/<case_id>/sources --font auto \
-    --out /app/output/<case_id>/deck.pptx --report /app/work/<case_id>/build_report.json
-python3 /skills/weekly-skill/scripts/render_preview.py \
-    /app/output/<case_id>/deck.pptx --out-dir /app/output/<case_id>/preview
-python3 /skills/weekly-skill/scripts/verify.py /app/output/<case_id>/deck.pptx plan.json \
-    --paper /app/work/<case_id>/sources --ir ir.json --sources /app/work/<case_id>/sources \
-    --artifacts /app/output/<case_id>/preview --contract /input/case.json \
-    --template-report template_report.json --build-report build_report.json \
-    --out /app/work/<case_id>/verify_report.json
-```
-- **模板真实继承**：模板主题含 ea 字体 → `font_mode=theme_inherit`（全册不写
-  显式字体/颜色，改主题即整册换字变色）；主题无 ea 字体 → `cjk_explicit`
-  （探测实存 CJK 字体，latin+ea 双写）。build_report 记录 font_mode、母版数、
-  输出主题哈希。**机检三元组** `{item, template_value, applied, match}` 由
-  verify 逐项生成（版式名、母版数、font_mode、主题哈希、页脚未动），整份内嵌
-  result.json 的 template_fit。
-- 溢出几何预算：按占位符实测几何（宽度×行数）预算，标题 20pt/正文 14pt 为
-  下限，装不下→截断并逐条记 build_report.overflows，**禁止静默缩字号**。
-- 图文件：figures_report 裁切文件映射图号后放 `sources/figures/figure_manifest.json`；
-  裁不出就「讲时指材料原文」诚实占位，不假装有图。
-- 渲染：soffice→libreoffice→unoconv→PowerPoint 链；全缺失只交 pptx 并如实记
-  `render.status="no_renderer"`，不伪造。**必须检查 PDF 有内容、PNG 非空。**
-- 构建后 verify：页数匹配、每页文本/备注/图嵌入、几何不越界、quote 闸门、
-  数字回证、模板合规（母版数不变/版式全来自模板/主题 clrScheme+fontScheme
-  语义一致/起始 deck 非文本形状保留）、导出件、result 契约。任一 FAIL → 修
-  IR/plan/config 重跑 ≤2 轮（记 change_log）；仍失败按真实状态交付。
-
-### 第 6 步 — result.json 定稿（主产物全量内嵌，全脚本）
-```bash
-python3 /skills/weekly-skill/scripts/compose_result.py --case /input/case.json \
-    --ir ir.json --plan plan.json --verify verify_report.json --gate-report gate_report.json \
-    --paper /app/work/<case_id>/sources --render-report preview/render_report.json \
-    --deck deck.pptx --build-report build_report.json --template-report template_report.json \
-    --change-log change_log.md --sources-dir /app/work/<case_id>/sources \
-    --evidence-map-out /app/output/<case_id>/evidence_map.json --out /app/output/result.json
-```
-- `deliverable.slides` = slides_embed 全量内嵌（机器生成，禁止手写对账值）；
-  `gates`（quote_gate/coverage_gate 四态 + numeric_unbacked + 闸门 verdict）、
-  `template_fit` 三元组、`degrade_chain`、`registry_evidence`（gain_evidence.py
-  基线 vs Skill 双跑：页证据覆盖率、quote 逐字可回证率、数值有据率、相对基线
-  人工核对削减量）全部内嵌；status 由证据决定：
-  `complete=全链通过`（success）`/ partial=有失败但有可评产物 / failed=无可用
-  产物（仍写全字段）/ blocked=材料缺失无法开始`。coverage 六要素在 coverage
-  与结果根镜像；output_contract 字段全部在结果根，算不出的写
-  missing_information 并列 contract_unresolved，禁止静默留空。
-- 内嵌超 16384 token 时分批写：先写骨架与 slides 前半，回填后再写后半，每段
-  ≤1500 字。
-
-## 3. 闸门四态（每条 Validation/闸门显式枚举，未跑 ≠ 通过）
-
-`enforced`（已执行并计入总账）/ `skipped_not_provided`（参数未给，warn+登记）/
-`not_found`（路径不存在，warn+登记）/ `unreadable`（存在但解析失败，warn+
-登记）。闸门 note 一律写明「下游不得宣称已核对」。
-
-## 4. 异常处置与降级链（每级登记 degrade_chain）
-
-| 情形 | 处置 |
+| 位置 | 内容 |
 |---|---|
-| 脚本缺失/崩溃 | 降级到 SKILL.md 内嵌代码直抄 → HTML → 提纲（第 1 节），逐级登记 |
-| python-pptx 缺失 | template_inspect 仍用标准库取主题字体/配色/哈希（ok:false）；build 报 ok:false 退出码 0 → **立即**走 L2 `pptx_minimal.py`（纯 stdlib，评测沙箱无 pip，禁止安装）→ L3/L4，逐级登记 |
-| 模板缺失/损坏/非 pptx | 探查落失败报告正常退出 → 学术默认版式或 L2 构建 → uncertainty 登记 |
-| 版式缺失/占位符不够 | 最近版式+独立文本框，登记 template_slot_insufficient，不改母版 |
-| 图表提不出来 | 整页渲染 page_p{n}.png，figure_mode=page_render，禁止占位图 |
-| 扫描件/加密 PDF | OCR 或页级渲染，locator 用页码，uncertainty 注明来源 |
-| 页数超限 | 先砍方法细节页；结果页/限制页不砍；tradeoffs/change_log 记取舍 |
-| 字体缺失/乱码 | 有模板→继承主题 ea 字体；无模板→探测实存 CJK 字体 |
-| 渲染失败 | render_log 记原因，交 pptx+已完成部分，status=partial |
-| 自检 FAIL | 修一轮重跑；仍失败如实写 gates/uncertainty 并交付，退出码恒 0 |
+| `/input/case.json` | 案例契约：`output_contract`、材料、模板/起始 deck 路径、页数上限、听众/时长 |
+| `task.md` | 题面与输出要求；与 case.json 冲突时以 case.json 的 `output_contract` 为准 |
+| `/app/work/paper.txt` | 从实际论文/材料提取的文本（PDF 用平台 `pdf-text-tool` 或 `pdftotext -layout`；扫描件才 OCR） |
+| `/app/work/plan.json` | 页级计划（schema 见 `docs/SCHEMA.md`） |
+| `/app/output/deck.pptx` | 可编辑演示文件（模板母版/版式/主题不变） |
+| `/app/output/preview/` | `deck.pdf` + `slideNN.png`（无渲染器则如实缺省） |
+| `/app/output/result.json` | 契约全键 + 内嵌 slides + 页级证据映射 + 模板符合度 + 渲染/校验记录 |
 
-## 5. 最小调用示例（示意，非正式案例结果）
+论文提取优先用平台 `pdf-text-tool`；命令行兜底 `pdftotext -layout <paper.pdf> /app/work/paper.txt`。加密或纯扫描 PDF 改用 `pdf-render-tool` 逐页渲染 + `ocr-tool`，`source_loc` 用页码并在 `uncertainty` 注明 OCR。
 
-```bash
-python3 scripts/pdf_extract.py /input/paper.pdf --out /app/work/<id>/sources    # → pages 12, captions 6
-python3 scripts/template_inspect.py /input/template.pptx --out .../template_report.json  # → layouts 11, theme ea=宋体
-python3 scripts/plan_deck.py --ir ir.json --config config.json --out plan.json   # → slides 10, backup 2
-python3 scripts/verify.py PLAN plan.json --paper /app/work/<id>/sources \
-    --out gate_report.json                       # → verdict:pass, quote_gate:enforced, numeric_unbacked:{}
-python3 scripts/build_pptx.py --plan plan.json --template /input/template.pptx \
-    --images .../sources --font auto --out deck.pptx --report build_report.json  # → font_mode:theme_inherit
-python3 scripts/verify.py deck.pptx plan.json --paper ... --out verify_report.json  # → failed:0, template_fit match_all:true
-python3 scripts/compose_result.py ... --out /app/output/result.json              # → status:complete, slides 内嵌
-```
+## 2. Workflow（六步，每步一条命令 + 一句手工替代）
 
-## 6. 交付自查清单
-
-- [ ] result.json 含 case_id + output_contract 全部字段，无未解释 null；
-      `deliverable.slides` 全量内嵌且每页带 evidence 定位
-- [ ] 构建前闸门 verdict=pass（quote_gate+coverage_gate 均 enforced 且 fail=0）
-- [ ] 页面数字全部回证（numeric_unbacked 为空或已登 uncertainty）；quote 逐字
-- [ ] 每页一主张、要点 ≤5、单页 ≤700 字；notes 40-800 字非复述、含讲法
-- [ ] 模板真实继承：build_report.font_mode=theme_inherit（主题含 ea 时）；
-      template_fit 无未处理 match:false
-- [ ] deck.pdf/PNG 存在且与 pptx 一致（或如实 no_renderer）；degrade_chain 完整
-- [ ] registry_evidence 含基线 vs Skill 双跑指标；status/uncertainty/changelog
-      诚实；每条闸门四态可解释；全部脚本退出码 0
-
-## 7. 最小可运行自检清单（复制即跑；脚本全灭时 1/2/5 仍可手跑）
+### 第 1 步 — 读契约，立刻写 result.json 骨架
 
 ```bash
-# 1) 解释器 + 纯 stdlib 可用（pptx_minimal 的全部依赖，不依赖任何包内脚本）
-python3 -c "import sys,zipfile,json,os;print('py',sys.version.split()[0],'stdlib ok')"
-# 2) result.json 骨架存在且可解析（执行协议第 3 条自检）
-python3 -c "import json;d=json.load(open('/app/output/result.json'));print('result.json keys:',len(d),'status:',d.get('status'))"
-# 3) 定位 stdlib 兜底写入器（任意挂载路径）
-find /skills /app -name 'pptx_minimal.py' 2>/dev/null | head -1 || echo 'NOT_FOUND: 用 SKILL.md 第 1 节 L3/L4 手工兜底'
-# 4) 兜底写入器自跑（无参数=内置 12 页示例 deck，退出码恒 0）
-python3 $(find /skills /app -name 'pptx_minimal.py' 2>/dev/null | head -1) --out /app/work/selfcheck_demo.pptx || echo 'runner failed: 用 L3/L4'
-# 5) 输出 deck 是合法 OOXML zip 且可被读回（任意构建路径的产物都验）
-python3 -c "import zipfile;z=zipfile.ZipFile('/app/output/<case_id>/deck.pptx');assert '[Content_Types].xml' in z.namelist();print('deck zip ok, parts',len(z.namelist()))"
+python3 /skills/weekly-skill/scripts/result.py init --case /input/case.json --out /app/output/result.json
 ```
+
+- 命令会读取 `output_contract`（JSON Schema 的 required/properties、字段列表或普通对象都支持），把**全部键**复制到结果根，写入 `case_id` 与 `status=in_progress`。
+- **手工替代**：若脚本不可用，用编辑器按 `docs/SCHEMA.md` 的骨架手写 `result.json`：`case_id` + `output_contract` 全键（值先 null）+ `status:"in_progress"`，先落盘再干活。
+
+### 第 2 步 — 读模板或起始 deck
+
+```bash
+python3 /skills/weekly-skill/scripts/result.py inspect --pptx "<case.json 里的 .pptx 路径；没有就省略本参数>" --out /app/work/template.json --blank /app/work/blank.pptx --result /app/output/result.json
+```
+
+- 输出 `layout_names`、每个版式的占位符 `type/idx/数量`、主题 major/minor 的 latin+ea 字体、accent1-6、页脚/页码占位符、源 deck 页数。**后续 plan 的 layout 名必须逐字来自这份报告**。
+- 无模板/模板损坏时，命令自动用 `make_blank.py` 生成 1 master + 3 layouts（Title Slide / Title and Content / Two Content）+ ea 中文字体的空白模板，并把 `template_source`、`gate`、`provided_unreadable` 写进结果；不阻塞后续。
+- **手工替代**：`python3 scripts/deck.py inspect --pptx <路径> --json /app/work/template.json`；文件不存在时先 `python3 scripts/make_blank.py --out /app/work/blank.pptx` 再 inspect。
+
+### 第 3 步 — 写 plan.json 并过 PLAN 闸门
+
+先按 `docs/SCHEMA.md` 写 `/app/work/plan.json`：每页 `role/layout/title/claim/body/notes/evidence`，图表页加 `caption/image/image_box`。页序建议：标题 → 问题 → 设计/方法 → 结果 1..N → 局限 → 结论 → Q&A；页数上限先扣掉标题与 Q&A，**超限先砍方法细节，不砍结果页与局限页**。
+
+```bash
+python3 /skills/weekly-skill/scripts/result.py lint --plan /app/work/plan.json --inspect /app/work/template.json --source /app/work/paper.txt --result /app/output/result.json
+```
+
+- 闸门检查：layout 名/索引存在、占位符容量够（`body2` 需要两栏版式）、每页 claim、bullet ≤5、单页 ≤700 字、notes 非空且不复述、内容页有 evidence、quote 逐字命中、页面数字全部回证、图片文件存在、图号与 locator 一致、页数≤上限。
+- `verdict=fail` 先按 `items` 修 plan 再重跑（最多 2 轮）；预算告急时允许带 fail 构建，但必须把 fail 写进 `limits` 并让最终 `status=partial`。
+- **手工替代**：按 `docs/CHECKLIST.md` 逐页手查上面各项；没有原文文本时，`quote` 只能标 `verbatim:null`，不得宣称已核对。
+
+### 第 4 步 — 构建可编辑 deck（纯 stdlib）
+
+```bash
+python3 /skills/weekly-skill/scripts/result.py build --template "<模板或 /app/work/blank.pptx>" --plan /app/work/plan.json -o /app/output/deck.pptx --report /app/work/build.json --result /app/output/result.json
+```
+
+- 引擎复制模板 zip，只增删必要的 slide/notes/media part；母版、版式、主题逐 part sha256 前后一致；slide 占位符不写 `xfrm`，字号/配色全部继承版式。
+- 失败自动降级并记录 `degrade_chain`：模板缺失/损坏 → 生成空白模板重试；版式名不存在 → 映射到最接近且容量足够的版式；图片不存在 → 只删该页图片；plan 不可读 → 1 页保底 deck。**任何情况都尽量留下可打开的 pptx**。
+- **手工替代**：`python3 scripts/deck.py build --template <T> --plan plan.json -o deck.pptx`；仍失败则用 §3 的内嵌片段直接写 1 页 pptx。
+
+### 第 5 步 — 渲染 PDF/PNG 预览
+
+```bash
+python3 /skills/weekly-skill/scripts/result.py render --pptx /app/output/deck.pptx --out-dir /app/output/preview --out /app/work/render.json --result /app/output/result.json
+```
+
+- 依次尝试 `soffice` → `libreoffice` → `unoconv` → PowerPoint COM；成功时记录 `renderer/pdf/pages/png_count`。
+- **没有渲染器不是失败**：记录 `status:"no_renderer"` 与逐次 `attempts`，继续第 6 步；`finalize` 会把它写成 limit，而不是把 status 打成 failed。
+- **手工替代**：`soffice --headless --convert-to pdf --outdir /app/output/preview /app/output/deck.pptx`；若全不可用，手写 `{"status":"no_renderer","attempts":[...]}` 到 `render.json`。
+
+### 第 6 步 — 自检并定稿 result.json
+
+```bash
+python3 /skills/weekly-skill/scripts/result.py finalize --case /input/case.json --plan /app/work/plan.json --deck /app/output/deck.pptx --template "<同第 4 步>" --build /app/work/build.json --render /app/work/render.json --inspect /app/work/template.json --lint /app/work/lint.json --source /app/work/paper.txt --out /app/output/result.json
+```
+
+- 内部调用与 `deck.py verify --embed-result` 相同的校验代码：重新打开 pptx，检查 zip/XML/Content_Types/关系/版式链接/占位符继承/图片嵌入/U+FFFD/plan 逐页文本/备注/图片数/模板 part sha256。
+- 然后把**每页 slides 全量内嵌**（title/claim/bullets/notes/evidence/status）、页级 `evidence_map`、`evidence_coverage`、`template_fit`、`render`、`gates`、`limits`、`uncertainty`、`change_log` 写进结果；`status` 按下表计算。
+- **手工替代**：`python3 scripts/deck.py verify --pptx deck.pptx --plan plan.json --template T --embed-result /app/output/result.json`，再按 `docs/SCHEMA.md` 手工补 `deliverable.slides`、`status`、`limits`。
+
+## 3. 零依赖兜底（脚本全不可用时仍交付 pptx + result.json）
+
+先定位脚本：`find /skills /app -name 'deck.py' 2>/dev/null | head -1`。若 `result.py`/`deck.py` 缺失或损坏，但 `make_blank.py` 可用，先 `python3 <path>/make_blank.py --out /app/work/blank.pptx` 生成 **0 页空白模板**；片段只接受 0 页模板，**不保留起始 deck 原页**（保留原页要用 `deck.py edit` 或 `build --keep-existing-slides`）。然后直抄下面约 30 行片段（只依赖标准库，输出 1 页可编辑 deck）：
+
+```python
+import json, os, re, sys, zipfile
+src = sys.argv[1] if len(sys.argv) > 1 else "/app/work/blank.pptx"; out = "/app/output/deck.pptx"
+plan = json.load(open("/app/work/plan.json", encoding="utf-8")) if os.path.isfile("/app/work/plan.json") else {"slides": []}
+page = (plan.get("slides") or [{}])[0]
+esc = lambda s: str(s).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+lines = [page.get("title") or "交付受限：仅保留标题页"] + [str(b) for b in (page.get("body") or [])[:8]]
+paras = "".join('<a:p><a:r><a:rPr lang="zh-CN" sz="%d"/><a:t>%s</a:t></a:r></a:p>'
+                % (2800 if i == 0 else 1800, esc(t)) for i, t in enumerate(lines))
+zin = zipfile.ZipFile(src); parts = {n: zin.read(n) for n in zin.namelist()}; os.makedirs("/app/output", exist_ok=True)
+slide = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><p:sld xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" '
+         'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main">'
+         '<p:cSld><p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr>'
+         '<p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr>'
+         '<p:sp><p:nvSpPr><p:cNvPr id="2" name="Fallback Text"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr><p:spPr>'
+         '<a:xfrm><a:off x="609600" y="500000"/><a:ext cx="10972800" cy="5600000"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom>'
+         '</p:spPr><p:txBody><a:bodyPr wrap="square"/><a:lstStyle/>' + paras + '</p:txBody></p:sp></p:spTree></p:cSld>'
+         '<p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sld>')
+pres = re.sub(r"<p:sldIdLst>.*?</p:sldIdLst>|<p:sldIdLst/>", '<p:sldIdLst><p:sldId id="256" r:id="rId99"/></p:sldIdLst>',
+              parts["ppt/presentation.xml"].decode("utf-8"), flags=re.S)
+lay = sorted(n for n in parts if re.match(r"ppt/slideLayouts/slideLayout\d+\.xml$", n))[0].split("/")[-1]
+parts.update({"ppt/slides/slide1.xml": slide.encode("utf-8"), "ppt/presentation.xml": pres.encode("utf-8"),
+  "ppt/slides/_rels/slide1.xml.rels": ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideLayout" Target="../slideLayouts/%s"/></Relationships>' % lay).encode("utf-8")})
+parts["ppt/_rels/presentation.xml.rels"] = parts["ppt/_rels/presentation.xml.rels"].decode("utf-8").replace("</Relationships>", '<Relationship Id="rId99" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide" Target="slides/slide1.xml"/></Relationships>').encode("utf-8")
+parts["[Content_Types].xml"] = parts["[Content_Types].xml"].decode("utf-8").replace("</Types>", '<Override PartName="/ppt/slides/slide1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slide+xml"/></Types>').encode("utf-8")
+with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
+    [z.writestr(n, b) for n, b in parts.items()]
+json.dump({"case_id": os.environ.get("CASE_ID", "case"), "status": "partial", "artifacts": [out], "sources": [],
+  "uncertainty": ["fallback: only the first plan page"], "limits": ["full engine unavailable"],
+  "change_log": [{"step": "fallback", "action": "1-page pptx"}]}, open("/app/output/result.json", "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+print('{"ok": true, "out": "%s", "slides": 1}' % out)
+```
+
+这段兜底只保证"有可编辑文件 + 合法 result.json"；它丢掉原页、图片、备注、页级证据，必须把 `status=partial` 与原因写进 `limits`；若 `case.json` 可读，还要把 `output_contract` 全键补进结果。**不能**用它冒充完整交付。
+
+## 4. 四态闸门与异常处置
+
+每条校验/闸门都要显式落四态，**未运行 ≠ 通过**：
+
+| 状态 | 含义 |
+|---|---|
+| `enforced` | 已执行并计入总账 |
+| `skipped_not_provided` | 参数/材料未提供（如无模板、无原文、未要求渲染） |
+| `not_found` | 路径存在性检查失败 |
+| `unreadable` | 文件存在但解析失败 |
+
+| 情形 | 处置（全部 exit 0） |
+|---|---|
+| 无模板 | `make_blank.py` 生成 3 版式空白模板；`template_fit.source=generated_blank`，`limits` 记“无法对组织方母版断言合规” |
+| 模板损坏/非 pptx | `inspect` 报 `gate=unreadable, provided_unreadable=true` → 空白模板；最终 `status=partial` |
+| 版式缺失/占位符不够 | 映射到最近且容量足够的版式，`limits` 记 `layout_remapped`；不改母版 |
+| 图片提不出/文件缺失 | 删该页图片重试，`limits` 记 `image_removed`；不伪造图 |
+| PDF 加密/纯扫描 | 平台 OCR/逐页渲染；`source_loc` 用页码，`uncertainty` 注明 OCR |
+| 页数超限 | 先砍方法细节页，保留结果页与局限页；`change_log` 记取舍 |
+| 无渲染器 | `render.status=no_renderer` + 逐次 attempts；仍可 `complete`，但 `limits` 必写 |
+| 字体缺失/乱码 | 有模板继承主题 ea；无模板用 blank 的微软雅黑；verify 查 U+FFFD |
+| plan 不可读/构建失败 | 1 页保底 deck；`status=partial`，`limits` 记原因 |
+| result.json 损坏 | 重新 `init` 骨架，能恢复的字段从 build/render/verify JSON 回填；旧内容进 `change_log` |
+
+## 5. status 判定（由 finalize 自动计算，不要手写）
+
+| status | 条件 |
+|---|---|
+| `complete` | deck 存在且可读、`verify.verdict=pass`、契约键无未解释 null、plan 闸门 pass、quote/数字全部回证；`no_renderer` 允许 complete（记 limit） |
+| `partial` | deck 存在但任一降级：模板不可读、版式/图片被替换、plan 闸门 fail、渲染失败/未跑、quote 未回证、契约键缺失、构建用保底页 |
+| `failed` | 没有可读 deck，或 verify 无法打开文件；仍写全契约键、`deliverable.slides` 与 `limits` |
+
+`result.json` 必须含：`case_id`、`status`、`output_contract` 全键、`deliverable.slides`（每页 title/claim/bullets/notes/evidence）、`evidence_map`、`template_fit`、`render`、`verification`、`gates`、`artifacts`、`sources`、`limits`、`uncertainty`、`change_log`。算不出的契约键写 null 并列入 `contract_unresolved`，禁止静默留空。
+
+## 6. Budget（48 模型请求 / 700 秒熔断）
+
+官方上限 64 请求 / 900 秒；本 Skill 留裕量，按 **48 请求 / 700 秒** 熔断：
+
+- 0–8 请求：读契约、init、inspect、定位材料。
+- 8–24 请求：提取论文文本，写 10 页左右 plan，跑 lint 并修 1 轮。
+- 24–36 请求：build、render、finalize；失败按 §4 降级。
+- 36–48 请求：只做补证与 result 完整性检查；不再开新支线。
+- **过半（24 请求或 350 秒）仍没有 deck**：立即用 blank 构建保底 deck 并 finalize，status 如实 partial。
+- 到 48 请求或 700 秒：停止新工作，保存现有产物，写 `limits`，交付。
+
+## 7. 最小调用示例（示例，不是正式案例答案）
+
+见 `example/README.md`：`example_case.json` + `example_paper.md`（虚构材料）+ `example_plan.json` + `example_result.json`。本地复跑：
+
+```bash
+python3 scripts/result.py init --case example/example_case.json --out /tmp/result.json
+python3 scripts/result.py inspect --pptx <template.pptx> --out /tmp/template.json --blank /tmp/blank.pptx
+python3 scripts/result.py lint --plan example/example_plan.json --inspect /tmp/template.json --source example/example_paper.md
+python3 scripts/result.py build --template <template.pptx> --plan example/example_plan.json -o /tmp/deck.pptx --report /tmp/build.json
+python3 scripts/result.py render --pptx /tmp/deck.pptx --out-dir /tmp/preview --out /tmp/render.json
+python3 scripts/result.py finalize --case example/example_case.json --plan example/example_plan.json --deck /tmp/deck.pptx --template <template.pptx> --build /tmp/build.json --render /tmp/render.json --inspect /tmp/template.json --source example/example_paper.md --out /tmp/result.json
+```
+
+示例结果只是字段演示，**不得**当作任何固定案例的答案提交。
+
+## 8. 交付前 30 秒自查
+
+```bash
+python3 /skills/weekly-skill/scripts/result.py check --result /app/output/result.json --case /input/case.json
+```
+
+- `check.errors=[]`；`status` 不是 `in_progress`。
+- `deliverable.slides` 页数与 `deck.pptx` 一致，每页有 notes 与 evidence。
+- `evidence_coverage.quotes == quotes_verbatim`（有原文时），`numbers == numbers_supported`。
+- `template_fit.template_parts_unchanged=true`；`render` 有 PDF/PNG 或 `no_renderer`。
+- `limits`/`uncertainty` 没有隐瞒降级。
