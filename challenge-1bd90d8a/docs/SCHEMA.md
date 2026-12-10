@@ -76,7 +76,7 @@ kind 语义：flow/activation 实线箭头；inhibition 平头箭头（图上不
 图例说明）；association 无箭头连线；hypothesis 虚线无箭头（图注须说明为假设）。
 
 **硬规则：spec 中不出现任何数值**（quote 里引用的原文数字除外，且必须逐字）。
-数值只存在于源表里，由 sc_render 读取。
+数值只存在于源表里，由 sc_chart.py render 读取。
 
 ## figure.map.json（render 产出，glyph↔源单元格双向映射）
 
@@ -136,7 +136,7 @@ kind 语义：flow/activation 实线箭头；inhibition 平头箭头（图上不
 
 ## FORMULA-83 六要素字段（result.json 内嵌，评分器不开附件即可核对）
 
-### source_table（ingest 嵌入 + sc_result 终装）
+### source_table（ingest 嵌入 + assemble 终装）
 
 ```json
 {"source_table": {
@@ -207,6 +207,7 @@ PNG 逐字节比对；SVG/PDF 剔除时间戳与 matplotlib 随机十六进制 i
 ### 骨架先行 + 增量写盘
 
 ingest 先写 status=partial 骨架（含 source_table 与六要素占位）；render 加
-`--result-update`（stage/reproducibility）；verify 加 `--result-update`
-（machine_checks/numeric_unbacked/gates）；gain_evidence `--write`；sc_result
-终装并保留 registry_evidence。任何一步中断，result.json 已含此前全部证据。
+`--result-update`（stage/reproducibility）；verify 加 `--embed-result`
+（=--result-update，machine_checks/numeric_unbacked/gates）；gain_evidence
+`--write`；`sc_check.py assemble` 终装并保留 registry_evidence。任何一步中断，
+result.json 已含此前全部证据。
