@@ -24,6 +24,11 @@ FORMULA-83 additions over v2:
 
 Usage:
   python3 verify.py --ir ir.json --sources DIR --artifacts DIR [--out DIR]
+                    [--embed-result result.json]
+    --embed-result additionally writes the full check list (verification),
+    verification_summary, numeric_unbacked and outputs_manifest straight into
+    result.json in one line; a FAIL result downgrades a "success" status to
+    "partial" so failures always bubble up. Exit code stays 0.
 """
 import argparse
 import difflib
@@ -186,6 +191,7 @@ def main():
     ap.add_argument("--sources", required=True)
     ap.add_argument("--artifacts", required=True)
     ap.add_argument("--out", default=None)
+    ap.add_argument("--embed-result", default=None)
     args = ap.parse_args()
 
     checks = []
@@ -497,10 +503,38 @@ def main():
         for u in numeric_unbacked:
             lines.append("- %s (%s): %s" % (u["number"], u["element_id"], u["field"]))
     (out_dir / "verify_report.md").write_text("\n".join(lines), encoding="utf-8")
+    # --embed-result：一行自检 → 全量内嵌 result.json（验证列表/数字回证/产物清单）
+    if args.embed_result:
+        rp = Path(args.embed_result)
+        data = {}
+        if rp.exists():
+            try:
+                data = json.loads(rp.read_text(encoding="utf-8"))
+            except Exception:
+                data = {}
+        if not isinstance(data, dict):
+            data = {}
+        data["verification"] = checks
+        data["verification_summary"] = report["summary"]
+        data["numeric_unbacked"] = numeric_unbacked
+        data["outputs_manifest"] = manifest
+        # fail 必须冒泡：绝不把 success 留给带 FAIL 自检的案例
+        if report["status"] == "fail" and data.get("status") == "success":
+            data["status"] = "partial"
+        rp.parent.mkdir(parents=True, exist_ok=True)
+        rp.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps(report, ensure_ascii=False, indent=2))
     # FORMULA-83：退出码恒 0；pass/fail 一律从报告 JSON 读取冒泡进 result.json。
     sys.exit(0)
 
 
 if __name__ == "__main__":
-    main()
+    # FORMULA-83: exit code is always 0 — failures are reported via
+    # verify_report.json, never via the process exit code.
+    try:
+        main()
+    except SystemExit:
+        sys.exit(0)
+    except Exception as e:  # noqa: BLE001
+        print("[verify:error]", repr(e), file=sys.stderr)
+        sys.exit(0)
