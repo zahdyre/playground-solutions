@@ -28,3 +28,8 @@ AdaptA 对 KinK 形成负反馈抑制，防止信号过度放大。」（P1.pdf 
 原图 figure03（P1.pdf 第 7 页）中 KinK→TFN 画成激活箭头；正文写明
 「KinK 抑制 TFN 的转录活性」（P1.pdf 第 6 页第 3 段），需把该箭头改为抑制
 箭头（T-bar）。其余元素（LigX、RecR、KinK、TFN 的布局与标注）保持原图不变。
+
+## 材料 4：规范卡示范通路（示例论文 P2 摘要片段）
+
+「转录因子 ProtA 抑制基因 GeneZ 的表达；GeneZ mRNA 在细胞质中翻译为蛋白
+ProtZ；ProtZ 与分子伴侣 ChapC 结合后进入细胞核。」（P2.pdf 第 2 页第 1 段）
