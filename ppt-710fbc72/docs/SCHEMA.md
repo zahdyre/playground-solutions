@@ -1,256 +1,175 @@
-# Schema：内容 IR / 配置 / 页级规划 / 适配报告 / 审计报告 / 证据映射 / 结果（slide-adapt v1.0）
+# SCHEMA — plan.json / result.json / template_rule_map
 
-全部为 UTF-8 JSON。凡涉及材料内容的字段（quote、claim、数字、单位）必须逐字
-来自输入材料；`evidence.quote` 是材料原文片段，`evidence.source_loc` 形如
-`paper.pdf:第4页`、`methods 第2段`、`data.csv:第12行`。数字必须出现在 quote 里。
+版本 1.0.0。字段名区分大小写；未列出的字段会被忽略（不报错），但不会进入审计。
+所有索引均为 **0 基**（与 `deck.py dump`、`python-pptx` 一致）；页码展示为 1 基（`slide01`）。
 
-## 1. 内容 IR（ir.json）
-
-```json
-{
-  "schema": "slideadapt_ir/1.0",
-  "case_id": "<case_id>",
-  "source_id": "<材料文件名>",
-  "title": "<汇报标题，来自论文题目>",
-  "objective": {"text": "...", "evidence": {"quote": "...", "source_loc": "..."}},
-  "methods": [
-    {"id": "m1", "label": "<步骤名>", "claim": "<一句话方法主张>", "detail": "<细节>",
-     "evidence": {"quote": "...", "source_loc": "..."}}
-  ],
-  "results": [
-    {"id": "r1", "claim": "<结论性结果一句话>", "value": "<关键数字或空>",
-     "figures": ["fig1"], "tables": ["tab1"], "strength": "direct|indirect|inferred|unreported",
-     "evidence": {"quote": "...", "source_loc": "..."}}
-  ],
-  "limits": [{"id": "l1", "text": "...", "evidence": {"quote": "...", "source_loc": "..."}}],
-  "conclusions": [{"id": "c1", "claim": "...", "strength": "direct|...",
-                   "evidence": {"quote": "...", "source_loc": "..."}}],
-  "figures": [
-    {"id": "fig1", "caption": "<题注逐字原文>", "source_loc": "paper.pdf:第4页",
-     "kind": "data|schematic|photo|unknown"}
-  ],
-  "tables": [{"id": "tab1", "caption": "<表题原文>", "source_loc": "..."}],
-  "terms": [{"term": "...", "explain": "...", "evidence": {"quote": "...", "source_loc": "..."}}],
-  "migration": [
-    {"from_start_slide": 3, "keep": ["title", "notes"], "deckfig": "deckfig-3-0",
-     "note": "<起始 deck 中要迁移进新模板的内容>"}
-  ],
-  "qa_extra": [{"question": "...", "answer": "...", "page_ref": 3}],
-  "uncertainty": ["<无法确定的点与处置>"]
-}
-```
-
-- `strength` 四档：direct=直接数据/原文支持；indirect=邻近段落/间接支持；
-  inferred=基于材料合理推断；unreported=材料未报告。
-- `figures[].kind` 必填：schematic 在页面上标注「示意图，非实验数据」。
-- `migration`：起始 deck 内容迁移清单；其图片以 `deckfig-<页>-<序号>` 作为
-  图 id 在 plan 中引用（adapt_deck.py 自动导出为文件）。
-
-## 2. 案例/听众配置（config.json）
+## 1. plan.json — 模型写的页计划
 
 ```json
 {
-  "audience_type": "group_meeting|defense|review",
-  "audience_prior": "high|medium|low",
-  "audience_concerns": ["创新性", "统计口径"],
-  "goal": "<本次汇报要达成的可检查目标>",
-  "time_minutes": 15,
-  "max_slides": 10,
-  "pace_min_per_slide": 1.4,
-  "footer_text": "<页脚文本，来自案例/模板，可空>"
-}
-```
-
-`max_slides` 是**硬上限**（含标题页与问答页）。
-
-## 3. 页级规划（plan.json，plan_deck.py 输出）
-
-```json
-{
-  "schema": "slideadapt_plan/1.0",
-  "goal": "...", "audience_type": "...", "audience_prior": "...",
-  "audience_concerns": ["..."], "time_minutes": 15, "max_slides": 10,
-  "footer_text": "...",
-  "content_budget": 8, "narrative": ["title","intro","method","results","conclusion","qa","backup"],
+  "schema_version": "1.0",
+  "case_id": "case-xxx",
+  "audience": "组会/答辩/评审",
+  "minutes": 10,
+  "max_slides": 9,
+  "lang": "zh-CN",
+  "font": null,
+  "defaults": {"footer": "页脚文字", "slide_number": true},
+  "type_scale": {"title": 44, "body": 32, "caption": 14},
+  "tradeoffs": [
+    {"dropped": "被砍内容", "reason": "为什么", "source": "start.pptx#slide7"}
+  ],
   "slides": [
-    {"section": "results", "title": "...", "claim": "<一页一句话结论>",
-     "claim_strength": "direct", "claim_strength_label": "直接证据",
-     "bullets": ["..."], "figure_refs": ["fig1"],
-     "figure_placement": {"fig1": {"mode": "contain|cover"}},
-     "figure_notes": [{"id": "fig1", "caption": "<题注原文>", "source_loc": "...", "kind": "data"}],
-     "evidence_refs": [{"id": "r1", "evidence": {"quote": "...", "source_loc": "..."}}],
-     "result_ids": ["r1"],
-     "speaker_notes": {"takeaway": "...", "strength": "direct", "tell": "<讲法>",
-                       "emphasis": "<指哪里>", "transition": "...",
-                       "expect_question": "...", "backup": "..."}}
-  ],
-  "backup_slides": ["同结构"],
-  "tradeoffs": [{"item": "...", "reason": "time|audience|redundant", "moved_to": "backup"}],
-  "qa": [{"question": "...", "answer": "...", "page_ref": 3}],
-  "timing": {"title_minutes": 0.5, "per_content_slide": 1.5, "total": 12.5, "backup_minutes": 0}
-}
-```
-
-`figure_placement.<figid>.mode`：contain=等比放入容器（letterbox 居中）；
-cover=铺满容器并中心裁剪（裁剪比例记入 adapt_report）。
-
-## 4. 模板/起始 deck 检查报告（template_inspect.py）
-
-```json
-{
-  "slide_size": {"w_in": 13.33, "h_in": 7.5},
-  "n_masters": 1, "masters": [{"name": "..."}],
-  "layouts": [{"index": 0, "name": "Title Slide",
-               "placeholders": [{"idx": 0, "type": "CENTER_TITLE (3)", "name": "...",
-                                 "x_in": 0.5, "y_in": 0.5, "w_in": 12.3, "h_in": 6.5}],
-               "has_footer_ph": true, "footer_ph_idx": [2, 4]}],
-  "default_fonts_seen": ["..."],
-  "slides": [{"index": 1, "title": "...", "notes_len": 0, "layout": "...",
-              "pictures": [{"name": "...", "w_px": 1200, "h_px": 900,
-                            "true_aspect": 1.3333, "box_w_in": 6.0, "box_h_in": 2.4,
-                            "box_aspect": 2.5, "distorted": true}],
-              "texts": ["..."], "non_text_shapes": 0}],
-  "theme": {"part": "ppt/theme/theme1.xml", "sha256": "...", "bytes": 12345}
-}
-```
-
-起始 deck 的 `slides[].pictures[].distorted=true` 表示旧稿把图拉变形；
-适配时按 `true_aspect` 重放并记录纠正。
-
-## 5. 适配报告（adapt_deck.py --report）
-
-```json
-{
-  "mode": "template_adapt", "font": "Microsoft YaHei",
-  "template": "<目标模板路径>", "start_deck": "<起始deck路径或空>",
-  "deck_pictures_migrated": ["deckfig-3-0"],
-  "layouts_used": ["Title and Content", "..."],
-  "overflows": [{"page": 3, "box": "body", "what": "bullet",
-                 "truncated_to": 60, "orig_len": 96, "at_pt": 16}],
-  "pages": [
-    {"page": 3, "section": "results", "title": "...", "layout": "Title and Content",
-     "placeholder_title": true, "placeholder_body": true,
-     "title_pt": 24, "body_pt": 16, "claim_pt": 18, "caption_pt": 10,
-     "figures": [{"file": "fig1.png", "mode": "contain",
-                  "container_w_in": 8.0, "container_h_in": 3.4,
-                  "image_w_px": 1200, "image_h_px": 900, "image_aspect": 1.3333,
-                  "placed_w_in": 4.5, "placed_h_in": 3.375,
-                  "used_placeholder": false, "crop": [0.0, 0.0, 0.0, 0.0]}],
-     "pictures": ["fig1"], "figure_placeholders": []}
-  ],
-  "warnings": []
-}
-```
-
-这就是**逐页偏差记录**：每页的版式选择、占位符使用、字号、图适配参数与
-截断都落在纸面，他人可复跑逐页核对。
-
-## 6. 批量一致性审计报告（audit_deck.py --out）
-
-```json
-{
-  "deck": "...", "template": "...",
-  "all_pages_audited": true,
-  "page_rows": [
-    {"page": 3, "layout": "Title and Content", "title_used": true,
-     "body_used": true, "footer_ph_inherited": true, "notes": true,
-     "pictures": [{"name": "...", "aspect_drift": 0.001, "distorted": false}]}
-  ],
-  "checks": [{"check": "master count preserved", "result": "pass", "detail": "..."}],
-  "warnings": [], "failures": [],
-  "passed": 14, "warned": 0, "failed": 0
-}
-```
-
-## 7. 页级证据映射（evidence_map.json，compose_result.py 输出）
-
-```json
-{
-  "schema": "slideadapt_evidence_map/1.0",
-  "case_id": "...",
-  "pages": [
-    {"slide": 3, "section": "results", "title": "...", "claim": "...", "strength": "direct",
-     "evidence": [{"quote": "...", "source_loc": "paper.pdf:第4页"}],
-     "figures": [{"id": "fig1", "caption": "...", "source_loc": "...", "kind": "data"}]}
+    {
+      "layout": "Title and Content",
+      "title": "关键指标",
+      "subtitle": null,
+      "body": ["第一行", "第二行"],
+      "body2": null,
+      "caption": "图 1 趋势（示意图）",
+      "image": "img/chart.png",
+      "images": [],
+      "image_box": [7.6, 1.9, 5.0, 2.8],
+      "image_alt": "chart",
+      "footer": null,
+      "slide_number": true,
+      "sizes": {"body": 32, "caption": 14},
+      "font": null,
+      "font_size": null,
+      "notes": "讲给听众的话，不复述页面文字",
+      "claim": "本页唯一主张",
+      "evidence": [{"quote": "逐字引文", "source_loc": "paper.pdf#p3"}],
+      "figures": ["图 1"],
+      "migrated_from": [2],
+      "tradeoffs": []
+    }
   ]
 }
 ```
 
-## 8. 案例结果（result.json）
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| `layout` | str \| int | 模板版式名（用 `inspect` 输出的 `layouts[].name`）或 0 基索引；**必填** |
+| `title` / `subtitle` / `body` / `body2` / `caption` | str \| [str] | `body` 支持多段；`\n` 也分段；空串段会保留为空行 |
+| `image` / `images` | str \| {path,box} | 路径相对 plan.json 所在目录（也接受绝对路径）；PNG/JPEG/GIF/BMP/SVG |
+| `image_box` | [x,y,w,h] | 英寸；缺省用模板右侧 40%×60% 区域，按真实像素纵横比 contain |
+| `footer` / `slide_number` | str / bool | 缺省取 `defaults`；`slide_number` 写活的 `<a:fld type="slidenum">` |
+| `sizes` | {slot: pt} | 只用于**必要**的显式字号（如题注）；不写则继承版式 |
+| `notes` | str | 每页必填；口语讲解，非正文复述 |
+| `claim` | str | 本页唯一主张，进 `slides[].claim` |
+| `evidence` | [{quote, source_loc}] | 逐字引文 + 定位；`audit.evidence_trace` 做归一化子串匹配 |
+| `migrated_from` | [int] | 本页承接的起始 deck 页索引；`audit.deck.migration_coverage` 核对 |
+| `tradeoffs` | [obj] | 本页级别的取舍；plan 级 `tradeoffs` 用于整册取舍 |
 
-必含字段（不足项如实写，不静默留空）：
+**题注落位规则（build 自动处理，无需模型判断）**：版式有 subTitle 或空闲 body 占位符 → 题注单独成形状；否则题注作为 `body`/`body2` 的最后一段，显式 caption 字号并去掉项目符号。
+
+## 2. result.json — 契约镜像 + 内嵌证据
 
 ```json
 {
-  "case_id": "...", "status": "success|partial|failed|blocked",
-  "task_summary": "...", "goal": "...",
-  "audience": {"type": "...", "prior": "...", "concerns": ["..."],
-               "time_minutes": 15, "max_slides": 10},
-  "narrative": ["title","intro","method","results","conclusion","qa"],
-  "slides": [{"index": 1, "title": "...", "claim": "...", "strength": "direct",
-              "bullets": [...], "evidence": [{"quote": "...", "source_loc": "..."}],
-              "notes": {"takeaway": "...", "tell": "...", "transition": "..."},
-              "figure_refs": ["fig1"], "figures": [{"id": "fig1", "caption": "...",
-              "source_loc": "...", "kind": "data"}], "notes_file": "deck.pptx#notes"}],
-  "template_rule_map": [{"page": 1, "section": "title",
-      "template_rule": {"layout": {"name": "...", "placeholders": [...]},
-                        "font_ladder": {...}, "figure_rule": "...", "footer_rule": "..."},
-      "applied": {"placeholder_title": true, "title_pt": 24, "body_pt": 16,
-                  "figures": [...], "footer_written": true},
-      "source": {"template_report": "...", "adapt_report": "..."},
-      "check": {"machine_fit": [...], "audit_row": {...}, "match_all": true}}],
-  "font_color_layout_mapping": {"fonts": {"template_value": [...], "applied": "...",
-                                "rationale": "...", "source": "..."}, "colors": {...},
-                                "layout": {...}},
-  "machine_checks": [{"page": 1, "item": "layout", "template_value": {...},
-                      "applied": "...", "match": true, "source": "...",
-                      "gate": "enforced"}],
-  "consistency_check": {"checks": {...}, "warnings": [...], "failures": [...],
-                        "page_rows": [...], "passed": 16, "warned": 0, "failed": 0,
-                        "all_pages_audited": true, "summary": {"verdict": "pass"}},
-  "fit_audit": {"slides": 9, "fit_rows": 54, "fit_match_rate": 1.0,
-                "verdict": "pass", "gates": {...}, "gate_notes": [...]},
-  "numeric_unbacked": [],
-  "registry_evidence": {"baseline": {...}, "skill": {...}, "comparison": [...],
-                        "verdict": "improved", "gate": {...}},
-  "gates": {"template_report": "enforced", "adapt_report": "enforced",
-            "deck": "enforced", "consistency_check": "enforced", ...},
-  "coverage": {"thread": {"status": "ok", "file": "..."}, "page_structure": {...},
-               "figure_binding": {...}, "narrative_logic": {...},
-               "template_compliance": {...}, "export_rendering": {...}},
-  "adaptation": {"template": "...", "start_deck": "...", "layouts_used": [...],
-                 "deck_pictures_migrated": [...], "font": "...",
-                 "overflows": [...], "warnings": [...],
-                 "per_page_deviation": [...], "audit": {...}},
-  "per_page_deviation": [{"page": 3, "layout": "...", "placeholder_title": true,
-                          "title_pt": 24, "body_pt": 16, "figures": [...],
-                          "pictures": ["fig1"]}],
-  "evidence_map": "<path>", "evidence_map_pages": [...],
-  "sources": [{"path": "...", "status": "read"}],
-  "uncertainty": ["..."], "change_records": [{"record": "..."}],
-  "verification": {"checks": [...], "warnings": [...], "failures": [...],
-                   "passed": 0, "warned": 0, "failed": 0,
-                   "numeric_unbacked": [...], "gates": {...}},
-  "limits": ["..."],
-  "outputs": {"deck": "...", "plan": "...", "ir": "...", "evidence_map": "...",
-              "pdf": "...", "pngs": ["..."], "adapt_report": "...",
-              "audit_report": "...", "fit_audit": "...", "registry_evidence": "..."},
-  "answer": {"deck": "...", "evidence_map": "...", "preview_pdf": "...",
-             "previews": ["..."], "narrative": [...], "slides": [...],
-             "template_rule_map": [...]}
+  "schema_version": "1.0",
+  "case_id": "case-xxx",
+  "status": "complete | partial | failed",
+  "status_level": "complete | partial | failed",
+  "status_reason": "由脚本计算的原因",
+  "task": "…",
+  "output_contract": {…原样…},
+  "contract_keys": ["case_id", "status", "..."],
+  "contract_unresolved": [],
+  "deliverable": {
+    "pptx": "/app/output/deck.pptx", "bytes": 42311, "sha256": "…",
+    "slides": 9, "masters": 1, "layouts": ["Title Slide", "..."],
+    "notes_slides": 9, "pictures": 2,
+    "template": "/input/template.pptx", "template_preserved": true,
+    "slide_size": {"cx": 12192000, "cy": 6858000, "width_in": 13.3333, "height_in": 7.5}
+  },
+  "slides": [
+    {"index": 1, "layout": "Title Slide", "layout_planned": "Title Slide", "title": "…",
+     "claim": "…", "subtitle": null, "body": null, "body2": null, "caption": "",
+     "notes": "…", "notes_chars": 72, "text_chars": 41,
+     "pictures": 0, "evidence": [{"quote": "…", "source_loc": "…"}],
+     "figures": [], "migrated_from": [0], "tradeoffs": []}
+  ],
+  "evidence_map": [
+    {"slide": 1, "claim": "…", "quote": "…", "source_loc": "…", "verbatim": true,
+     "numbers": [], "checked_against": "/input/start.pptx"}
+  ],
+  "template_rule_map": [{"slide": 1, "layout": "Title Slide", "items": [ …三元组… ]}],
+  "consistency_check": {
+    "verdict": "pass | fail | unknown",
+    "summary": {"items": 115, "enforced": 101, "matched": 101, "failed": 0,
+                "skipped": 14, "not_found": 0, "unreadable": 0},
+    "pages": 9, "all_pages_audited": true, "max_slides": 9,
+    "template_preserved": true, "gates": {…}, "audit_file": "/app/work/audit.json"
+  },
+  "verification": { …deck.py verify 的完整输出… },
+  "audit": {"verdict": "pass", "summary": {…}, "limits": [], "file": "/app/work/audit.json"},
+  "render": {"status": "ok", "renderer": "powerpoint_com", "pages": 9,
+             "pdf": "/app/output/preview/deck.pdf", "pngs": ["…"], "png_count": 9,
+             "attempts": [{"renderer": "soffice", "status": "not_found"}]},
+  "gates": {"contract": "enforced", "template": "enforced", "plan": "enforced",
+            "start_deck": "enforced", "source": "enforced", "render": "enforced",
+            "audit": "enforced", "verify": "enforced"},
+  "limits": [], "uncertainty": [], "change_log": [],
+  "sources": ["/input/template.pptx", "/input/start.pptx"],
+  "artifacts": ["/app/output/deck.pptx", "/app/output/preview/deck.pdf", "…"]
 }
 ```
 
-- **coverage 六要素同时镜像在结果根**（thread/page_structure/figure_binding/
-  narrative_logic/template_compliance/export_rendering）。
-- **case.json 的 output_contract 字段必须全部出现在结果根**；脚本算不出的
-  字段置 `missing_information` 并列入 `contract_unresolved`。
-- **FORMULA-83 全量内嵌**：评分器可能只读 result.json——template_rule_map
-  （逐页四元组）、slides（逐页证据/备注/图）、machine_checks（机检三元组）、
-  consistency_check（整册审计）、fit_audit（版面预算对账）、numeric_unbacked
-  （数字回证未命中清单）、registry_evidence（基线 vs Skill 对照）、gates
-  （闸门四态）全部在结果本体内，附件只是副本。
-- `status` 由证据决定：deck 或 IR 缺失 → `failed`；模板/材料缺失无法开始 →
-  `blocked`；任何 verify FAIL / 缺 PDF/PNG 预览 / 有 unbacked 数字 / fit
-  verdict=fail → `partial`；全部通过 → `success`。脚本退出码恒 0，失败只进
-  报告。
+- **契约键**：`skeleton` 为 `output_contract` 的每个字段先落占位值（`null` / `[]` / `status:"in_progress"`）；`verify` 用别名表（`deck/pptx → deliverable.pptx`、`page_count → deliverable.slides`、`evidence → evidence_map`、`summary → consistency_check.summary` …）回填；仍为空的进 `contract_unresolved`。
+  形状特殊的契约键会额外落一份便于阅读的副本：`checks` = `{audit: summary, verify: summary, render: status}`、`template`/`start_deck` = 路径、`constraints` = 听众/时长/页数/语言、`task` = 题面原文。
+- **status**：`verify` 计算 `status_level`，再按契约 `status.enum` 映射（`complete→success/complete` 等）。规则见 §4。
+- **artifacts**：可编辑 deck、PDF、逐页 PNG、audit/verify JSON 的绝对路径；模型可追加自己的中间产物。
+
+## 3. template_rule_map — 逐页三元组
+
+```json
+[
+  {
+    "slide": 1,
+    "layout": "Title Slide",
+    "items": [
+      {
+        "item": "slide01.layout_inheritance",
+        "template_value": "layout part exists in template and every ph (type,idx) matches it",
+        "applied": {"layout": "Title Slide", "layout_part": "ppt/slideLayouts/slideLayout1.xml",
+                    "in_template": true, "placeholders": 5, "unmatched": []},
+        "match": true,
+        "gate": "enforced"
+      }
+    ]
+  }
+]
+```
+
+`item` 命名：`slideNN.<check>`（页级）或 `deck.<check>`（册级）。`template_value` 是可以逐字抄进文档的**模板规范**（来自 layout/master/theme，或本 Skill 的固定预算规则）；`applied` 是**从产物里重新读出来的值**；`match` 只在 `gate=enforced` 时有意义。
+
+### 四态 gate
+
+| gate | 含义 | match |
+|---|---|---|
+| `enforced` | 输入齐备、检查真的跑了 | `true` / `false` |
+| `skipped_not_provided` | 该项不适用（本页无图、未提供 source/start deck） | `null` |
+| `not_found` | 需要的东西不存在（模板文件缺失、布局无页脚占位符） | `null` |
+| `unreadable` | 输入存在但解析失败（坏 zip、坏 XML、坏 plan） | `null` |
+
+**没跑 ≠ 通过**：`skipped/not_found/unreadable` 不计入 `matched`，但也不伪装成失败；它们各自计数并在 `limits` 里留痕。
+
+## 4. 状态如何计算（`verify --embed-result`）
+
+```
+failed   : 没有可读的 deck（deliverable.pptx 为空）
+partial  : verification != pass
+           或 consistency_check.summary.failed > 0 / unreadable > 0
+           或 gates.{template,start_deck,plan,source,contract} ∈ {not_found, unreadable}
+           或 contract_unresolved 非空
+complete : 以上都不成立（render=no_renderer 只记 limits，不降级）
+```
+
+- `render` 缺失是环境限制（容器无 soffice/PowerPoint），deck 仍可交付 → `complete` + `limits`。
+- 模板本身没有页脚占位符这类 **item 级 not_found** 记在 audit 详情里，不算 deck 失败。
+- 状态**不允许**手写；模型只能改 plan/输入再重跑。
+
+## 5. 与 audit.json / verify.json 的关系
+
+`result.consistency_check` 是 `audit.json` 的摘要；`result.verification` 是 `verify.json` 的全文；`result.template_rule_map` 是 `audit.pages[].checks` 的重组。三份文件都可单独交给复核者，互不依赖。
