@@ -8,6 +8,9 @@ rsvg-convert -> libreoffice (PDF) -> matplotlib fallback.
 
 Usage:
   python3 render.py --ir ir.json --out-dir out/ [--title T] [--font auto|NAME] [--dpi 200]
+  python3 render.py extract --pdf FILE --out-dir DIR [--pages] [--dpi 200]
+    (PDF text/page-image extraction, merged from pdf_extract.py; writes
+     <stem>.txt, pages/page-N.png and <stem>.extract.json)
 FORMULA-83: exit code is always 0; the true state is written to
 render_report.json (degraded flag) and outputs_manifest.json (path/size/sha256).
 """
@@ -997,6 +1000,66 @@ def png_size(path):
     return w, h
 
 
+def extract_main(argv):
+    """PDF text / page-image extraction (merged from pdf_extract.py).
+
+    Optional accelerator for reading PDF materials: tries pdftotext first
+    (text layer), falls back to pdftoppm raster pages so the agent can apply
+    OCR when the PDF is a pure scan. Exit code is always 0.
+    """
+    ap = argparse.ArgumentParser(description="Extract PDF text/pages")
+    ap.add_argument("--pdf", required=True)
+    ap.add_argument("--out-dir", required=True)
+    ap.add_argument("--pages", action="store_true")
+    ap.add_argument("--dpi", type=int, default=200)
+    args = ap.parse_args(argv)
+
+    def run(cmd, timeout=180):
+        try:
+            r = subprocess.run(cmd, capture_output=True, timeout=timeout)
+            return r.returncode, r.stdout, r.stderr
+        except FileNotFoundError:
+            return 127, b"", b"tool not found"
+        except Exception as e:
+            return -1, b"", str(e).encode()
+
+    pdf = Path(args.pdf)
+    out = Path(args.out_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    stem = pdf.stem
+    summary = {"pdf": str(pdf), "text_bytes": 0, "pages": 0, "tools": {}}
+
+    if pdf.exists():
+        text_path = out / (stem + ".txt")
+        if shutil.which("pdftotext"):
+            rc, so, se = run(["pdftotext", "-layout", str(pdf), str(text_path)])
+            summary["tools"]["pdftotext"] = {"rc": rc,
+                                             "stderr": se.decode(errors="ignore")[:200]}
+            if text_path.exists():
+                summary["text_bytes"] = text_path.stat().st_size
+        else:
+            summary["tools"]["pdftotext"] = "missing"
+
+        if args.pages:
+            pages_dir = out / "pages"
+            pages_dir.mkdir(exist_ok=True)
+            if shutil.which("pdftoppm"):
+                rc, so, se = run(["pdftoppm", "-r", str(args.dpi), "-png",
+                                  str(pdf), str(pages_dir / "page")])
+                summary["tools"]["pdftoppm"] = {"rc": rc,
+                                                "stderr": se.decode(errors="ignore")[:200]}
+                summary["pages"] = len(list(pages_dir.glob("*.png")))
+            else:
+                summary["tools"]["pdftoppm"] = "missing"
+    else:
+        summary["tools"]["pdftotext"] = "missing"
+        summary["pdf_missing"] = True
+
+    (out / (stem + ".extract.json")).write_text(
+        json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(json.dumps(summary, ensure_ascii=False, indent=2))
+
+
 # ------------------------------------------------------------------- main
 def main():
     ap = argparse.ArgumentParser(description="Render sci-diagram IR to SVG/PNG/PDF")
@@ -1093,4 +1156,15 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    # FORMULA-83: exit code is always 0 — a script failure must never kill the
+    # harness; the true state lives in render_report.json / *.extract.json.
+    try:
+        if len(sys.argv) > 1 and sys.argv[1] == "extract":
+            extract_main(sys.argv[2:])
+        else:
+            main()
+    except SystemExit:
+        sys.exit(0)
+    except Exception as e:  # noqa: BLE001
+        print("[render:error]", repr(e), file=sys.stderr)
+        sys.exit(0)
