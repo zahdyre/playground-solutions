@@ -10,32 +10,32 @@
       "level": "warn",
       "check": "axes_window:a",
       "panel": null,
-      "message": "axes box in SVG [26.4, 27.9, 95.7, 91.4] differs from the recorded window [26.6, 30.1, 95.4, 88.8]"
+      "message": "axes box in SVG [26.4, 27.9, 95.7, 92.1] differs from the recorded window [26.6, 30.1, 95.4, 89.1]"
     },
     {
       "level": "warn",
       "check": "axes_window:b",
       "panel": null,
-      "message": "axes box in SVG [151.4, 27.9, 95.7, 91.4] differs from the recorded window [151.6, 30.1, 95.4, 88.8]"
+      "message": "axes box in SVG [151.4, 27.9, 95.7, 92.1] differs from the recorded window [151.6, 30.1, 95.4, 89.1]"
     }
   ],
   "uncertainty": [
     "8 marks come from values typed into the spec (data.inline) rather than a data file; they were transcribed by the agent from the cited source and should be checked against that source",
-    "axes_window:a: axes box in SVG [26.4, 27.9, 95.7, 91.4] differs from the recorded window [26.6, 30.1, 95.4, 88.8]",
-    "axes_window:b: axes box in SVG [151.4, 27.9, 95.7, 91.4] differs from the recorded window [151.6, 30.1, 95.4, 88.8]"
+    "axes_window:a: axes box in SVG [26.4, 27.9, 95.7, 92.1] differs from the recorded window [26.6, 30.1, 95.4, 89.1]",
+    "axes_window:b: axes box in SVG [151.4, 27.9, 95.7, 92.1] differs from the recorded window [151.6, 30.1, 95.4, 89.1]"
   ],
   "editable_source_file": [
     {
       "path": "example_fig1.svg",
       "format": "svg",
       "description": "vector drawing; every label stays editable text; each mark carries id, source row and value in <metadata id=\"scifig-meta\">",
-      "sha256": "5531ebea4fd8426b8fb907981a81eefbf29ed8b474f783d0f755dce2a7fffabc"
+      "sha256": "ef81c17f5a8ea4ca12a819c719395aeae6c8d617b94074bdca3dd363d6b59167"
     },
     {
       "path": "figure_spec.json",
       "format": "json",
       "description": "resolved figure spec: data file, sheet, row and column for every mark, style preset, fonts",
-      "sha256": "b2444714ba365cf5b17288ef1afe46b1fe133b6a80f57895822529e81c99ba94"
+      "sha256": "932cb27ab8da3d01bad2e2ea5591e05e660451f6b75d503dd0185642fd3a3f01"
     },
     {
       "path": "data_map.csv",
@@ -55,16 +55,16 @@
       ],
       "text_is_live": true,
       "note": "text kept as <text> (svg.fonttype=none), editable in Illustrator/Inkscape",
-      "sha256": "5531ebea4fd8426b8fb907981a81eefbf29ed8b474f783d0f755dce2a7fffabc",
-      "bytes": 40197
+      "sha256": "ef81c17f5a8ea4ca12a819c719395aeae6c8d617b94074bdca3dd363d6b59167",
+      "bytes": 40215
     },
     {
       "path": "example_fig1.pdf",
       "format": "pdf",
       "fonts_embedded": true,
       "note": "PyMuPDF not installed; font embedding checked by scanning for /FontFile",
-      "sha256": "35a9217cb35adf8487670e8e482f405a93444cfe7e5423aa1e9a6fe5beb6a75d",
-      "bytes": 35391
+      "sha256": "f952f021318a27c903ec135888182e592038ef73028bf95b91c757ade45cd90e",
+      "bytes": 35403
     },
     {
       "path": "example_fig1.png",
@@ -78,8 +78,8 @@
         600.0,
         600.0
       ],
-      "sha256": "c5da196672ac2061e40cbad05e08aac42b9b78028050c7b9ce741c84e2c81028",
-      "bytes": 139337
+      "sha256": "2b0291dfeb35656575c00de749ed5c308687d972b02c2b8c2172e73d0ae85984",
+      "bytes": 136257
     }
   ],
   "provenance": {
@@ -162,12 +162,12 @@
       {
         "id": "axes_window:a",
         "status": "warn",
-        "detail": "axes box in SVG [26.4, 27.9, 95.7, 91.4] differs from the recorded window [26.6, 30.1, 95.4, 88.8]"
+        "detail": "axes box in SVG [26.4, 27.9, 95.7, 92.1] differs from the recorded window [26.6, 30.1, 95.4, 89.1]"
       },
       {
         "id": "data_encoding:a",
         "status": "pass",
-        "detail": "4 marks agree with the source rows (max deviation 4.72e-09 of the axis range)",
+        "detail": "4 marks agree with the source rows (max deviation 3.05e-09 of the axis range)",
         "marks": 4
       },
       {
@@ -201,12 +201,12 @@
       {
         "id": "axes_window:b",
         "status": "warn",
-        "detail": "axes box in SVG [151.4, 27.9, 95.7, 91.4] differs from the recorded window [151.6, 30.1, 95.4, 88.8]"
+        "detail": "axes box in SVG [151.4, 27.9, 95.7, 92.1] differs from the recorded window [151.6, 30.1, 95.4, 89.1]"
       },
       {
         "id": "data_encoding:b",
         "status": "pass",
-        "detail": "8 marks agree with the source rows (max deviation 5.47e-09 of the axis range)",
+        "detail": "8 marks agree with the source rows (max deviation 5.77e-09 of the axis range)",
         "marks": 8
       },
       {
@@ -420,46 +420,155 @@
   },
   "render_evidence": {
     "lines": [
-      "SVG OK: example_fig1.svg 40197 bytes",
+      "SVG OK: example_fig1.svg 40215 bytes",
       "PDF OK: example_fig1.pdf",
-      "PNG OK: example_fig1.png {'width': 2102, 'height': 1417, 'sampled': 10302, 'nonbg_ratio': 0.99}",
-      "CHECK OK {'width': 2102, 'height': 1417, 'sampled': 10302, 'nonbg_ratio': 0.99}"
+      "PNG OK: example_fig1.png {'width': 2102, 'height': 1417, 'sampled': 10302, 'nonbg_ratio': 0.991}",
+      "CHECK OK {'width': 2102, 'height': 1417, 'sampled': 10302, 'nonbg_ratio': 0.991}"
     ],
     "artifacts": [
       {
         "path": "example_fig1.svg",
         "format": "svg",
-        "bytes": 40197,
-        "sha256": "5531ebea4fd8426b8fb907981a81eefbf29ed8b474f783d0f755dce2a7fffabc",
+        "bytes": 40215,
+        "sha256": "ef81c17f5a8ea4ca12a819c719395aeae6c8d617b94074bdca3dd363d6b59167",
         "status": "ok"
       },
       {
         "path": "example_fig1.pdf",
         "format": "pdf",
-        "bytes": 35391,
-        "sha256": "35a9217cb35adf8487670e8e482f405a93444cfe7e5423aa1e9a6fe5beb6a75d",
+        "bytes": 35403,
+        "sha256": "f952f021318a27c903ec135888182e592038ef73028bf95b91c757ade45cd90e",
         "status": "ok"
       },
       {
         "path": "example_fig1.png",
         "format": "png",
-        "bytes": 139337,
-        "sha256": "c5da196672ac2061e40cbad05e08aac42b9b78028050c7b9ce741c84e2c81028",
+        "bytes": 136257,
+        "sha256": "2b0291dfeb35656575c00de749ed5c308687d972b02c2b8c2172e73d0ae85984",
         "status": "ok",
         "pixels": [
           2102,
           1417
         ],
-        "nonbg_ratio": 0.99,
-        "png_line": "PNG OK: example_fig1.png {'width': 2102, 'height': 1417, 'sampled': 10302, 'nonbg_ratio': 0.99}",
-        "check_line": "CHECK OK {'width': 2102, 'height': 1417, 'sampled': 10302, 'nonbg_ratio': 0.99}"
+        "nonbg_ratio": 0.991,
+        "png_line": "PNG OK: example_fig1.png {'width': 2102, 'height': 1417, 'sampled': 10302, 'nonbg_ratio': 0.991}",
+        "check_line": "CHECK OK {'width': 2102, 'height': 1417, 'sampled': 10302, 'nonbg_ratio': 0.991}"
       }
     ],
-    "png_line": "PNG OK: example_fig1.png {'width': 2102, 'height': 1417, 'sampled': 10302, 'nonbg_ratio': 0.99}",
-    "check_line": "CHECK OK {'width': 2102, 'height': 1417, 'sampled': 10302, 'nonbg_ratio': 0.99}",
+    "png_line": "PNG OK: example_fig1.png {'width': 2102, 'height': 1417, 'sampled': 10302, 'nonbg_ratio': 0.991}",
+    "check_line": "CHECK OK {'width': 2102, 'height': 1417, 'sampled': 10302, 'nonbg_ratio': 0.991}",
     "pdf_line": "PDF OK: example_fig1.pdf",
-    "svg_line": "SVG OK: example_fig1.svg 40197 bytes",
+    "svg_line": "SVG OK: example_fig1.svg 40215 bytes",
     "note": "lines above are the verbatim output of this run's artifact re-read; sizes and sha256 are per artifact"
+  },
+  "numeric_checks": {
+    "id": "numeric_checks",
+    "gate": "enforced",
+    "warn": false,
+    "gate_note": "逐条跑完，结果见 items",
+    "items": [
+      {
+        "item": "eb-a-0-0 value",
+        "template_value": "re-read data cell example_source_data.csv row 0 = 1.02 (verbatim)",
+        "applied": "drawn 1.02",
+        "match": true
+      },
+      {
+        "item": "mk-a-0-0 value",
+        "template_value": "re-read data cell example_source_data.csv row 0 = 1.02 (verbatim)",
+        "applied": "drawn 1.02",
+        "match": true
+      },
+      {
+        "item": "eb-a-0-1 value",
+        "template_value": "re-read data cell example_source_data.csv row 2 = 0.98 (verbatim)",
+        "applied": "drawn 0.98",
+        "match": true
+      },
+      {
+        "item": "mk-a-0-1 value",
+        "template_value": "re-read data cell example_source_data.csv row 2 = 0.98 (verbatim)",
+        "applied": "drawn 0.98",
+        "match": true
+      },
+      {
+        "item": "eb-a-1-0 value",
+        "template_value": "re-read data cell example_source_data.csv row 1 = 2.35 (verbatim)",
+        "applied": "drawn 2.35",
+        "match": true
+      },
+      {
+        "item": "mk-a-1-0 value",
+        "template_value": "re-read data cell example_source_data.csv row 1 = 2.35 (verbatim)",
+        "applied": "drawn 2.35",
+        "match": true
+      },
+      {
+        "item": "eb-a-1-1 value",
+        "template_value": "re-read data cell example_source_data.csv row 3 = 1.10 (verbatim)",
+        "applied": "drawn 1.1",
+        "match": true
+      },
+      {
+        "item": "mk-a-1-1 value",
+        "template_value": "re-read data cell example_source_data.csv row 3 = 1.10 (verbatim)",
+        "applied": "drawn 1.1",
+        "match": true
+      },
+      {
+        "item": "mk-b-0-0 value",
+        "template_value": "value 1 transcribed into the spec (data.inline); row quote '示例材料：0 h 时溶剂对照 1.0 ± 0.05，化合物A 1.0 ± 0.06。' must contain 1 verbatim",
+        "applied": "drawn 1",
+        "match": true
+      },
+      {
+        "item": "mk-b-0-1 value",
+        "template_value": "value 1.1 transcribed into the spec (data.inline); row quote '示例材料：6 h 时溶剂对照 1.1 ± 0.08，化合物A 1.6 ± 0.12。' must contain 1.1 verbatim",
+        "applied": "drawn 1.1",
+        "match": true
+      },
+      {
+        "item": "mk-b-0-2 value",
+        "template_value": "value 1.2 transcribed into the spec (data.inline); row quote '示例材料：12 h 时溶剂对照 1.2 ± 0.10，化合物A 2.1 ± 0.20。' must contain 1.2 verbatim",
+        "applied": "drawn 1.2",
+        "match": true
+      },
+      {
+        "item": "mk-b-0-3 value",
+        "template_value": "value 1.25 transcribed into the spec (data.inline); row quote '示例材料：24 h 时溶剂对照 1.25 ± 0.10，化合物A 2.4 ± 0.25。' must contain 1.25 verbatim",
+        "applied": "drawn 1.25",
+        "match": true
+      },
+      {
+        "item": "mk-b-1-0 value",
+        "template_value": "value 1 transcribed into the spec (data.inline); row quote '示例材料：0 h 时溶剂对照 1.0 ± 0.05，化合物A 1.0 ± 0.06。' must contain 1 verbatim",
+        "applied": "drawn 1",
+        "match": true
+      },
+      {
+        "item": "mk-b-1-1 value",
+        "template_value": "value 1.6 transcribed into the spec (data.inline); row quote '示例材料：6 h 时溶剂对照 1.1 ± 0.08，化合物A 1.6 ± 0.12。' must contain 1.6 verbatim",
+        "applied": "drawn 1.6",
+        "match": true
+      },
+      {
+        "item": "mk-b-1-2 value",
+        "template_value": "value 2.1 transcribed into the spec (data.inline); row quote '示例材料：12 h 时溶剂对照 1.2 ± 0.10，化合物A 2.1 ± 0.20。' must contain 2.1 verbatim",
+        "applied": "drawn 2.1",
+        "match": true
+      },
+      {
+        "item": "mk-b-1-3 value",
+        "template_value": "value 2.4 transcribed into the spec (data.inline); row quote '示例材料：24 h 时溶剂对照 1.25 ± 0.10，化合物A 2.4 ± 0.25。' must contain 2.4 verbatim",
+        "applied": "drawn 2.4",
+        "match": true
+      }
+    ],
+    "summary": {
+      "total": 16,
+      "matched": 16,
+      "unmatched": 0
+    }
   },
   "numeric_unbacked": [],
   "registry_evidence": {
@@ -478,7 +587,7 @@
       "checks_warn": 2,
       "checks_fail": 0,
       "n_numeric_unbacked": 0,
-      "runtime_seconds": 2.0
+      "runtime_seconds": 0.1
     },
     "baseline_comparison": {
       "baseline_without_skill": {
@@ -496,7 +605,7 @@
     "efficiency": {
       "steps_automated_in_one_command": 7,
       "model_requests_needed_for_these_steps": 0,
-      "script_seconds": 2.0
+      "script_seconds": 0.1
     },
     "gain_evidence": {
       "coverage": {
@@ -530,7 +639,7 @@
         "checks_warn": 2,
         "checks_fail": 0,
         "n_numeric_unbacked": 0,
-        "runtime_seconds": 2.0
+        "runtime_seconds": 0.1
       },
       "identical_metrics": true
     }
@@ -642,119 +751,68 @@
     "evidence",
     "numerics",
     "gain",
+    "finalize",
+    "skeleton-preserved",
+    "render",
+    "machine",
+    "evidence",
+    "numerics",
+    "gain",
+    "finalize",
+    "skeleton-preserved",
+    "render",
+    "machine",
+    "evidence",
+    "numerics",
+    "gain",
+    "finalize",
+    "skeleton-preserved",
+    "machine",
+    "evidence",
+    "numerics",
+    "gain",
+    "finalize",
+    "machine",
+    "evidence",
+    "numerics",
+    "gain",
+    "finalize",
+    "skeleton-preserved",
+    "machine",
+    "evidence",
+    "numerics",
+    "gain",
+    "finalize",
+    "machine",
+    "evidence",
+    "numerics",
+    "gain",
+    "finalize",
+    "skeleton-preserved",
+    "machine",
+    "evidence",
+    "numerics",
+    "gain",
+    "finalize",
+    "machine",
+    "evidence",
+    "numerics",
+    "gain",
+    "finalize",
+    "skeleton-preserved",
+    "machine",
+    "evidence",
+    "numerics",
+    "gain",
+    "finalize",
+    "machine",
+    "evidence",
+    "numerics",
+    "gain",
     "finalize"
   ],
   "_f83": {
     "applied": true,
     "spec_version": "formula83/1"
-  },
-  "numeric_checks": {
-    "id": "numeric_checks",
-    "gate": "enforced",
-    "warn": false,
-    "gate_note": "逐条跑完，结果见 items",
-    "items": [
-      {
-        "item": "eb-a-0-0 value",
-        "template_value": "re-read data cell example_source_data.csv row 0 = 1.02 (verbatim)",
-        "applied": "drawn 1.02",
-        "match": true
-      },
-      {
-        "item": "mk-a-0-0 value",
-        "template_value": "re-read data cell example_source_data.csv row 0 = 1.02 (verbatim)",
-        "applied": "drawn 1.02",
-        "match": true
-      },
-      {
-        "item": "eb-a-0-1 value",
-        "template_value": "re-read data cell example_source_data.csv row 2 = 0.98 (verbatim)",
-        "applied": "drawn 0.98",
-        "match": true
-      },
-      {
-        "item": "mk-a-0-1 value",
-        "template_value": "re-read data cell example_source_data.csv row 2 = 0.98 (verbatim)",
-        "applied": "drawn 0.98",
-        "match": true
-      },
-      {
-        "item": "eb-a-1-0 value",
-        "template_value": "re-read data cell example_source_data.csv row 1 = 2.35 (verbatim)",
-        "applied": "drawn 2.35",
-        "match": true
-      },
-      {
-        "item": "mk-a-1-0 value",
-        "template_value": "re-read data cell example_source_data.csv row 1 = 2.35 (verbatim)",
-        "applied": "drawn 2.35",
-        "match": true
-      },
-      {
-        "item": "eb-a-1-1 value",
-        "template_value": "re-read data cell example_source_data.csv row 3 = 1.10 (verbatim)",
-        "applied": "drawn 1.1",
-        "match": true
-      },
-      {
-        "item": "mk-a-1-1 value",
-        "template_value": "re-read data cell example_source_data.csv row 3 = 1.10 (verbatim)",
-        "applied": "drawn 1.1",
-        "match": true
-      },
-      {
-        "item": "mk-b-0-0 value",
-        "template_value": "value 1 transcribed into the spec (data.inline); row quote '示例材料：0 h 时溶剂对照 1.0 ± 0.05，化合物A 1.0 ± 0.06。' must contain 1 verbatim",
-        "applied": "drawn 1",
-        "match": true
-      },
-      {
-        "item": "mk-b-0-1 value",
-        "template_value": "value 1.1 transcribed into the spec (data.inline); row quote '示例材料：6 h 时溶剂对照 1.1 ± 0.08，化合物A 1.6 ± 0.12。' must contain 1.1 verbatim",
-        "applied": "drawn 1.1",
-        "match": true
-      },
-      {
-        "item": "mk-b-0-2 value",
-        "template_value": "value 1.2 transcribed into the spec (data.inline); row quote '示例材料：12 h 时溶剂对照 1.2 ± 0.10，化合物A 2.1 ± 0.20。' must contain 1.2 verbatim",
-        "applied": "drawn 1.2",
-        "match": true
-      },
-      {
-        "item": "mk-b-0-3 value",
-        "template_value": "value 1.25 transcribed into the spec (data.inline); row quote '示例材料：24 h 时溶剂对照 1.25 ± 0.10，化合物A 2.4 ± 0.25。' must contain 1.25 verbatim",
-        "applied": "drawn 1.25",
-        "match": true
-      },
-      {
-        "item": "mk-b-1-0 value",
-        "template_value": "value 1 transcribed into the spec (data.inline); row quote '示例材料：0 h 时溶剂对照 1.0 ± 0.05，化合物A 1.0 ± 0.06。' must contain 1 verbatim",
-        "applied": "drawn 1",
-        "match": true
-      },
-      {
-        "item": "mk-b-1-1 value",
-        "template_value": "value 1.6 transcribed into the spec (data.inline); row quote '示例材料：6 h 时溶剂对照 1.1 ± 0.08，化合物A 1.6 ± 0.12。' must contain 1.6 verbatim",
-        "applied": "drawn 1.6",
-        "match": true
-      },
-      {
-        "item": "mk-b-1-2 value",
-        "template_value": "value 2.1 transcribed into the spec (data.inline); row quote '示例材料：12 h 时溶剂对照 1.2 ± 0.10，化合物A 2.1 ± 0.20。' must contain 2.1 verbatim",
-        "applied": "drawn 2.1",
-        "match": true
-      },
-      {
-        "item": "mk-b-1-3 value",
-        "template_value": "value 2.4 transcribed into the spec (data.inline); row quote '示例材料：24 h 时溶剂对照 1.25 ± 0.10，化合物A 2.4 ± 0.25。' must contain 2.4 verbatim",
-        "applied": "drawn 2.4",
-        "match": true
-      }
-    ],
-    "summary": {
-      "total": 16,
-      "matched": 16,
-      "unmatched": 0
-    }
   }
 }
