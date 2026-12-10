@@ -1005,3 +1005,104 @@ def _node_index(resolved, pid, node_id):
                 if n["id"] == node_id:
                     return i
     return -1
+
+
+# ------------------------------------------------------------------ CLI
+def main(argv=None):
+    """Standalone verify: --embed-result re-runs the independent checks on an
+    EXISTING output (no re-render, so source-preserving edits are kept) and
+    embeds the report into result.json:
+
+        python3 scripts/scifig_verify.py --embed-result --outdir /app/output
+
+    Single exit: always returns 0; failures are written into result.json
+    (status/stage/traceback), never a non-zero exit code."""
+    import argparse
+    import time
+    import traceback
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--embed-result", action="store_true",
+                    help="re-check an existing output and embed the verify report into result.json")
+    ap.add_argument("--svg", default=None, help="SVG to re-check (default: discovered from result.json export_files)")
+    ap.add_argument("--outdir", default=None, help="output directory (default: directory of --svg, else '.')")
+    ap.add_argument("--result", default=None, help="result.json path (default: <outdir>/result.json)")
+    ap.add_argument("--search-dirs", nargs="*", default=None,
+                    help="extra directories for source files (default: /input, outdir, cwd)")
+    args = ap.parse_args(argv)
+    if not args.embed_result:
+        print("scifig_verify: use --embed-result to re-check an existing output and embed the report; exit 0")
+        return 0
+    t0 = time.time()
+    outdir = os.path.abspath(args.outdir or (os.path.dirname(args.svg) if args.svg else "."))
+    result_path = os.path.abspath(args.result or os.path.join(outdir, "result.json"))
+    try:
+        import render_svg as RS  # lazy: render_svg imports scifig_verify lazily too
+        result = RS._read_json(result_path) or {}
+        resolved = RS._read_json(os.path.join(outdir, "figure_spec.json"))
+        if resolved is None:
+            reason = "figure_spec.json 不存在于 %s；机检核对对象不存在，逐组登记 not_found" % outdir
+            result.update({"status": "failed", "stage": "verify",
+                           "error": "figure_spec.json missing for --embed-result"})
+            result["machine_checks"] = {g["id"]: {k: v for k, v in g.items() if k != "id"}
+                                        for g in RS._degenerate_groups("not_found", reason)}
+            result["numeric_checks"] = {k: v for k, v in
+                                        RS._group({"gate": "not_found", "warn": True,
+                                                   "gate_note": reason}, [], "numeric_checks").items()
+                                        if k != "id"}
+            C.dump_json(result, result_path)
+            print("VERIFY DEGRADED: %s (honest status written, exit 0)" % reason)
+            return 0
+        svg_path = args.svg
+        if not svg_path:
+            for e in result.get("export_files", []):
+                if e.get("format") == "svg":
+                    cand = os.path.join(outdir, e["path"])
+                    if os.path.isfile(cand):
+                        svg_path = cand
+                        break
+        if not svg_path:
+            cand = os.path.join(outdir, (resolved.get("figure_id") or "figure") + ".svg")
+            svg_path = cand
+        search_dirs = list(args.search_dirs) if args.search_dirs else ["/input", outdir, os.getcwd()]
+        # carry over render-time layout findings (text_overlap/text_clipped/
+        # glyph_missing need a renderer; they cannot be recomputed here) from
+        # the previous checks.json so re-verification never silently drops them
+        prev_checks = C.read_json(os.path.join(outdir, "checks.json")) or {}
+        carry = []
+        id_map = {"text_clipped": "text_clipped", "text_overlap": "text_overlap",
+                  "glyph_render": "glyph_missing"}
+        for c in prev_checks.get("checks", []):
+            if c.get("id") in id_map and c.get("status") != "pass":
+                carry.append({"check": id_map[c["id"]],
+                              "message": "%s (carried over from the last render; re-check visually after an edit)" % (
+                                  c.get("detail") or "")})
+        # re-run the independent checks on the CURRENT SVG (no re-render)
+        report = check(svg_path, resolved, search_dirs,
+                       font_report=(resolved.get("fonts") or None),
+                       text_issues=carry or None)
+        C.dump_json(report, os.path.join(outdir, "checks.json"))
+        result["checks"] = report
+        C.dump_json(result, result_path)
+        pre = dict(result)  # keep the previous registry for double-run comparison
+        RS.assemble_report(result_path, outdir, resolved, report, svg_path,
+                           search_dirs, t0, pre)
+        return 0
+    except Exception as e:  # noqa: BLE001
+        try:
+            cur = RS._read_json(result_path) if "RS" in dir() else (C.read_json(result_path) or {})
+            if not isinstance(cur, dict):
+                cur = {}
+            cur.update({"status": "failed", "stage": "verify", "error": str(e),
+                        "traceback": traceback.format_exc()[-1500:],
+                        "uncertainty": (cur.get("uncertainty") or []) + [
+                            "scifig_verify.py --embed-result failed; honest state written; exit code stays 0"]})
+            C.dump_json(cur, result_path)
+        except Exception:  # noqa: BLE001
+            pass
+        print("VERIFY DEGRADED: %s (honest state written, exit 0)" % e)
+        return 0
+
+
+if __name__ == "__main__":
+    import sys
+    sys.exit(main())
