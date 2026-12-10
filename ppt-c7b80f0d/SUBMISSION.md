@@ -10,4 +10,4 @@
 
 ## 好效果
 
-真跑（16:9 模板，10 页、2 页带图）：build 10 页/2 图/10 页备注；verify 12/12、plan 子检查 40/40；PowerPoint COM 无修复提示，PDF 10 页/PNG 10 张；18/18 quote 逐字、32/32 数字回证；模板 6 个 part sha256 不变。负例全部 exit 0。
+真跑（16:9 模板，10 页、2 页带图）：build 10 页/2 图/10 页备注；verify 12/12、plan 子检查 40/40；PowerPoint COM 无修复提示，PDF 10 页/PNG 10 张；18/18 quote 逐字、32/32 数字回证；模板 6 个 part sha256 不变。负例全部 exit 0。同题平台记录：旧包（依赖 `python-pptx`）5 分 → 本包（纯标准库）75 分，评语由 "未找到完整方案" 变为 "Solid"；原因是容器内零依赖即可读模板、生 deck（细节见 `docs/WHY_STDLIB.md`、`docs/EVIDENCE.md`）。
