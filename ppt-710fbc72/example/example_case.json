@@ -1,24 +1,32 @@
 {
-  "case_id": "demo-710fbc72-example",
-  "task": "把示例科研材料与旧演示稿适配到指定模板：继承模板母版/版式/主题，纠正被拉伸的旧图，控制页数与时长，保留页级证据映射并导出渲染预览。",
+  "case_id": "example-deck-adaptation",
+  "example": true,
+  "synthetic": true,
+  "task": "EXAMPLE ONLY (not an official case): migrate the 8-slide starting deck onto the given 16:9 master/layout template, keep every starting-deck message, fit the 9-slide / 10-minute constraint, add a two-column page and two figure pages, and return result.json with per-page template triples. All content comes from the shipped fixture deck; no official paper is used.",
+  "template": "/input/template.pptx",
+  "start_deck": "/input/start.pptx",
+  "audience": "季度业务回顾会（管理层 + 业务线负责人）",
+  "constraints": {
+    "audience": "季度业务回顾会（管理层 + 业务线负责人）",
+    "minutes": 10,
+    "max_slides": 9,
+    "language": "zh-CN"
+  },
   "materials": [
-    "example_paper.md"
+    {"name": "starting deck", "path": "/input/start.pptx", "role": "content source"}
   ],
-  "template": "example_gen/target_template.pptx",
-  "start_deck": "example_gen/start_deck_demo.pptx",
-  "audience": {
-    "type": "group_meeting",
-    "prior": "medium",
-    "concerns": ["创新性", "低温工况可靠性"],
-    "time_minutes": 12,
-    "max_slides": 8
-  },
-  "footer_text": "合成示例 · 示例，非正式案例答案",
   "output_contract": {
-    "deck_pptx": "deck.pptx",
-    "preview_pdf": "preview/deck.pdf",
-    "evidence_map": "evidence_map.json",
-    "result": "result.json"
-  },
-  "note": "最小调用示例（合成材料，示例，非正式案例答案）；正式 3 个固定案例由平台提供。"
+    "type": "object",
+    "required": ["case_id", "status", "artifacts", "sources", "evidence", "checks", "uncertainty", "change_log"],
+    "properties": {
+      "case_id": {"const": "example-deck-adaptation"},
+      "status": {"enum": ["complete", "partial", "failed"]},
+      "artifacts": {"type": "array", "items": {"type": "string"}},
+      "sources": {"type": "array", "items": {"type": "string"}},
+      "evidence": {"type": "array"},
+      "checks": {"type": "object"},
+      "uncertainty": {"type": "array", "items": {"type": "string"}},
+      "change_log": {"type": "array"}
+    }
+  }
 }
