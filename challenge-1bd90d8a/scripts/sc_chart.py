@@ -705,6 +705,24 @@ STYLE_PRESETS = {
                    "#5B9BD5", "#ED7D31", "#70AD47"],
         "background": "#ffffff", "legend_frame": False, "spine_top_right": True,
     },
+    "cell": {
+        "font_size_pt": 7, "axes_line_pt": 0.6, "grid": False,
+        "colors": ["#0F4D92", "#C1272D", "#00743F", "#E8A33D", "#6A3D9A",
+                   "#1F9EBB", "#B15928", "#4D4D4D"],
+        "background": "#ffffff", "legend_frame": False, "spine_top_right": False,
+    },
+    "plos": {
+        "font_size_pt": 8, "axes_line_pt": 0.8, "grid": False,
+        "colors": ["#1B7837", "#762A83", "#E08214", "#35978F", "#BF812D",
+                   "#80CDC1", "#F4A582", "#666666"],
+        "background": "#ffffff", "legend_frame": True, "spine_top_right": False,
+    },
+    "cjk": {
+        "font_size_pt": 9, "axes_line_pt": 0.8, "grid": False,
+        "colors": ["#2E5C8A", "#C0392B", "#27803E", "#D68910", "#6C3483",
+                   "#117A65", "#935116", "#566573"],
+        "background": "#ffffff", "legend_frame": False, "spine_top_right": True,
+    },
 }
 
 
@@ -1483,6 +1501,9 @@ def render(spec_path: str, out_dir: str, repro: bool = False,
     marks: list = []
     render_info = {"case_id": case_id, "width_in": width_in, "height_in": height_in,
                    "font_family": family, "font_warnings": font_warnings,
+                   "style_preset": style.get("preset") or "default",
+                   "panel_labels": bool(style.get("panel_labels", True)),
+                   "panel_count": len(panels),
                    "panels": [], "warnings": []}
 
     tables: dict[str, Table] = {}
@@ -1513,6 +1534,15 @@ def render(spec_path: str, out_dir: str, repro: bool = False,
         pr = PanelRenderer(spec, table, style, marks, render_info,
                            [family, font_warnings], seed=seed)
         pr.render(ax, panel)
+        # 多面板出版图惯例：左上角粗体面板字母（a/b/...）。style.panel_labels=false 可关闭。
+        if len(panels) > 1 and style.get("panel_labels", True):
+            label = str(panel.get("id") or "").strip()
+            if not label or len(label) > 2:
+                label = chr(ord("a") + i) if i < 26 else str(i + 1)
+            ax.text(-0.16, 1.02, label.lower(), transform=ax.transAxes,
+                    ha="left", va="bottom", fontweight="bold",
+                    fontsize=float(style.get("font_size_pt") or 9) + 2,
+                    color="#000000", clip_on=False)
         if kind == "diagram":
             render_info["panels"].append({"id": panel["id"], "kind": "diagram"})
             continue
