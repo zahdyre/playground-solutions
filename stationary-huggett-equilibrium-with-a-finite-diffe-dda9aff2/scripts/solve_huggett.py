@@ -57,7 +57,7 @@ class Model:
         return np.maximum(c, 1e-300) ** (-self.gamma)
 
 
-def solve_hjb(m, r, c0=None, maxit=500, tol=1e-10, damp=0.7):
+def solve_hjb(m, r, c0=None, maxit=2500, tol=1e-12, damp=0.6):
     I, a = m.I, m.a
     df, db = m.spacings()
     c = np.maximum(m.y[:, None] + r * a[None, :], 1e-8) if c0 is None else c0.copy()
@@ -134,7 +134,7 @@ def generator(m, r, s):
                          shape=(2 * I, 2 * I)).tocsr()
 
 
-def stationary_distribution(m, Q, g0=None, dt=0.4, steps=600, tol=1e-11):
+def stationary_distribution(m, Q, g0=None, dt=0.4, steps=2500, tol=1e-13):
     """Implicit-Euler transient iteration on Q^T g = 0."""
     I = m.I
     w = np.concatenate([m.weights(), m.weights()])
@@ -171,35 +171,32 @@ def solve_equilibrium(m, r_guess=0.02, verbose=False):
         cache[r] = (S, v, c, s, dv, g)
         return S
 
-    r_lo, r_hi = -0.02, m.rho - 0.003
-    S_lo, S_hi = evaluate(r_lo), evaluate(r_hi)
-    if S_lo * S_hi > 0:
-        best = min([(abs(S_lo), r_lo), (abs(S_hi), r_hi)])
-        return best[1], (S_lo if best[1] == r_lo else S_hi), cache[best[1]]
+    # bracket by scanning, then bisect only (robust when the residual is steep)
+    grid = np.linspace(-0.02, m.rho - 0.003, 9)
+    vals = [evaluate(rr) for rr in grid]
+    idx = [k for k in range(len(grid) - 1) if vals[k] * vals[k + 1] <= 0]
+    if not idx:
+        k = int(np.argmin(np.abs(vals)))
+        return grid[k], vals[k], cache[grid[k]]
+    k = idx[0]
+    lo, hi = grid[k], grid[k + 1]
+    f_lo = vals[k]
 
-    lo, hi = r_lo, r_hi
-    f_lo, f_hi = S_lo, S_hi
-    r_prev, f_prev = lo, f_lo
+    r_prev = 0.5 * (lo + hi)
     for _ in range(14):
-        # secant step, guarded inside the bracket
-        if abs(f_hi - f_lo) > 1e-14:
-            r_new = hi - f_hi * (hi - lo) / (f_hi - f_lo)
-        else:
-            r_new = 0.5 * (lo + hi)
-        if not (lo + 1e-6 < r_new < hi - 1e-6):
-            r_new = 0.5 * (lo + hi)
+        mid = 0.5 * (lo + hi)
         c0 = cache[r_prev][2] if r_prev in cache else None
-        f_new = evaluate(r_new, c0)
+        f_mid = evaluate(mid, c0)
+        r_prev = mid
         if verbose:
-            print('   r=%.6f  S=%+.6e' % (r_new, f_new))
+            print('   r=%.6f  S=%+.6e' % (mid, f_mid))
             sys.stdout.flush()
-        r_prev, f_prev = r_new, f_new
-        if abs(f_new) < 1e-6 or (hi - lo) < 1e-9:
+        if abs(f_mid) < 1e-5 or (hi - lo) < 1e-10:
             break
-        if f_lo * f_new <= 0:
-            hi, f_hi = r_new, f_new
+        if f_lo * f_mid <= 0:
+            hi = mid
         else:
-            lo, f_lo = r_new, f_new
+            lo, f_lo = mid, f_mid
     r_star = r_prev
     S_star, v, c, s, dv, g = cache[r_star]
     return r_star, S_star, (v, c, s, dv, g)
