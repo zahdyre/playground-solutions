@@ -46,6 +46,19 @@
 }
 ```
 
+`style` 可覆盖的键（缺省由 preset 决定，spec 里写什么就覆盖什么）：
+
+| 键 | 取值 | 说明 |
+|---|---|---|
+| `preset` | `default` / `nature` / `science` / `ieee` / `cell` / `plos` / `cjk` | 字号、轴线粗细、配色、网格、图例边框、上/右边框是否保留一次给全 |
+| `font_size_pt` | 数字 | 正文字号（面板字母自动 +2pt） |
+| `panel_labels` | `true`（默认）/ `false` | 多面板时是否在左上角画粗体面板字母 a/b/…；单面板不画 |
+| `width_in` / `height_in` | 数字 | 成图尺寸 |
+| `colors` / `series_colors` | 颜色数组 | 系列配色，按 `series.order` 顺序取 |
+| `grid` | `true` / `false` | 是否画网格（Nature/Science/Cell 默认关闭） |
+
+`cjk` 预设面向中文期刊：字号 9pt、留白更大，配合 `font` 指定宋体/黑体可避免方框字。
+
 面板类型与必填列：
 
 | kind | 说明 | 必填 |
