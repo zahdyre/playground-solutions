@@ -26,6 +26,7 @@ description: "科研数据图表生成与编辑：从案例源数据表或论文
 | 图例双向一致 | 图例条目 == 数据系列：每条图例对应存在系列，每个系列有图例 | legend matches series / chart-card 双向 |
 | 每系列 ≤8 个视觉元素 | 分组类图每系列类别 ≤8；超过拆面板或换图型（散点/折线为逐点数据，仅告警） | chart-card series ≤8（advisory） |
 | 样本量可见 | n 列写进 spec.n；箱线/聚合图面显示 n | sample size visible |
+| 出版体例 | `style.preset` 从 `default/nature/science/ieee/cell/plos/cjk` 选一个与目标期刊匹配的（任务未指明时按学科惯例：生物医学→nature，工程→ieee，中文期刊→cjk）；多面板自动带粗体面板字母 a/b/…，需要关掉写 `style.panel_labels=false` | render.json 的 `style_preset`/`panel_labels`/`panel_count` 可回查；面板字母目检 PNG |
 
 **图表三步自查**（目检 PNG 时逐条过，结果写 `$W/visual.json`）：
 1. **轴单位**：每个面板 x/y 轴标签有单位与量级，刻度范围含全部数据点。
